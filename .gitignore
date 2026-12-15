@@ -7,3 +7,9 @@ dist/
 *.key
 .stellar/
 .DS_Store
+
+# keys
+bulwarkgit*
+id_*
+*.pem
+*.pub
