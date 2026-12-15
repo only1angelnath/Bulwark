@@ -16,7 +16,7 @@ cargo test -p guard-vault
 - `contracts/guard-vault`: Soroban contract (Rust, soroban-sdk 30). Pure policy logic in `policy.rs`.
 - `packages/core`: scanner, auditor, migration planner, shared types.
 - `packages/api`: HTTP API. `packages/cli`: `bulwark` CLI.
-- `apps/web`: frontend, styled per `DESIGN.md`.
+- `apps/web`: frontend, styled per `docs/DESIGN.md`.
 
 ## Non-negotiables
 

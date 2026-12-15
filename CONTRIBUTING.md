@@ -7,8 +7,8 @@ Two people, 14 days. The goal of this process is: no one is ever blocked by the 
 | | Owns | Reviews |
 |---|---|---|
 | **Backend owner** | `contracts/`, `packages/*`, `scripts/`, `docs/` technical specs | Any change to `types.ts`, `docs/API.md`, contract |
-| **John (frontend)** | `apps/web/`, `DESIGN.md`, `BRANDING.md` visuals | Any change to `apps/web/` and UI copy |
-| **Both** | `README.md`, `STATUS.md`, `DECISIONS.md`, `SCOPE.md` | Everything touching scope |
+| **John (frontend)** | `apps/web/`, `docs/DESIGN.md` visuals | Any change to `apps/web/` and UI copy |
+| **Both** | `README.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, `docs/PRD.md` | Everything touching scope |
 
 Payee is the backend owner. Splitting the prize with John is agreed in writing (SH-10); this is separate from code ownership.
 
@@ -22,7 +22,7 @@ git remote add origin git@github.com:<you>/bulwark.git
 git push -u origin main
 ```
 
-On GitHub: Settings -> Collaborators -> invite John. Settings -> Branches -> protect `main` (require PR, require CI). Create labels: `backend`, `frontend`, `shared`, `contract`, `blocked`, `P0`, `P1`, `P2`. Create issues from `IMPLEMENTATION_PLAN.md` ticket ids.
+On GitHub: Settings -> Collaborators -> invite John. Settings -> Branches -> protect `main` (require PR, require CI). Create labels: `backend`, `frontend`, `shared`, `contract`, `blocked`, `P0`, `P1`, `P2`. Create issues from `docs/PLAN.md` ticket ids.
 
 John then: `git clone`, `cp .env.example .env`, `npm install`, `npm run dev:api` in one terminal and `npm run dev:web` in another.
 
@@ -52,7 +52,7 @@ Commit early and often. The history shows work was done during the submission pe
 ## Daily rhythm
 
 1. **Daily sync (15 min or async text):** yesterday, today, blockers, interface changes. Post in the team chat.
-2. Update `STATUS.md` (one entry per day each).
+2. Update `docs/PLAN.md` (one entry per day each).
 3. Merge something to `main` daily.
 4. Mark README status table entries only when verified on testnet.
 
@@ -62,7 +62,7 @@ A ticket is done when: code merged to `main`, tests added and passing, docs touc
 
 ## Decisions
 
-Anything that changes scope, security properties, or a public interface goes in `DECISIONS.md` as a short ADR before or with the PR. Scope changes follow `SCOPE.md`.
+Anything that changes scope, security properties, or a public interface goes in `docs/DECISIONS.md` as a short ADR before or with the PR. Scope changes follow `docs/PRD.md`.
 
 ## Working with AI assistants
 
@@ -70,7 +70,7 @@ Both of us use Claude Code with the same context: `CLAUDE.md`, the Stellar skill
 
 ## Conflicts and disagreements
 
-Technical: write both options and the tradeoff in `DECISIONS.md`, pick the one that protects the working demo, move on. Time pressure: the cut order in `SCOPE.md` decides what gives.
+Technical: write both options and the tradeoff in `docs/DECISIONS.md`, pick the one that protects the working demo, move on. Time pressure: the cut order in `docs/PRD.md` decides what gives.
 
 ## Communication
 

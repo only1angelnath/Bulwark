@@ -1,6 +1,6 @@
-# AUDIT.md: the Bypass Auditor (and how we audit ourselves)
+# Scanner and Auditor
 
-Two meanings of "audit" in this project, both covered here:
+This file covers the Scanner scoring (Part 3), the Bypass Auditor (Part 1) and our own self-audit (Part 2). "Audit" means two things in this project:
 
 1. **The product feature**: the Bypass Auditor that audits other people's smart accounts.
 2. **Self-audit**: how we check our own contract and code before submission (checklist at the bottom; wider security practice is in `SECURITY.md`).
@@ -11,7 +11,7 @@ Two meanings of "audit" in this project, both covered here:
 
 **Why it is the differentiator:** other projects add signers. The Stellar docs warn that signers listed side by side are alternatives, so a quantum attacker who forges the classical signature never needs the ML-DSA one. Nobody ships tooling that finds that.
 
-**Scope:** OpenZeppelin smart accounts v0.8.0+. Crossmint v3 and custom accounts are roadmap (see `SCOPE.md`). Anything else returns `INFO-001`.
+**Scope:** OpenZeppelin smart accounts v0.8.0+. Crossmint v3 and custom accounts are roadmap (see `docs/PRD.md`). Anything else returns `INFO-001`.
 
 **Output contract:** `AuditResult` in `packages/core/src/types.ts` (rules as nodes, findings with severity, `protected` verdict). `protected` is true only if no rule can authorize an action without ML-DSA and no trap finding of severity high or critical remains.
 
@@ -64,12 +64,12 @@ A rule "requires PQ" only if **every** way to satisfy it includes an ML-DSA sign
 | `last-admin-gone` | BYP-003 critical |
 | `expiring-pq-rule` | BYP-004 moderate (P1) |
 
-Deployment script: `scripts/deploy-fixtures.sh` (to be written in BE-10). Record ids in `docs/FIXTURES.md` after deploying.
+Deployment script: `scripts/deploy-fixtures.sh` (to be written in BE-10). Record ids in `docs/TESTING.md` after deploying.
 
 ## Part 2: Self-audit checklist (before submission)
 
 Contract:
-- [ ] Every invariant in `docs/CONTRACT_SPEC.md` maps to a test (table in `TESTING.md`).
+- [ ] Every invariant in `docs/CONTRACT_SPEC.md` maps to a test (table in `docs/TESTING.md`).
 - [ ] No panic path reachable by a non-authorized caller that could brick the account.
 - [ ] `__check_auth` verifies both signatures over the same payload; wrong context string rejected.
 - [ ] Admin functions all call `self_auth`; none can be invoked unauthenticated.
@@ -83,3 +83,42 @@ Product:
 - [ ] Auditor false-positive and false-negative tests pass on all fixtures.
 - [ ] README states limits (tx source still Ed25519, unaudited, testnet).
 - [ ] No claim in UI or docs says "safe" or "quantum-proof".
+
+
+---
+
+## Part 3: Scanner scoring
+
+Score 0 (low risk) to 100 (high risk), as a sum of explainable factors, capped at 100. Every factor returns `id, severity, points, title, why, evidence, fix`. No factor, no points.
+
+Important framing: on Stellar a G-address IS the Ed25519 public key, so every classic account's key is visible from creation. "Is the key exposed?" is always yes, so the score is about **what an attacker gains and how easily the owner can mitigate**, not a binary exposure check.
+
+### Bands
+
+0-19 info/low, 20-39 low, 40-59 moderate, 60-79 high, 80-100 critical. Always show the band label with the number.
+
+### Factors (initial set, tune after testing on real accounts)
+
+| id | Applies to | Points | Rule |
+|---|---|---|---|
+| `single-ed25519-signer` | classic | 35 | One signer, weight meets all thresholds |
+| `weak-multisig` | classic | 20 | Multisig but all signers Ed25519 (still all classical) |
+| `value-at-risk` | both | 0-25 | Scales with USD value held (log scale); omit if no price |
+| `classical-only-contract-account` | contract | 30 | Contract account with only Ed25519/secp256r1 signers (passkey is also quantum-vulnerable) |
+| `pq-signer-present-not-required` | contract | 15 | Has ML-DSA signer but a bypass exists (links to Auditor findings) |
+| `sensitive-actions-classical` | contract | 10 | Signer changes/upgrades need no ML-DSA |
+| `clawback-asset-held` | classic | 5 | Issuer can reclaim; affects migration, not exposure |
+| `auth-required-asset-held` | classic | 5 | Issuer approval needed; migration may be impossible |
+| `no-migration-path` | classic | 10 | A held asset blocks a SAC transfer |
+| `pq-protected` | both | -40 | Zero bypass found by Auditor and ML-DSA required for all actions (floor 0) |
+
+### Caveats shown with every score (`ScanResult.caveats`)
+
+- Tx source and fee payer still sign with Ed25519 until SDF Stage 2 ships (target Q1 2027).
+- Does not help if the key is already compromised.
+- The score is a risk indicator, not a prediction of when quantum attacks arrive.
+- Prices (if shown) are indicative.
+
+### Testing
+
+Table-driven tests with fixture accounts: single key, 2-of-3 multisig, smart account with passkey only, smart account hybrid, smart account with bypass. Assert factor ids, points and band, and that every factor has non-empty `why`.

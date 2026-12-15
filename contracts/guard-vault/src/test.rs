@@ -13,4 +13,4 @@
 //! - [ ] remove_signer that would lock out fails (WouldLockOut)
 //! - [ ] Hybrid: sensitive call with classical only is rejected
 //! - [ ] upgrade keeps address and storage
-//! - [ ] measure CPU + tx size for a Both proof (write numbers to docs/COSTS.md)
+//! - [ ] measure CPU + tx size for a Both proof (write numbers to docs/TESTING.md)

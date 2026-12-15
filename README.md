@@ -78,20 +78,20 @@ docs/                    technical specs, costs, fixtures, demo script
 
 ## Documentation
 
-| Start here | |
+Root: `CLAUDE.md` / `AGENTS.md` (AI assistants and judges), `CONTRIBUTING.md` (how John and I work), `SECURITY.md`, `NOTICE.md`.
+
+| In `docs/` | What it covers |
 |---|---|
-| `PRD.md` | Problem, users, requirements |
-| `SCOPE.md` | What is in, out, and cut order |
-| `IMPLEMENTATION_PLAN.md` | Tickets and timeline |
-| `ARCHITECTURE.md` | System design and module boundaries |
-| `AUDIT.md` | Bypass Auditor spec and self-audit checklist |
-| `TESTING.md` | Test strategy and invariant map |
-| `DESIGN.md`, `BRANDING.md` | UI system, identity and voice |
-| `CONTRIBUTING.md` | Two-person workflow, git, reviews |
-| `CLAUDE.md`, `AGENTS.md` | Instructions for AI assistants and judges |
-| `SECURITY.md` | Secrets, seeds, pre-submission checks |
-| `DECISIONS.md`, `STATUS.md`, `CHANGELOG.md`, `ROADMAP.md`, `GLOSSARY.md` | Decisions, daily log, history, future, terms |
-| `docs/` | `CONTRACT_SPEC`, `API`, `SCORING`, `MIGRATION`, `THREAT_MODEL`, `SPIKES`, `COSTS`, `FIXTURES`, `DEMO_SCRIPT`, `SUBMISSION_CHECKLIST` |
+| `PRD.md` | Problem, users, requirements, **scope and cut order**, roadmap |
+| `ARCHITECTURE.md` | System design, module boundaries, migration design, glossary |
+| `CONTRACT_SPEC.md` | Guard Vault spec, invariants, threat model |
+| `SCANNER_AND_AUDITOR.md` | Bypass Auditor rules, scanner scoring, self-audit checklist |
+| `API.md` | HTTP API and the shared types contract with the frontend |
+| `DESIGN.md` | UI system, tokens, components, branding and voice |
+| `TESTING.md` | Test strategy, invariant map, testnet fixtures, measured costs |
+| `PLAN.md` | Tickets and timeline, day-1 spikes, daily status log |
+| `SUBMISSION.md` | Submission checklist and demo script |
+| `DECISIONS.md` | Decision log (ADRs) |
 
 ## Team
 

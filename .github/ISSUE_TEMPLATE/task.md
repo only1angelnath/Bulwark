@@ -1,6 +1,6 @@
 ---
 name: Task
-about: A ticket from IMPLEMENTATION_PLAN.md
+about: A ticket from docs/PLAN.md
 labels: ""
 ---
 

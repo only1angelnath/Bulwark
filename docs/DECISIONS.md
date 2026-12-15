@@ -1,6 +1,6 @@
 # DECISIONS (ADR log)
 
-Format: date, status (accepted/proposed/superseded), context, decision, consequences. Add new entries at the bottom. Scope changes also land here (see `SCOPE.md`).
+Format: date, status (accepted/proposed/superseded), context, decision, consequences. Add new entries at the bottom. Scope changes also land here (see `docs/PRD.md`).
 
 ## ADR-001: Product is the safety layer, not another signer (2026-12-15, accepted)
 Context: several ML-DSA signers/wallets already exist; a bare "quantum-safe account" is listed in the hackathon Ideas tab. Decision: build Scanner + Bypass Auditor + Guard Vault with canary-gated tightening. Consequence: Innovation score comes from the auditor and canary; we must not spend time on wallet features.
@@ -33,4 +33,4 @@ Decision: small, fast to write, easy to test. Consequence: none blocking; revisi
 Context: SDF Stage 2 will let classic accounts add PQ signers in place (Q1 2027 target). Decision: present the vault as a bridge, and the Auditor/canary/migration safety as lasting value. Consequence: README and pitch say it up front; judges cannot catch us overclaiming.
 
 ## ADR-011: Full-key vs hash-only signer storage (open)
-Decide after spike 1 using measured rent and auth size. Record numbers in `docs/COSTS.md`.
+Decide after spike 1 using measured rent and auth size. Record numbers in `docs/TESTING.md`.

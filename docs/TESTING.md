@@ -12,7 +12,7 @@ Principle: tests exist to protect the claims we make to judges. Working product 
 | API | vitest + Hono test client | Shapes match `types.ts`, error envelope | `packages/api` |
 | Testnet e2e | `scripts/e2e-testnet.sh` (to write) | Full flow with real txs, records hashes | `scripts/` |
 | UI | manual checklist + component tests where cheap | States, a11y, 390px | `apps/web` |
-| Demo rehearsal | `docs/DEMO_SCRIPT.md` | Runs end to end, twice, from clean | before Dec 28 |
+| Demo rehearsal | `docs/SUBMISSION.md` | Runs end to end, twice, from clean | before Dec 28 |
 
 ## Invariant-to-test map (contract)
 
@@ -32,11 +32,11 @@ Mark each row's test name as it lands; a row without a test is a gap to fix or t
 
 ## Scanner and Auditor tests
 
-Table-driven with fixture accounts. Assert **factor ids, points, band**, non-empty `why`, caveats present. Auditor: each fixture in `AUDIT.md` yields exactly the expected findings and `protected` verdict. Add one adversarial case per rule (a near-miss that must *not* trigger).
+Table-driven with fixture accounts. Assert **factor ids, points, band**, non-empty `why`, caveats present. Auditor: each fixture in `docs/SCANNER_AND_AUDITOR.md` yields exactly the expected findings and `protected` verdict. Add one adversarial case per rule (a near-miss that must *not* trigger).
 
 ## Testnet fixtures
 
-Fixture accounts live on testnet and are listed with ids in `docs/FIXTURES.md` (create after deploy). Scripts that create them are idempotent and use throwaway keys that are never committed.
+Fixture accounts live on testnet and are listed with ids in `docs/TESTING.md` (create after deploy). Scripts that create them are idempotent and use throwaway keys that are never committed.
 
 ## Conventions
 
@@ -59,8 +59,43 @@ Fixture accounts live on testnet and are listed with ids in `docs/FIXTURES.md` (
 - [ ] Keyboard-only path; visible focus; labels
 - [ ] Testnet badge visible; mainnet warning works
 - [ ] No seed or key appears anywhere except the backup screen
-- [ ] Copy follows `BRANDING.md` voice; no "safe"/"quantum-proof"
+- [ ] Copy follows `docs/DESIGN.md` voice; no "safe"/"quantum-proof"
 
 ## Performance and cost checks
 
-Simulate each contract path and record CPU instructions and tx size in `docs/COSTS.md`. If any path nears network limits, record it and the mitigation.
+Simulate each contract path and record CPU instructions and tx size in `docs/TESTING.md`. If any path nears network limits, record it and the mitigation.
+
+
+---
+
+## Testnet fixtures (ids)
+
+Fill after deploying (BE-10, BE-07). Throwaway testnet only. Never commit secrets.
+
+| Name | Type | Address / contract id | Purpose | Expected result |
+|---|---|---|---|---|
+| classic-single | G account | TBD | Scanner: single key | factor `single-ed25519-signer` |
+| classic-multisig | G account | TBD | Scanner: weak multisig | factor `weak-multisig` |
+| classic-clawback | G account | TBD | Scanner: clawback asset | factor `clawback-asset-held` |
+| oz-clean-hybrid | OZ smart account | TBD | Auditor | protected |
+| oz-passkey-bypass | OZ smart account | TBD | Auditor | BYP-001 |
+| oz-threshold-diluted | OZ smart account | TBD | Auditor | BYP-002 |
+| oz-last-admin-gone | OZ smart account | TBD | Auditor | BYP-003 |
+| demo-vault | Guard Vault | TBD | Demo flow | CanaryOk -> Hybrid |
+| demo-vault-no-canary | Guard Vault | TBD | Demo: tightening rejected | `NoCanary` |
+
+
+---
+
+## Measured costs
+
+Fill from real simulations on testnet. Do not guess. The UI cost panel reads from this.
+
+| Setup | CPU instructions | Tx size (bytes) | Stored signer entry | Add-signer cost (XLM) | Ledger / date |
+|---|---|---|---|---|---|
+| Ed25519 verify | TBD | TBD | TBD | TBD | |
+| ML-DSA-65 verify | TBD | TBD | TBD | TBD | |
+| Hybrid (Both) | TBD | TBD | TBD | TBD | |
+| Hash-only key variant | TBD | TBD | TBD | TBD | |
+
+Reference only (Crossmint's numbers, different contract, SDK 30 test host): ML-DSA-65 about 2.74M CPU and 2172-byte stored signer, about 0.36 XLM to add.
