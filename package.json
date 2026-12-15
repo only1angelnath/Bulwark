@@ -1,0 +1,15 @@
+{
+  "name": "bulwark",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Quantum-readiness toolkit for Stellar: scanner, bypass auditor, canary-gated hybrid vault.",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev:api": "npm run dev -w @bulwark/api",
+    "dev:web": "npm run dev -w @bulwark/web",
+    "demo": "bash scripts/demo.sh"
+  }
+}

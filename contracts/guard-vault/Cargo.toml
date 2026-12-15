@@ -1,0 +1,18 @@
+[package]
+name = "guard-vault"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+proptest = "1"
+# Test-side signing only. The contract itself only verifies, through the host.
+ml-dsa = "0.1.2"

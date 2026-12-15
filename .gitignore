@@ -1,0 +1,9 @@
+node_modules/
+target/
+dist/
+.env
+.env.local
+*.seed
+*.key
+.stellar/
+.DS_Store

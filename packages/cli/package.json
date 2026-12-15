@@ -1,0 +1,9 @@
+{
+  "name": "@bulwark/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "bulwark": "dist/main.js" },
+  "scripts": { "build": "tsc -p .", "test": "vitest run" },
+  "dependencies": { "@bulwark/core": "*" },
+  "devDependencies": { "typescript": "^5.6.0", "vitest": "^2.0.0" }
+}

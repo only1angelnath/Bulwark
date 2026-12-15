@@ -1,0 +1,39 @@
+{
+  "address": "GEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMP",
+  "kind": "classic",
+  "network": "testnet",
+  "score": 72,
+  "band": "high",
+  "factors": [
+    {
+      "id": "single-ed25519-signer",
+      "severity": "high",
+      "points": 40,
+      "title": "One Ed25519 key controls this account",
+      "why": "On Stellar the G-address is the Ed25519 public key, so it is visible from the moment the account exists. A future quantum attacker only needs this one key.",
+      "evidence": ["master weight 1", "thresholds 0/0/0"],
+      "fix": "Move funds into a Guard Vault that also requires an ML-DSA signature."
+    },
+    {
+      "id": "clawback-asset-held",
+      "severity": "moderate",
+      "points": 12,
+      "title": "Holds an asset with clawback enabled",
+      "why": "The issuer can reclaim this asset, so migrating it needs extra care.",
+      "evidence": ["USDX:GISSUEREXAMPLE... clawback=true"]
+    }
+  ],
+  "assets": [
+    {
+      "code": "XLM", "issuer": null, "balance": "1250.0000000", "usdValue": null,
+      "flags": { "clawback": false, "authRequired": false, "authRevocable": false },
+      "migratable": true
+    }
+  ],
+  "migration": { "feasible": true, "estimatedFeeXlm": "0.9", "blockers": [] },
+  "scannedAtLedger": 1234567,
+  "caveats": [
+    "Tx source and fee payer still sign with Ed25519 until SDF Stage 2 ships (target Q1 2027).",
+    "Does not help if the G key is already compromised."
+  ]
+}

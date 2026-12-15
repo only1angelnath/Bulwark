@@ -1,0 +1,8 @@
+# Replace with real GitHub handles.
+/contracts/            @BACKEND_HANDLE
+/packages/             @BACKEND_HANDLE
+/docs/                 @BACKEND_HANDLE
+/apps/web/             @JOHN_HANDLE
+/DESIGN.md             @JOHN_HANDLE
+/BRANDING.md           @JOHN_HANDLE
+/packages/core/src/types.ts @BACKEND_HANDLE @JOHN_HANDLE

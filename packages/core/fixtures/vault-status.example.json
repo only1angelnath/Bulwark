@@ -1,0 +1,12 @@
+{
+  "contractId": "CEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMP",
+  "phase": "CanaryOk",
+  "counts": { "classical": 1, "pq": 1 },
+  "canary": { "ledger": 1234600, "signerId": "ab12...ef" },
+  "pending": null,
+  "signers": [
+    { "id": "cd34...12", "alg": "ed25519", "addedLedger": 1234500 },
+    { "id": "ab12...ef", "alg": "ml-dsa-65", "addedLedger": 1234580 }
+  ],
+  "nextAction": "Canary proven. Start the tightening timelock to require both signatures for sensitive actions."
+}
