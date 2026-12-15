@@ -1,7 +1,7 @@
-# Replace @JOHN_HANDLE with John's GitHub handle once he accepts the invite.
+# Replace @Johnpii1 with John's GitHub handle once he accepts the invite.
 /contracts/                      @only1angelnath
 /packages/                       @only1angelnath
 /docs/                           @only1angelnath
-/apps/web/                       @JOHN_HANDLE
-/docs/DESIGN.md                  @JOHN_HANDLE
-/packages/core/src/types.ts      @only1angelnath @JOHN_HANDLE
+/apps/web/                       @Johnpii1
+/docs/DESIGN.md                  @Johnpii1
+/packages/core/src/types.ts      @only1angelnath @Johnpii1
