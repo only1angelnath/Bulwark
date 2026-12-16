@@ -69,19 +69,27 @@ pub fn check(
     let want_pq = matches!(need, Req::Both | Req::PqOnly);
 
     if want_classical {
-        let e = proof.classical.as_ref().ok_or(Error::MissingSignature)?;
-        verify_classical(env, &payload, e)?;
+        let e = single(&proof.classical)?;
+        verify_classical(env, &payload, &e)?;
     }
     if want_pq {
-        let e = proof.pq.as_ref().ok_or(Error::MissingSignature)?;
+        let e = single(&proof.pq)?;
         if let Some(id) = canary_id {
             if e.key_id != id {
                 return Err(Error::BadCanaryArgs);
             }
         }
-        verify_pq(env, &payload, e)?;
+        verify_pq(env, &payload, &e)?;
     }
     Ok(())
+}
+
+/// A proof lane must hold exactly one signature when that lane is required.
+fn single(v: &Vec<SigEntry>) -> Result<SigEntry, Error> {
+    if v.len() != 1 {
+        return Err(Error::MissingSignature);
+    }
+    v.get(0).ok_or(Error::MissingSignature)
 }
 
 fn verify_classical(env: &Env, payload: &Bytes, e: &SigEntry) -> Result<(), Error> {

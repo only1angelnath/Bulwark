@@ -15,4 +15,6 @@ soroban-sdk = { workspace = true }
 soroban-sdk = { workspace = true, features = ["testutils"] }
 proptest = "1"
 # Test-side signing only. The contract itself only verifies, through the host.
-ml-dsa = "0.1.2"
+ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc"] }
+# Test-side Ed25519 signing (soroban-sdk testutils already depends on 2.x).
+ed25519-dalek = "2.2.0"
