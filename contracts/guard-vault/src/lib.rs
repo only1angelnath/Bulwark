@@ -14,14 +14,20 @@ mod test;
 use error::Error;
 use soroban_sdk::{
     auth::{Context, CustomAccountInterface},
-    contract, contractimpl,
+    contract, contractevent, contractimpl,
     crypto::Hash,
-    symbol_short, Bytes, BytesN, Env, Vec,
+    Bytes, BytesN, Env, Vec,
 };
 use types::*;
 
 #[contract]
 pub struct GuardVault;
+
+/// Emitted when a signer is added. Carries the id only, never the full key.
+#[contractevent]
+pub struct SignerAdded {
+    pub key_id: BytesN<32>,
+}
 
 fn signer_id(env: &Env, alg: Alg, key: &Bytes) -> BytesN<32> {
     let tag: u32 = match alg {
@@ -76,7 +82,7 @@ impl GuardVault {
             storage::set_phase(&env, Phase::PqAdded);
         }
         // Event carries the id only, never the full key (per-tx event size limit).
-        env.events().publish((symbol_short!("signer"), symbol_short!("added")), id.clone());
+        SignerAdded { key_id: id.clone() }.publish(&env);
         Ok(id)
     }
 
@@ -140,7 +146,8 @@ impl GuardVault {
 
     pub fn upgrade(env: Env, wasm_hash: BytesN<32>) {
         self_auth(&env);
-        env.deployer().update_current_contract_wasm(wasm_hash);
+        env.deployer()
+            .update_current_contract(soroban_sdk::ContractExecutable::Wasm(wasm_hash));
     }
 
     // ---- canary (PqOnly, always) ----

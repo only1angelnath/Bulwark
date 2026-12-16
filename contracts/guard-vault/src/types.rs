@@ -1,4 +1,4 @@
-use soroban_sdk::{contracttype, Bytes, BytesN};
+use soroban_sdk::{contracttype, Bytes, BytesN, Vec};
 
 /// Signature algorithm of a registered signer. Recording the algorithm per key
 /// lets us move to a different ML-DSA parameter set later by adding a key,
@@ -132,8 +132,10 @@ pub struct SigEntry {
 #[contracttype]
 #[derive(Clone)]
 pub struct Proof {
-    pub classical: Option<SigEntry>,
-    pub pq: Option<SigEntry>,
+    // Each holds 0 or 1 entries. `Option<SigEntry>` does not compile inside a
+    // #[contracttype] struct in soroban-sdk 30, so an empty Vec means "absent".
+    pub classical: Vec<SigEntry>,
+    pub pq: Vec<SigEntry>,
 }
 
 #[contracttype]

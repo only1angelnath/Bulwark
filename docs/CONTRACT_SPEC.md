@@ -12,7 +12,7 @@ A contract account (`C...`) that can hold a classical signer and ML-DSA signers,
 - `Phase`: `Legacy | PqAdded | CanaryOk | Hybrid | Strict | PqOnly`. Only moves forward.
 - `Req`: `Classical | Both | PqOnly`.
 - `Class`: `Routine | Sensitive | Canary`.
-- `Proof { classical: Option<SigEntry>, pq: Option<SigEntry> }`, `SigEntry { key_id, sig }`.
+- `Proof { classical: Vec<SigEntry>, pq: Vec<SigEntry> }` (each lane holds 0 or 1 entries; `Option<struct>` inside a `#[contracttype]` struct did not compile in soroban-sdk 30), `SigEntry { key_id, sig }`.
 
 ## Storage
 
