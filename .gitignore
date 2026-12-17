@@ -15,3 +15,6 @@ id_*
 *.pub
 internal/
 CLAUDE.local.md
+
+# soroban test snapshots (generated)
+test_snapshots/
