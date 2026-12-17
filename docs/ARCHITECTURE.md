@@ -74,7 +74,7 @@ Dependency direction: `web -> core`, `api -> core`, `cli -> core`, `core -> (ste
 
 Testnet only for the hackathon. Config via `.env` (see `.env.example`). Mainnet is out of scope and the UI shows a warning if pointed there.
 
-## Tech choices (see `docs/DECISIONS.md` for why)
+## Tech choices (see `internal/DECISIONS.md` for why)
 
 Rust/soroban-sdk 30 contract; TypeScript core with `@stellar/stellar-sdk` 17.4.0; Hono API; React + Vite web; `@noble/post-quantum` for ML-DSA signing; vitest and cargo test + proptest.
 

@@ -84,7 +84,7 @@ pub enum Class {
 #[derive(Clone)]
 pub struct Config {
     pub version: u32,
-    /// FIPS 204 context string. Documented in docs/CONTRACT_SPEC.md.
+    /// FIPS 204 context string. Documented in internal/CONTRACT_SPEC.md.
     pub ctx: Bytes,
     /// Ledgers between begin_tighten and finalize_tighten.
     pub timelock_ledgers: u32,

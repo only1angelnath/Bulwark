@@ -10,9 +10,9 @@ Ticket ids are used in branch names and commits (`feat/BE-05-...`). Track state 
 |---|---|---|---|---|
 | SH-01 | Repo on GitHub (public), `main` branch, John invited, CI green on empty tests | BE | | Both can push PRs |
 | SH-02 | Install Stellar skill + MCP, toolchains (see `CLAUDE.md`) | both | | `stellar --version` 30.x, `cargo build` works |
-| BE-01 | Spike 1: ML-DSA-65 verify in own contract on testnet; record CPU/size | BE | SH-02 | Result in `docs/PLAN.md`, `docs/TESTING.md` started |
+| BE-01 | Spike 1: ML-DSA-65 verify in own contract on testnet; record CPU/size | BE | SH-02 | Result in `docs/PLAN.md`, `internal/TESTING.md` started |
 | BE-02 | Spike 4: OZ v0.8.0 views for rules/signers | BE | SH-02 | Listed rules for a deployed OZ account |
-| BE-03 | Spike 5/6: ledger timing, RPC vs Horizon for scanner | BE | | Decisions in `docs/DECISIONS.md` |
+| BE-03 | Spike 5/6: ledger timing, RPC vs Horizon for scanner | BE | | Decisions in `internal/DECISIONS.md` |
 | FE-01 | Spike 3: what the wallet's `signAuthEntry` signs | FE | SH-02 | Result in `docs/PLAN.md` |
 | FE-02 | App shell (Vite + React), tokens wired, theme toggle, Testnet badge | FE | | Page renders per docs/DESIGN.md |
 | BE-04 | Fixture API running (`npm run dev:api`) | BE | | John fetches `/scan/:addr` |
@@ -26,7 +26,7 @@ Gate: if spike 1 fails after a day, switch to the fallback in `docs/PLAN.md` and
 | BE-05 | Compile skeleton, fix `VERIFY` items, hybrid proof test passing | BE | BE-01 |
 | BE-06 | Contract integration tests (checklist in `test.rs`) | BE | BE-05 |
 | BE-07 | Deploy to testnet; contract IDs into README and `.env` | BE | BE-06 |
-| BE-08 | Scanner: classic-account factors per `docs/SCANNER_AND_AUDITOR.md`, table tests | BE | BE-03 |
+| BE-08 | Scanner: classic-account factors per `internal/SCANNER_AND_AUDITOR.md`, table tests | BE | BE-03 |
 | BE-09 | `GET /scan/:addr` real | BE | BE-08 |
 | FE-03 | Scan screen: input, score dial, factor rows, caveats, states | FE | BE-04 |
 | FE-04 | Wallet connect (Stellar Wallets Kit) | FE | FE-02 |
@@ -54,8 +54,8 @@ Gate: if spike 1 fails after a day, switch to the fallback in `docs/PLAN.md` and
 | SH-04 | Full flow on testnet: scan -> migrate -> canary -> hybrid; record tx hashes | both |
 | BE-16 | P1 items by priority from `docs/PRD.md` (BYP-004+, fix txs, Strict) | BE |
 | FE-08 | Real API integration, all states, a11y pass, mobile check at 390px | FE |
-| FE-09 | Cost panel from `docs/TESTING.md` | FE |
-| BE-17 | Fill `docs/TESTING.md` with measured numbers | BE |
+| FE-09 | Cost panel from `internal/TESTING.md` | FE |
+| BE-17 | Fill `internal/TESTING.md` with measured numbers | BE |
 | **Dec 26 eve** | **Feature freeze** | both |
 
 ## Phase 4: Harden and ship (Dec 27-29)
@@ -64,7 +64,7 @@ Gate: if spike 1 fails after a day, switch to the fallback in `docs/PLAN.md` and
 |---|---|---|
 | SH-05 | Clean-clone run test on a fresh machine/VM from README only | both |
 | SH-06 | Security pass using `SECURITY.md` checklist; remove debug/secrets | BE |
-| SH-07 | Record demo video per `docs/SUBMISSION.md`; pre-record timelock wait | FE+BE |
+| SH-07 | Record demo video per `internal/SUBMISSION.md`; pre-record timelock wait | FE+BE |
 | SH-08 | README final: status table, IDs, tx hashes, limits | BE |
 | SH-09 | Submit on DoraHacks (BUIDL), verify repo link works logged out | BE |
 | SH-10 | Payee prep: ID, Stellar address, tax form; written split agreement with John | BE |

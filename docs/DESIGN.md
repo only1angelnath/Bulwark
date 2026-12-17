@@ -64,7 +64,7 @@ Fonts load from Google Fonts with real fallback stacks (already in tokens).
 
 **Seed backup screen.** Shown before the vault is funded. The seed is generated and encrypted client-side and never sent to the API. Require the user to confirm they saved it (checkbox plus re-entering 3 random words or characters). Make the "lost seed means locked PQ lane" consequence explicit.
 
-**Cost panel.** Table of per-signer CPU instructions, stored bytes and add-signer cost (numbers come from our measured `docs/TESTING.md`, not guesses). Label the source and the network.
+**Cost panel.** Table of per-signer CPU instructions, stored bytes and add-signer cost (numbers come from our measured `internal/TESTING.md`, not guesses). Label the source and the network.
 
 **Toasts / banners.** Info, success, warning, error. Errors from the API arrive as `{ error: { code, message } }`; show `message`, keep `code` in a "details" disclosure.
 
@@ -148,5 +148,5 @@ Use tokens only (`apps/web/src/styles/tokens.css`). Identity colours: ink and pa
 
 - README opens with the tagline, then what/who/status, then limits.
 - Screenshots: light and dark, testnet badge visible, no real addresses of real users.
-- Demo video: 3 minutes, captions on, follows `docs/SUBMISSION.md`.
+- Demo video: 3 minutes, captions on, follows `internal/SUBMISSION.md`.
 - Hackathon listing: title "Bulwark: quantum-readiness for Stellar", first sentence is the tagline.
