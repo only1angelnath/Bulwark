@@ -39,7 +39,7 @@ Toolchain targets Protocol 30: Stellar CLI 30.0.1, soroban-sdk 30.0.0, JS SDK 17
 3. **Safety lives on chain.** Anything that prevents lockout belongs in the contract and needs a test in `contracts/guard-vault/src/policy.rs` (property test) or `test.rs`.
 4. **Be honest.** Update the README status table only to what is verified on testnet. Label mocks as mocks. Unconfirmable claims score as "not done".
 5. **Licenses.** Do not copy code from unlicensed repos (e.g. `brunomlr/mldsa-smart-account-demo`). Credit adapted code in `NOTICE.md`.
-6. **Contracts first, then types, then docs, then UI.** If you change a shape, update in this order: `docs/CONTRACT_SPEC.md` -> contract -> `packages/core/src/types.ts` -> `docs/API.md` -> fixtures -> UI.
+6. **Contracts first, then types, then docs, then UI.** If you change a shape, update in this order: `internal/CONTRACT_SPEC.md` -> contract -> `packages/core/src/types.ts` -> `docs/API.md` -> fixtures -> UI.
 7. **Scope.** Do not add features outside `docs/PRD.md` "In" without the scope-change process there.
 8. **Dependencies.** Pin exact versions; prefer releases at least two weeks old; add nothing without a reason noted in the PR.
 
@@ -56,13 +56,10 @@ Toolchain targets Protocol 30: Stellar CLI 30.0.1, soroban-sdk 30.0.0, JS SDK 17
 |---|---|
 | Why / who / what / scope / cut order | `docs/PRD.md` |
 | System shape, migration flow, terms | `docs/ARCHITECTURE.md` |
-| The contract, invariants, threats | `docs/CONTRACT_SPEC.md` |
-| Auditor rules, scoring, self-audit | `docs/SCANNER_AND_AUDITOR.md` |
 | API shapes | `docs/API.md`, `packages/core/src/types.ts` |
 | UI, branding, voice | `docs/DESIGN.md` |
-| Tests, fixtures, costs | `docs/TESTING.md` |
 | Tickets, spikes, status | `docs/PLAN.md` |
-| Submission, demo | `docs/SUBMISSION.md` |
-| Past decisions | `docs/DECISIONS.md` |
 | Collaboration, git | `CONTRIBUTING.md` |
 | Security | `SECURITY.md` |
+
+Contract internals, auditor rules, testing detail and decision log are kept by the backend owner locally. If you need something from them, ask.

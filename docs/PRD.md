@@ -37,7 +37,7 @@ Non-goals: mainnet launch, audited production vault, replacing wallets, post-qua
 
 ## 5. Requirements
 
-Priority: P0 must ship, P1 should ship, P2 stretch. Each has acceptance criteria that are testable (see `docs/TESTING.md`).
+Priority: P0 must ship, P1 should ship, P2 stretch. Each has acceptance criteria that are testable (see `internal/TESTING.md`).
 
 ### Scanner
 - **S1 (P0)** Given a G address, return `ScanResult` with score, band, factors (each with why and evidence), assets, caveats. *AC:* fixture accounts yield expected factor ids; every factor has non-empty `why`; caveats always present.
@@ -110,7 +110,7 @@ The scope fence for the hackathon. If it is not in "In", it needs the change pro
 - Web UI per `docs/DESIGN.md`: scan, audit, migrate, phase tracker.
 - CLI with `scan`, `audit`, `plan`, `status`.
 - Tests: policy property tests, contract integration tests, scanner/auditor table tests.
-- Docs: everything in this repo; honest README status table; `docs/TESTING.md` with measured numbers.
+- Docs: everything in this repo; honest README status table; `internal/TESTING.md` with measured numbers.
 - Demo video (about 3 minutes).
 
 ### Should (P1, if time)
@@ -145,7 +145,7 @@ Mainnet deployment; token, oracle or swap features; ZK/privacy features (the Noi
 
 ### Scope change process
 
-1. Write the proposal in `docs/DECISIONS.md` (what, why, cost in hours, what it displaces).
+1. Write the proposal in `internal/DECISIONS.md` (what, why, cost in hours, what it displaces).
 2. Both owners agree in the daily sync or in the PR. No silent additions.
 3. Anything added must remove something of equal size from "In" or "Should".
 

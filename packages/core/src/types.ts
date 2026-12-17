@@ -44,7 +44,7 @@ export interface ScanResult {
 }
 
 export interface AuditFinding {
-  id: string;            // rule id from docs/SCANNER_AND_AUDITOR.md, e.g. "BYP-001"
+  id: string;            // rule id from internal/SCANNER_AND_AUDITOR.md, e.g. "BYP-001"
   severity: Severity;
   ruleId: number | null; // context rule involved
   title: string;

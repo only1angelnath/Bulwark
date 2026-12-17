@@ -39,7 +39,7 @@ Pin exact versions in lockfiles; prefer releases at least two weeks old; review 
 
 - [ ] `git log -p | grep -iE "seed|secret|S[A-Z2-7]{55}"` shows nothing sensitive
 - [ ] `.env` not tracked; `.env.example` has placeholders only
-- [ ] Self-audit checklist in `docs/SCANNER_AND_AUDITOR.md` completed
+- [ ] Self-audit checklist in `internal/SCANNER_AND_AUDITOR.md` completed
 - [ ] README limits section is accurate
 - [ ] Testnet badge and mainnet warning verified in UI
 - [ ] Dependencies pinned and reviewed

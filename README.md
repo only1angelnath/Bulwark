@@ -78,20 +78,15 @@ docs/                    technical specs, costs, fixtures, demo script
 
 ## Documentation
 
-Root: `CLAUDE.md` / `AGENTS.md` (AI assistants and judges), `CONTRIBUTING.md` (how John and I work), `SECURITY.md`, `NOTICE.md`.
+Root: `CLAUDE.md` / `AGENTS.md` (AI assistants and judges), `CONTRIBUTING.md` (how we work), `SECURITY.md`, `NOTICE.md`.
 
 | In `docs/` | What it covers |
 |---|---|
-| `PRD.md` | Problem, users, requirements, **scope and cut order**, roadmap |
+| `PRD.md` | Problem, users, requirements, scope and cut order, roadmap |
 | `ARCHITECTURE.md` | System design, module boundaries, migration design, glossary |
-| `CONTRACT_SPEC.md` | Guard Vault spec, invariants, threat model |
-| `SCANNER_AND_AUDITOR.md` | Bypass Auditor rules, scanner scoring, self-audit checklist |
 | `API.md` | HTTP API and the shared types contract with the frontend |
 | `DESIGN.md` | UI system, tokens, components, branding and voice |
-| `TESTING.md` | Test strategy, invariant map, testnet fixtures, measured costs |
 | `PLAN.md` | Tickets and timeline, day-1 spikes, daily status log |
-| `SUBMISSION.md` | Submission checklist and demo script |
-| `DECISIONS.md` | Decision log (ADRs) |
 
 ## Team
 

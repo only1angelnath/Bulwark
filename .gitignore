@@ -13,3 +13,5 @@ bulwarkgit*
 id_*
 *.pem
 *.pub
+internal/
+CLAUDE.local.md

@@ -8,7 +8,7 @@ Two people, 14 days. The goal of this process is: no one is ever blocked by the 
 |---|---|---|
 | **Backend owner** | `contracts/`, `packages/*`, `scripts/`, `docs/` technical specs | Any change to `types.ts`, `docs/API.md`, contract |
 | **John (frontend)** | `apps/web/`, `docs/DESIGN.md` visuals | Any change to `apps/web/` and UI copy |
-| **Both** | `README.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, `docs/PRD.md` | Everything touching scope |
+| **Both** | `README.md`, `docs/PLAN.md`, `internal/DECISIONS.md`, `docs/PRD.md` | Everything touching scope |
 
 Payee is the backend owner. Splitting the prize with John is agreed in writing (SH-10); this is separate from code ownership.
 
@@ -62,7 +62,7 @@ A ticket is done when: code merged to `main`, tests added and passing, docs touc
 
 ## Decisions
 
-Anything that changes scope, security properties, or a public interface goes in `docs/DECISIONS.md` as a short ADR before or with the PR. Scope changes follow `docs/PRD.md`.
+Anything that changes scope, security properties, or a public interface goes in `internal/DECISIONS.md` as a short ADR before or with the PR. Scope changes follow `docs/PRD.md`.
 
 ## Working with AI assistants
 
@@ -70,7 +70,7 @@ Both of us use Claude Code with the same context: `CLAUDE.md`, the Stellar skill
 
 ## Conflicts and disagreements
 
-Technical: write both options and the tradeoff in `docs/DECISIONS.md`, pick the one that protects the working demo, move on. Time pressure: the cut order in `docs/PRD.md` decides what gives.
+Technical: write both options and the tradeoff in `internal/DECISIONS.md`, pick the one that protects the working demo, move on. Time pressure: the cut order in `docs/PRD.md` decides what gives.
 
 ## Communication
 

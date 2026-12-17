@@ -1,5 +1,5 @@
 //! Guard Vault: a contract account with canary-gated tightening.
-//! Spec: docs/CONTRACT_SPEC.md. Status: SKELETON, not yet compiled or deployed.
+//! Spec: internal/CONTRACT_SPEC.md. Status: SKELETON, not yet compiled or deployed.
 #![cfg_attr(not(test), no_std)]
 
 mod auth;

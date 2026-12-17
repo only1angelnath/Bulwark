@@ -3,7 +3,7 @@
 
 use crate::types::{Class, Counts, Phase, Req};
 
-/// The phase matrix from docs/CONTRACT_SPEC.md.
+/// The phase matrix from internal/CONTRACT_SPEC.md.
 pub fn required(phase: Phase, class: Class) -> Req {
     if class == Class::Canary {
         return Req::PqOnly;
