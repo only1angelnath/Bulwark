@@ -7,9 +7,6 @@ on:
 jobs:
   contract:
     runs-on: ubuntu-latest
-    # TODO(BE-05): remove continue-on-error once the contract compiles. Until then
-    # this job reports the compile state without blocking unrelated PRs.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
