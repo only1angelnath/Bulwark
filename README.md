@@ -21,13 +21,15 @@ Stellar Protocol 30 lets contracts verify ML-DSA (post-quantum) signatures. Many
 
 ## Honest status
 
-Updated only with what is verified. Anything not "Working on testnet" is not claimed.
+Updated only with what is verified. Anything not "Working on testnet" is not claimed. Details and transaction links: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 | Component | Status | Evidence |
 |---|---|---|
-| Guard Vault contract | Skeleton, not compiled | n/a |
-| Hybrid verify (Ed25519 + ML-DSA-65) | Not yet | TBD |
-| Canary + timelock flow | Not yet | TBD |
+| Guard Vault contract | Working on testnet | [CCUKLKKT…](https://lab.stellar.org/r/testnet/contract/CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ) |
+| Hybrid verify (Ed25519 + ML-DSA-65) | Working on testnet | [`3b59f67a51…`](https://stellar.expert/explorer/testnet/tx/3b59f67a51c98800a1a9f55a7b41a2e3531c62889181aa5f4dd62d0b7e0132c5) |
+| Canary + timelock flow | Working on testnet | canary [`74c6515c4c…`](https://stellar.expert/explorer/testnet/tx/74c6515c4c38fa86be8f31e5dd20fb9979276fbe411902b9e3d3a8fb0c9b8acb), finalize [`f73a136776…`](https://stellar.expert/explorer/testnet/tx/f73a1367765ffbd2b878637a55c2205bb107d305bb23ba385276393ec8e82c1d) |
+| Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
+| Lockout guard | Unit tests only | `cargo test -p guard-vault` |
 | Scanner | Fixture responses only | n/a |
 | Bypass Auditor | Not started | n/a |
 | Migration planner | Not started | n/a |
@@ -59,11 +61,11 @@ cargo test -p guard-vault
 
 | Item | ID / hash |
 |---|---|
-| Guard Vault wasm hash | TBD |
-| Demo vault | TBD |
-| Canary tx | TBD |
-| Hybrid-signed tx | TBD |
-| Rejected unsafe removal tx | TBD |
+| Guard Vault contract | [`CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ`](https://lab.stellar.org/r/testnet/contract/CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ) |
+| Wasm sha256 | `0ef993a5a6ec8d6e64f2e67950a75d6ffd5c495bddb6e71586bfad1f154afafa` |
+| Canary tx (ML-DSA alone) | [`74c6515c4c…`](https://stellar.expert/explorer/testnet/tx/74c6515c4c38fa86be8f31e5dd20fb9979276fbe411902b9e3d3a8fb0c9b8acb) |
+| Finalize to Hybrid tx | [`f73a136776…`](https://stellar.expert/explorer/testnet/tx/f73a1367765ffbd2b878637a55c2205bb107d305bb23ba385276393ec8e82c1d) |
+| Hybrid-signed tx (both signatures) | [`3b59f67a51…`](https://stellar.expert/explorer/testnet/tx/3b59f67a51c98800a1a9f55a7b41a2e3531c62889181aa5f4dd62d0b7e0132c5) |
 
 ## Repository map
 
