@@ -3,13 +3,24 @@
   "private": true,
   "version": "0.1.0",
   "description": "Quantum-readiness toolkit for Stellar: scanner, bypass auditor, canary-gated hybrid vault.",
-  "workspaces": ["packages/*", "apps/*"],
-  "engines": { "node": ">=22.12" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "dev:api": "npm run dev -w @bulwark/api",
     "dev:web": "npm run dev -w @bulwark/web",
-    "demo": "bash scripts/demo.sh"
+    "demo": "bash scripts/demo.sh",
+    "demo:testnet": "tsx scripts/hybrid-demo.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
   }
 }

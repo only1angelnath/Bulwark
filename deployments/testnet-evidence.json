@@ -1,0 +1,61 @@
+{
+  "contractId": "CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ",
+  "ranAt": "2026-12-18T12:50:50.864Z",
+  "evidence": [
+    {
+      "label": "1. add ML-DSA-65 signer (classical-signed, Legacy)",
+      "ok": true,
+      "txHash": "eaf4956d45d225d95a9740b4b8cc0015e47a436ecc17af43e3606311642ab394",
+      "minResourceFee": "625771442",
+      "instructions": 2647516,
+      "txBytes": 4940,
+      "ledger": 6314892
+    },
+    {
+      "label": "2. record canary (ML-DSA signature ALONE)",
+      "ok": true,
+      "txHash": "74c6515c4c38fa86be8f31e5dd20fb9979276fbe411902b9e3d3a8fb0c9b8acb",
+      "minResourceFee": "760456",
+      "instructions": 4234343,
+      "txBytes": 4188,
+      "ledger": 6314893
+    },
+    {
+      "label": "3. begin_tighten(Hybrid) (classical-signed)",
+      "ok": true,
+      "txHash": "c166fdf882e6dfde1852624eacd44d5804bfeef9bc23712adcc0cc5e07326e9d",
+      "minResourceFee": "705121",
+      "instructions": 2387441,
+      "txBytes": 1028,
+      "ledger": 6314895
+    },
+    {
+      "label": "4. finalize_tighten (classical-signed, after timelock)",
+      "ok": true,
+      "txHash": "f73a1367765ffbd2b878637a55c2205bb107d305bb23ba385276393ec8e82c1d",
+      "minResourceFee": "12309",
+      "instructions": 2220378,
+      "txBytes": 860,
+      "ledger": 6314917
+    },
+    {
+      "label": "5. sensitive call with CLASSICAL ONLY (must be rejected)",
+      "ok": false,
+      "error": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "6. sensitive call with FORGED PQ leg, one bit flipped (must be rejected)",
+      "ok": false,
+      "error": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "7. sensitive call with BOTH signatures (must succeed)",
+      "ok": true,
+      "txHash": "3b59f67a51c98800a1a9f55a7b41a2e3531c62889181aa5f4dd62d0b7e0132c5",
+      "minResourceFee": "13022599",
+      "instructions": 5608242,
+      "txBytes": 8452,
+      "ledger": 6314919
+    }
+  ]
+}
