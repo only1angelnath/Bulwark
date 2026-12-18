@@ -1,0 +1,10 @@
+{
+  "network": "testnet",
+  "contractId": "CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ",
+  "alias": "bulwark-vault-1",
+  "wasmSha256": "0ef993a5a6ec8d6e64f2e67950a75d6ffd5c495bddb6e71586bfad1f154afafa",
+  "ownerAddress": "GB6FJMRNSBQY6OOTILLK53AVUQF6DTQFIDNOISO3TMH366BB3XZ576IG",
+  "ctx": "bulwark/v1",
+  "timelockLedgers": 20,
+  "deployedAt": "2026-12-18T06:41:28Z"
+}
