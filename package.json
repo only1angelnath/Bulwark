@@ -16,7 +16,9 @@
     "dev:api": "npm run dev -w @bulwark/api",
     "dev:web": "npm run dev -w @bulwark/web",
     "demo": "bash scripts/demo.sh",
-    "demo:testnet": "tsx scripts/hybrid-demo.ts"
+    "demo:testnet": "tsx scripts/hybrid-demo.ts",
+    "fee-probe": "tsx scripts/fee-probe.ts",
+    "tx-fee": "tsx scripts/tx-fee-breakdown.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

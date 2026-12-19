@@ -10,6 +10,7 @@ DEPLOYER=bulwark-dev          # pays fees
 OWNER=bulwark-owner           # becomes the vault's classical (Ed25519) signer
 ALIAS=${ALIAS:-bulwark-vault-1}
 TIMELOCK=${TIMELOCK:-20}      # ledgers; short on purpose for demos
+OUT_JSON=${OUT_JSON:-deployments/testnet.json}   # set OUT_JSON=/tmp/x.json to avoid overwriting the main record
 CTX_STR="bulwark/v1"
 
 ensure_key () {
@@ -54,8 +55,8 @@ echo -n "phase:  "; inv phase
 echo -n "counts: "; inv counts
 echo -n "config: "; inv config
 
-mkdir -p deployments
-cat > deployments/testnet.json <<EOF
+mkdir -p "$(dirname "$OUT_JSON")"
+cat > "$OUT_JSON" <<EOF
 {
   "network": "$NET",
   "contractId": "$CONTRACT_ID",
@@ -67,5 +68,5 @@ cat > deployments/testnet.json <<EOF
   "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 }
 EOF
-echo "wrote deployments/testnet.json"
+echo "wrote $OUT_JSON"
 echo "Explorer: https://lab.stellar.org/r/testnet/contract/$CONTRACT_ID"
