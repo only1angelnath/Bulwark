@@ -18,8 +18,8 @@ Reproduce: `bash scripts/deploy-testnet.sh && npm run demo:testnet`.
 | 2. record canary (ML-DSA signature ALONE) | success | [`74c6515c4c…`](https://stellar.expert/explorer/testnet/tx/74c6515c4c38fa86be8f31e5dd20fb9979276fbe411902b9e3d3a8fb0c9b8acb) | 4234343 | 4188 | 0.0760 |
 | 3. begin_tighten(Hybrid) (classical-signed) | success | [`c166fdf882…`](https://stellar.expert/explorer/testnet/tx/c166fdf882e6dfde1852624eacd44d5804bfeef9bc23712adcc0cc5e07326e9d) | 2387441 | 1028 | 0.0705 |
 | 4. finalize_tighten (classical-signed, after timelock) | success | [`f73a136776…`](https://stellar.expert/explorer/testnet/tx/f73a1367765ffbd2b878637a55c2205bb107d305bb23ba385276393ec8e82c1d) | 2220378 | 860 | 0.0012 |
-| 5. sensitive call with CLASSICAL ONLY (must be rejected) | rejected in enforcing simulation (no on-chain tx) | n/a | n/a | n/a | n/a |
-| 6. sensitive call with FORGED PQ leg, one bit flipped (must be rejected) | rejected in enforcing simulation (no on-chain tx) | n/a | n/a | n/a | n/a |
+| 5. sensitive call with CLASSICAL ONLY (must be rejected) | rejected in enforcing simulation (no on-chain tx): `HostError: Error(Auth, InvalidAction)` | n/a | n/a | n/a | n/a |
+| 6. sensitive call with FORGED PQ leg, one bit flipped (must be rejected) | rejected in enforcing simulation (no on-chain tx): `HostError: Error(Auth, InvalidAction)` | n/a | n/a | n/a | n/a |
 | 7. sensitive call with BOTH signatures (must succeed) | success | [`3b59f67a51…`](https://stellar.expert/explorer/testnet/tx/3b59f67a51c98800a1a9f55a7b41a2e3531c62889181aa5f4dd62d0b7e0132c5) | 5608242 | 8452 | 1.3023 |
 
 Fee and CPU numbers come from the enforcing simulation of each transaction. Tx bytes is the signed envelope size.
@@ -30,10 +30,11 @@ Fee and CPU numbers come from the enforcing simulation of each transaction. Tx b
 - Step 5: in `Hybrid`, a sensitive call with only a classical signature is refused by the contract's `__check_auth`.
 - Step 6: a sensitive call whose ML-DSA signature has one bit flipped is refused.
 - Step 7: the same sensitive call with both valid signatures succeeds.
+- Control: steps 5, 6 and 7 are the identical call (`add_signer` with the same arguments) against the same vault state, run back to back. Only the proof differs, so the proof is what decides the outcome.
 
 ## Limits of this evidence (honest notes)
 
-- Steps 5 and 6 were rejected by the real `__check_auth` in **enforcing simulation**; there is no failed transaction on chain for them. The unit tests in `contracts/guard-vault/src/test.rs` cover the same cases.
+- Steps 5 and 6 were rejected by the real `__check_auth` in **enforcing simulation**; there is no failed transaction on chain for them. The host reports both as the generic `Error(Auth, InvalidAction)`, so the error text alone does not say why each was refused; the control above and the unit tests do. The unit tests in `contracts/guard-vault/src/test.rs` cover the same cases.
 - The lockout guard (refusing removals that would make the account unusable) is covered by unit tests, not yet by an on-chain transaction.
-- The first `add_signer` resource fee is far higher than the later one. We have not yet established why (suspected: storage-rent extension settings). Treat fee figures as unexplained until investigated.
+- Fees: the first `add_signer` (step 1) was estimated at 62.58 XLM and actually charged 54.41 XLM of rent. Transaction metadata (`npm run tx-fee -- <hash>`) shows why: it was the first call that triggered our `bump_instance`, which extended the contract instance and the Wasm code (~920,000 ledgers each) to ~60 days, a one-time payment per Wasm that later vaults of the same code do not repeat. Step 7 charged 1.13 XLM of rent, almost all for the new 2,176-byte signer entry kept for 1,036,800 ledgers (~60 days). Testnet fee settings can differ from mainnet.
 - Testnet fee settings can differ from mainnet. Only the account's own authorization is post-quantum; the transaction source and fee payer still sign with Ed25519.
