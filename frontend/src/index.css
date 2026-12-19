@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  background: var(--bg, #0B0B12);
+  color: var(--ink, #F8FAFC);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--bg, #0B0B12);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid var(--accent, #8AB4FF);
+  outline-offset: 2px;
+}
+
+/* Pointer cursor for clickable elements */
+button,
+[role='button'],
+a,
+input[type='button'],
+input[type='submit'],
+input[type='reset'],
+select,
+label[for] {
+  cursor: pointer;
+}
+
+/* Disabled controls */
+button:disabled,
+[role='button'][aria-disabled='true'],
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

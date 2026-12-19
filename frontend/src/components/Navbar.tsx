@@ -1,0 +1,324 @@
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+
+type NavbarProps = {
+  onHowItWorksClick: () => void
+}
+
+const navLinks = [
+  { label: 'Platform', href: '#features', id: 'features' },
+  { label: 'How it works', id: 'how-it-works', action: true },
+  { label: 'Security', href: '#security', id: 'security' },
+]
+
+const ease = [0.2, 0, 0, 1] as const
+
+function Navbar({ onHowItWorksClick }: NavbarProps) {
+  const [activeSection, setActiveSection] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const sections = navLinks
+      .filter((link) => !link.action)
+      .map((link) => document.getElementById(link.id))
+      .filter((section): section is HTMLElement => section !== null)
+
+    const updateNavbar = () => {
+      setScrolled(window.scrollY > 40)
+
+      const current = sections
+        .filter((section) => section.getBoundingClientRect().top <= 160)
+        .at(-1)
+
+      setActiveSection(current?.id ?? '')
+    }
+
+    updateNavbar()
+
+    window.addEventListener('scroll', updateNavbar, { passive: true })
+    window.addEventListener('resize', updateNavbar)
+
+    return () => {
+      window.removeEventListener('scroll', updateNavbar)
+      window.removeEventListener('resize', updateNavbar)
+    }
+  }, [])
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+
+    window.addEventListener('keydown', handleEscape)
+
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [])
+
+  const closeMenu = () => setMenuOpen(false)
+
+  const scrollToFeatures = () => {
+    closeMenu()
+
+    document.getElementById('features')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
+
+  const handleHowItWorks = () => {
+    closeMenu()
+    onHowItWorksClick()
+  }
+
+  return (
+    <motion.header
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease }}
+      className={`fixed inset-x-0 top-0 z-[100] border-b transition-all duration-500 ${
+        scrolled || menuOpen
+          ? 'border-white/[0.08] bg-[#0B0B12]/90 backdrop-blur-2xl'
+          : 'border-transparent bg-transparent'
+      }`}
+    >
+      <div className="relative mx-auto flex h-[84px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        {/* Brand */}
+        <motion.a
+          href="/"
+          onClick={closeMenu}
+          aria-label="Bulwark home"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
+          className="group flex shrink-0 items-center gap-3"
+        >
+          <svg
+            viewBox="0 0 32 32"
+            fill="none"
+            className="h-10 w-10 transition-transform duration-300 group-hover:scale-105"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="bulwark-brand-gradient"
+                x1="3"
+                y1="3"
+                x2="29"
+                y2="29"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stopColor="#C4B5FF" />
+                <stop offset="1" stopColor="#8AB4FF" />
+              </linearGradient>
+            </defs>
+
+            <path
+              d="M16 3.5L27 8V15.5C27 22 22.4 26.5 16 29C9.6 26.5 5 22 5 15.5V8L16 3.5Z"
+              stroke="url(#bulwark-brand-gradient)"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+
+            <path
+              d="M11 16L14.5 19.5L21.5 12.5"
+              stroke="url(#bulwark-brand-gradient)"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          <span className="text-[22px] font-semibold tracking-[-0.045em] text-[#F8FAFC]">
+            Bulwark
+          </span>
+        </motion.a>
+
+        {/* Desktop navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="absolute left-1/2 hidden h-full -translate-x-1/2 items-center gap-8 lg:flex"
+        >
+          {navLinks.map((link) => {
+            const isActive = activeSection === link.id
+
+            const linkClass = `group relative flex h-full items-center text-[14px] font-medium transition-colors duration-300 ${
+              isActive
+                ? 'text-white'
+                : 'text-[#A1A1B5] hover:text-white'
+            }`
+
+            const content = (
+              <>
+                {link.label}
+
+                {isActive && (
+                  <motion.span
+                    layoutId="bulwark-active-underline"
+                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#A994FF] shadow-[0_0_12px_rgba(169,148,255,0.6)]"
+                    transition={{
+                      type: 'spring',
+                      stiffness: 350,
+                      damping: 30,
+                    }}
+                  />
+                )}
+              </>
+            )
+
+            return link.action ? (
+              <button
+                key={link.id}
+                type="button"
+                onClick={handleHowItWorks}
+                className={linkClass}
+              >
+                {content}
+              </button>
+            ) : (
+              <a
+                key={link.id}
+                href={link.href}
+                aria-current={isActive ? 'location' : undefined}
+                className={linkClass}
+              >
+                {content}
+              </a>
+            )
+          })}
+        </nav>
+
+        {/* Desktop actions */}
+        <div className="hidden items-center gap-5 lg:flex">
+          <motion.a
+            href="/dashboard"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            className="text-[14px] font-medium text-[#C4C4D4] transition-colors duration-300 hover:text-white"
+          >
+            Dashboard
+          </motion.a>
+
+          <motion.button
+            type="button"
+            onClick={scrollToFeatures}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-full border border-[#A18EFF]/30 bg-[#7655E8] px-5 text-[13px] font-semibold text-white shadow-[0_0_24px_rgba(118,85,232,0.18)] transition-all duration-300 hover:bg-[#8669F0] hover:shadow-[0_0_30px_rgba(118,85,232,0.35)]"
+          >
+            Explore Bulwark
+
+            <ArrowUpRight
+              size={16}
+              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </motion.button>
+        </div>
+
+        {/* Mobile menu toggle */}
+        <motion.button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          aria-controls="bulwark-mobile-menu"
+          whileTap={{ scale: 0.92 }}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-white transition-colors hover:bg-white/[0.08] lg:hidden"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={menuOpen ? 'close' : 'menu'}
+              initial={{ opacity: 0, rotate: -45 }}
+              animate={{ opacity: 1, rotate: 0 }}
+              exit={{ opacity: 0, rotate: 45 }}
+              transition={{ duration: 0.15 }}
+              className="flex"
+            >
+              {menuOpen ? <X size={21} /> : <Menu size={21} />}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
+      </div>
+
+      {/* Mobile navigation */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            id="bulwark-mobile-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease }}
+            aria-label="Mobile navigation"
+            className="overflow-hidden border-t border-white/[0.06] bg-[#0B0B12] lg:hidden"
+          >
+            <div className="space-y-1 px-5 pb-6 pt-3 sm:px-8">
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.id
+
+                const linkClass = `flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-[15px] font-medium transition-colors duration-200 ${
+                  isActive
+                    ? 'bg-[#7655E8]/15 text-[#C4B5FF]'
+                    : 'text-[#C4C4D4] hover:bg-white/[0.05] hover:text-white'
+                }`
+
+                const content = (
+                  <>
+                    {link.label}
+                    <ArrowUpRight size={15} className="text-[#88889E]" />
+                  </>
+                )
+
+                return link.action ? (
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={handleHowItWorks}
+                    className={linkClass}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    onClick={closeMenu}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={linkClass}
+                  >
+                    {content}
+                  </a>
+                )
+              })}
+
+              <a
+                href="/dashboard"
+                onClick={closeMenu}
+                className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[15px] font-medium text-[#C4C4D4] transition-colors hover:bg-white/[0.05] hover:text-white"
+              >
+                Dashboard
+                <ArrowUpRight size={15} className="text-[#88889E]" />
+              </a>
+
+              <div className="pt-3">
+                <button
+                  type="button"
+                  onClick={scrollToFeatures}
+                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#7655E8] text-[14px] font-semibold text-white transition-colors hover:bg-[#8669F0]"
+                >
+                  Explore Bulwark
+                  <ArrowUpRight
+                    size={16}
+                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </button>
+              </div>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  )
+}
+
+export default Navbar
