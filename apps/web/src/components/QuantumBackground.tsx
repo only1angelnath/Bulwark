@@ -121,9 +121,6 @@ function QuantumSphere() {
         const sx =
           p.scatterX * cos - p.scatterZ * sin
 
-        const sz =
-          p.scatterX * sin + p.scatterZ * cos
-
         // Scatter outward, then return to original positions.
         const px =
           centerX +
