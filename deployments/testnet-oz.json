@@ -1,0 +1,8 @@
+{
+  "network": "testnet",
+  "ozVersion": "v0.8.0",
+  "ed25519Verifier": "CDAGR6AO26L535KOF3TUSQBSGWDDXMF2GI6AH4B2ASQ7EKFVLKEDNG4Q",
+  "simpleThresholdPolicy": "CB5XVRMUZUFIFG35IEFSCRER2RQITXGLZJUKGR652ZFHZKZ7BCWDRJTW",
+  "accountWasmHash": "223a4d56afb6c75f251e559d973e6f0b7893b300d3a67337714c4ee06cf71c2c",
+  "packages": { "account": "multisig-account-example", "ed25519": "multisig-ed25519-verifier-example", "threshold": "multisig-threshold-policy-example" }
+}
