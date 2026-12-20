@@ -1,0 +1,6 @@
+{
+  "network": "testnet",
+  "mldsa65Verifier": "CDLYR6K2GF2H3I7T736HCCO2ZTXTNYB6FTZ6EG7IMKQ7V3RWKIKUKIAP",
+  "wasmSha256": "0fc2d7e01c9581eefc319b96966a3da91825274be437fbfa5be48fba5e176ce2",
+  "ctx": "bulwark/v1"
+}
