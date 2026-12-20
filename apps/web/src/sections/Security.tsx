@@ -75,13 +75,13 @@ function Typewriter({
   useEffect(() => {
     if (!active || reducedMotion) return
 
-    let interval: ReturnType<typeof setInterval>
+    let interval: ReturnType<typeof setInterval> | undefined
 
     const timeout = setTimeout(() => {
       interval = setInterval(() => {
         setCount((current) => {
           if (current >= heading.length) {
-            clearInterval(interval)
+            if (interval) clearInterval(interval)
             return current
           }
 
@@ -92,7 +92,10 @@ function Typewriter({
 
     return () => {
       clearTimeout(timeout)
-      clearInterval(interval)
+
+      if (interval) {
+        clearInterval(interval)
+      }
     }
   }, [active, reducedMotion, heading])
 
@@ -113,12 +116,12 @@ function Typewriter({
   return (
     <h2
       aria-label={heading}
-      className="font-serif text-3xl font-medium tracking-tight text-[#F8FAFC] sm:text-4xl lg:text-5xl"
+      className="font-serif text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-5xl"
     >
       <span aria-hidden="true">
         {normalText}
 
-        <span className="text-[#B69AFF]">
+        <span className="text-[var(--pq)]">
           {accentText}
         </span>
 
@@ -133,7 +136,7 @@ function Typewriter({
                 duration: 0.8,
                 repeat: Infinity,
               }}
-              className="ml-1 inline-block h-[0.8em] w-[2px] bg-[#B69AFF]"
+              className="ml-1 inline-block h-[0.8em] w-[2px] bg-[var(--pq)]"
             />
           )}
       </span>
@@ -191,14 +194,14 @@ function DrawIcon({
           duration: reducedMotion ? 0 : 0.8,
           delay: reducedMotion ? 0 : delay + 0.4,
         }}
-        className="pointer-events-none absolute inset-0 rounded-full bg-[#7655E8]/20 blur-xl"
+        className="pointer-events-none absolute inset-0 rounded-full bg-[var(--pq)]/20 blur-xl"
       />
 
       <Icon
         size={36}
         strokeWidth={1.4}
         aria-hidden="true"
-        className={`relative text-[#B69AFF] drop-shadow-[0_0_12px_rgba(154,131,255,0.5)] ${
+        className={`relative text-[var(--pq)] drop-shadow-[0_0_12px_rgba(154,131,255,0.5)] ${
           active && !reducedMotion
             ? 'bulwark-draw-icon'
             : ''
@@ -241,7 +244,7 @@ function TreeConnection({
           {/* Soft glowing line */}
           <motion.path
             d={path}
-            stroke="#9A83FF"
+            stroke="var(--pq)"
             strokeWidth="5"
             strokeOpacity="0.15"
             strokeLinecap="round"
@@ -264,7 +267,7 @@ function TreeConnection({
           {/* Main drawing line */}
           <motion.path
             d={path}
-            stroke="#B69AFF"
+            stroke="var(--pq)"
             strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -350,7 +353,7 @@ function Security() {
     <section
       ref={sectionRef}
       id="security"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-[#101827] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20"
+      className="relative isolate scroll-mt-20 overflow-hidden bg-[var(--bg)] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20"
     >
       {/* ======================================
           BACKGROUND
@@ -362,9 +365,13 @@ function Security() {
           background: `
             linear-gradient(
               145deg,
-              #101827 0%,
-              #17132D 50%,
-              #101827 100%
+              var(--bg) 0%,
+              color-mix(
+                in srgb,
+                var(--bg) 94%,
+                var(--pq) 6%
+              ) 50%,
+              var(--bg) 100%
             )
           `,
         }}
@@ -374,7 +381,7 @@ function Security() {
       <div
         className="pointer-events-none absolute -right-24 top-1/4 -z-10 h-[450px] w-[500px] rounded-full blur-[120px]"
         style={{
-          background: 'rgba(118, 85, 232, 0.18)',
+          background: 'rgba(118, 85, 232, 0.12)',
         }}
       />
 
@@ -389,10 +396,26 @@ function Security() {
             background: `
               linear-gradient(
                 to bottom,
-                rgba(16, 24, 39, 0.95) 0%,
-                rgba(16, 24, 39, 0.75) 25%,
-                rgba(16, 24, 39, 0.4) 60%,
-                rgba(16, 24, 39, 0.15) 100%
+                color-mix(
+                  in srgb,
+                  var(--bg) 95%,
+                  transparent
+                ) 0%,
+                color-mix(
+                  in srgb,
+                  var(--bg) 75%,
+                  transparent
+                ) 25%,
+                color-mix(
+                  in srgb,
+                  var(--bg) 40%,
+                  transparent
+                ) 60%,
+                color-mix(
+                  in srgb,
+                  var(--bg) 15%,
+                  transparent
+                ) 100%
               )
             `,
           }}
@@ -400,7 +423,7 @@ function Security() {
       </div>
 
       {/* Top border */}
-      <div className="pointer-events-none absolute top-0 right-0 left-0 h-px bg-gradient-to-r from-transparent via-[#9A83FF]/50 to-transparent" />
+      <div className="pointer-events-none absolute top-0 right-0 left-0 h-px bg-gradient-to-r from-transparent via-[var(--pq)]/50 to-transparent" />
 
       <div className="relative mx-auto max-w-6xl">
 
@@ -427,10 +450,10 @@ function Security() {
               transition={{
                 duration: reduceMotion ? 0 : 0.6,
               }}
-              className="h-px bg-[#9A83FF]"
+              className="h-px bg-[var(--pq)]"
             />
 
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#B69AFF]">
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--pq)]">
               Security
             </span>
           </motion.div>
@@ -449,11 +472,11 @@ function Security() {
               duration: reduceMotion ? 0 : 0.8,
               delay: reduceMotion ? 0 : 0.5,
             }}
-            className="mt-5 h-px w-full origin-left bg-gradient-to-r from-[#9A83FF]/50 via-[#9A83FF]/20 to-transparent"
+            className="mt-5 h-px w-full origin-left bg-gradient-to-r from-[var(--pq)]/50 via-[var(--pq)]/20 to-transparent"
           />
         </div>
 
-        <div className="grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+        <div className="grid items-center gap-12 xl:grid-cols-[0.85fr_1.15fr] xl:gap-14">
 
           {/* ======================================
               LEFT CONTENT
@@ -466,14 +489,14 @@ function Security() {
             }}
             animate={{
               opacity: showSection ? 1 : 0,
-              x: showSection ? 0 : -16,
+              x: showSection || reduceMotion ? 0 : -16,
             }}
             transition={{
               duration: reduceMotion ? 0 : 0.6,
               delay: reduceMotion ? 0 : 0.5,
             }}
           >
-            <p className="max-w-md text-base leading-7 text-[#A7ADBF] sm:text-lg sm:leading-8">
+            <p className="max-w-md text-base leading-7 text-[var(--ink-2)] sm:text-lg sm:leading-8">
               Understand your account, inspect its authorization
               paths, and prepare a safer transition to
               post-quantum protection.
@@ -489,7 +512,7 @@ function Security() {
                   }}
                   animate={{
                     opacity: showSection ? 1 : 0,
-                    x: showSection ? 0 : -10,
+                    x: showSection || reduceMotion ? 0 : -10,
                   }}
                   transition={{
                     duration: reduceMotion ? 0 : 0.4,
@@ -502,15 +525,15 @@ function Security() {
                   <ShieldCheck
                     size={20}
                     strokeWidth={1.6}
-                    className="mt-1 shrink-0 text-[#B69AFF]"
+                    className="mt-1 shrink-0 text-[var(--pq)]"
                   />
 
                   <div>
-                    <h3 className="text-base font-medium text-[#F8FAFC]">
+                    <h3 className="text-base font-medium text-[var(--ink)]">
                       {item.title}
                     </h3>
 
-                    <p className="mt-1 max-w-sm text-sm leading-6 text-[#A7ADBF]">
+                    <p className="mt-1 max-w-sm text-sm leading-6 text-[var(--ink-2)]">
                       {item.description}
                     </p>
                   </div>
@@ -534,7 +557,7 @@ function Security() {
                 background: `
                   radial-gradient(
                     ellipse at center,
-                    rgba(118, 85, 232, 0.2),
+                    rgba(118, 85, 232, 0.15),
                     transparent 70%
                   )
                 `,
@@ -565,11 +588,11 @@ function Security() {
                     delay: reduceMotion ? 0 : 0.4,
                   }}
                 >
-                  <span className="mt-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-[#B69AFF]">
+                  <span className="mt-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--pq)]">
                     Account
                   </span>
 
-                  <h3 className="mt-1 font-serif text-xl text-[#F8FAFC]">
+                  <h3 className="mt-1 font-serif text-xl text-[var(--ink)]">
                     Stellar account
                   </h3>
                 </motion.div>
@@ -593,7 +616,7 @@ function Security() {
                   MIDDLE NODES
               ====================================== */}
 
-              <div className="grid grid-cols-2 items-start gap-3 sm:gap-6">
+              <div className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2 sm:gap-6">
                 {securityLayers.map((item, index) => (
                   <div
                     key={item.number}
@@ -609,11 +632,11 @@ function Security() {
                     <motion.div
                       initial={{
                         opacity: 0,
-                        y: 8,
+                        y: reduceMotion ? 0 : 8,
                       }}
                       animate={{
                         opacity: showTree ? 1 : 0,
-                        y: showTree ? 0 : 8,
+                        y: showTree || reduceMotion ? 0 : 8,
                       }}
                       transition={{
                         duration: reduceMotion ? 0 : 0.5,
@@ -622,15 +645,15 @@ function Security() {
                           : 1.9 + index * 0.15,
                       }}
                     >
-                      <span className="mt-3 block font-mono text-[9px] uppercase tracking-[0.16em] text-[#B69AFF] sm:text-[10px]">
+                      <span className="mt-3 block font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--pq)] sm:text-[10px]">
                         {item.label}
                       </span>
 
-                      <h3 className="mt-2 font-serif text-lg font-medium leading-tight text-[#F8FAFC] sm:text-xl">
+                      <h3 className="mt-2 font-serif text-lg font-medium leading-tight text-[var(--ink)] sm:text-xl">
                         {item.title}
                       </h3>
 
-                      <p className="mt-2 max-w-[220px] text-xs leading-5 text-[#A7ADBF]">
+                   <p className="mt-2 max-w-[280px] text-[13px] leading-6 text-[var(--ink-2)] sm:text-sm">
                         {item.description}
                       </p>
                     </motion.div>
@@ -667,26 +690,26 @@ function Security() {
                 <motion.div
                   initial={{
                     opacity: 0,
-                    y: 10,
+                    y: reduceMotion ? 0 : 10,
                   }}
                   animate={{
                     opacity: showTree ? 1 : 0,
-                    y: showTree ? 0 : 10,
+                    y: showTree || reduceMotion ? 0 : 10,
                   }}
                   transition={{
                     duration: reduceMotion ? 0 : 0.5,
                     delay: reduceMotion ? 0 : 3.7,
                   }}
                 >
-                  <span className="mt-3 block font-mono text-[10px] uppercase tracking-[0.18em] text-[#B69AFF]">
+                  <span className="mt-3 block font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--pq)]">
                     Safe migration
                   </span>
 
-                  <h3 className="mt-1 font-serif text-xl font-medium text-[#F8FAFC]">
+                  <h3 className="mt-1 font-serif text-xl font-medium text-[var(--ink)]">
                     Lockout safeguards
                   </h3>
 
-                  <p className="mt-2 max-w-[280px] text-xs leading-5 text-[#A7ADBF]">
+                  <p className="mt-2 max-w-[280px] text-xs leading-5 text-[var(--ink-2)]">
                     Prepare staged account changes with verification
                     designed to reduce the risk of losing access.
                   </p>
@@ -699,7 +722,7 @@ function Security() {
       </div>
 
       {/* Bottom border */}
-      <div className="pointer-events-none absolute right-0 bottom-0 left-0 h-px bg-gradient-to-r from-transparent via-[#9A83FF]/30 to-transparent" />
+      <div className="pointer-events-none absolute right-0 bottom-0 left-0 h-px bg-gradient-to-r from-transparent via-[var(--pq)]/30 to-transparent" />
 
       {/* ======================================
           ANIMATION STYLES

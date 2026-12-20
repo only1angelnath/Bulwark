@@ -8,6 +8,31 @@ type Particle = {
   scatterX: number
   scatterY: number
   scatterZ: number
+  gold: boolean
+}
+
+const GOLD = '#D4AF67'
+
+function getTokenColor(
+  element: HTMLElement,
+  token: string,
+  fallback: string,
+) {
+  return (
+    getComputedStyle(element)
+      .getPropertyValue(token)
+      .trim() || fallback
+  )
+}
+
+function withOpacity(hex: string, opacity: number) {
+  const value = hex.replace('#', '')
+
+  const r = parseInt(value.substring(0, 2), 16)
+  const g = parseInt(value.substring(2, 4), 16)
+  const b = parseInt(value.substring(4, 6), 16)
+
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`
 }
 
 function QuantumSphere() {
@@ -59,10 +84,12 @@ function QuantumSphere() {
         z,
         size: 0.6 + ((i * 17) % 100) / 100,
 
-        // Each particle has its own scatter direction.
         scatterX: x * spread,
         scatterY: y * spread,
         scatterZ: z * spread,
+
+        // Introduce gold particles across the sphere.
+        gold: (i * 37) % 100 < 20,
       })
     }
 
@@ -77,7 +104,6 @@ function QuantumSphere() {
       scrollDirection = delta > 0 ? 1 : -1
       lastScrollTime = performance.now()
 
-      // Faster scrolling produces stronger scattering.
       const strength = Math.min(
         Math.abs(delta) / 65,
         1,
@@ -94,10 +120,21 @@ function QuantumSphere() {
 
       if (!width || !height) return
 
+      const pqColor = getTokenColor(
+        canvas,
+        '--pq',
+        '#9C93FF',
+      )
+
+      const classicalColor = getTokenColor(
+        canvas,
+        '--classical',
+        '#9AA5B4',
+      )
+
       const mobile = width < 768
       const large = width >= 1600
 
-      // Responsive sphere sizing.
       const radius = mobile
         ? Math.min(width * 0.46, height * 0.85)
         : Math.min(
@@ -111,7 +148,6 @@ function QuantumSphere() {
       const cos = Math.cos(rotation)
       const sin = Math.sin(rotation)
 
-      // Directional movement during scrolling.
       const drift = scatter * radius * 0.18
 
       for (const p of particles) {
@@ -121,7 +157,6 @@ function QuantumSphere() {
         const sx =
           p.scatterX * cos - p.scatterZ * sin
 
-        // Scatter outward, then return to original positions.
         const px =
           centerX +
           x * radius +
@@ -160,13 +195,20 @@ function QuantumSphere() {
           continue
         }
 
+        // Purple, classical silver, and gold.
+        const particleColor = p.gold
+          ? GOLD
+          : x > 0
+            ? classicalColor
+            : pqColor
+
         ctx.beginPath()
         ctx.arc(px, py, size, 0, Math.PI * 2)
 
-        ctx.fillStyle =
-          x > 0
-            ? `rgba(138, 180, 255, ${opacity})`
-            : `rgba(167, 139, 255, ${opacity})`
+        ctx.fillStyle = withOpacity(
+          particleColor,
+          opacity,
+        )
 
         ctx.fill()
       }
@@ -197,12 +239,10 @@ function QuantumSphere() {
 
       lastTime = time
 
-      // Once scrolling stops, rebuild the sphere.
       if (time - lastScrollTime > 150) {
         scatterTarget = 0
       }
 
-      // Smooth outward explosion and inward attraction.
       const speed = scatterTarget > scatter
         ? 0.009
         : 0.0035
@@ -251,6 +291,7 @@ function QuantumSphere() {
     })
 
     reducedMotion.addEventListener('change', updateMotion)
+
     document.addEventListener(
       'visibilitychange',
       updateMotion,
@@ -308,6 +349,18 @@ function FlowBackground() {
 
       if (!width || !height) return
 
+      const pqColor = getTokenColor(
+        canvas,
+        '--pq',
+        '#9C93FF',
+      )
+
+      const classicalColor = getTokenColor(
+        canvas,
+        '--classical',
+        '#9AA5B4',
+      )
+
       const mobile = width < 768
       const lines = mobile ? 28 : 48
       const steps = mobile ? 90 : 160
@@ -317,6 +370,9 @@ function FlowBackground() {
       for (let i = 0; i < lines; i++) {
         const progress = i / (lines - 1)
         const depth = Math.sin(progress * Math.PI)
+
+        // Selected waves use gold.
+        const isGold = i % 5 === 0
 
         ctx.beginPath()
 
@@ -353,27 +409,62 @@ function FlowBackground() {
           0,
         )
 
-        gradient.addColorStop(0, 'rgba(118,85,232,0)')
+        if (isGold) {
+          // Warm gold flowing waves.
+          gradient.addColorStop(
+            0,
+            withOpacity(GOLD, 0),
+          )
 
-        gradient.addColorStop(
-          0.18,
-          `rgba(118,85,232,${0.12 + depth * 0.22})`,
-        )
+          gradient.addColorStop(
+            0.25,
+            withOpacity(GOLD, 0.1 + depth * 0.2),
+          )
 
-        gradient.addColorStop(
-          0.5,
-          `rgba(167,139,255,${0.08 + depth * 0.16})`,
-        )
+          gradient.addColorStop(
+            0.5,
+            withOpacity(GOLD, 0.16 + depth * 0.24),
+          )
 
-        gradient.addColorStop(
-          0.82,
-          `rgba(138,180,255,${0.12 + depth * 0.22})`,
-        )
+          gradient.addColorStop(
+            0.75,
+            withOpacity(GOLD, 0.1 + depth * 0.2),
+          )
 
-        gradient.addColorStop(1, 'rgba(138,180,255,0)')
+          gradient.addColorStop(
+            1,
+            withOpacity(GOLD, 0),
+          )
+        } else {
+          // Original purple and classical waves.
+          gradient.addColorStop(
+            0,
+            withOpacity(pqColor, 0),
+          )
+
+          gradient.addColorStop(
+            0.18,
+            withOpacity(pqColor, 0.12 + depth * 0.22),
+          )
+
+          gradient.addColorStop(
+            0.5,
+            withOpacity(pqColor, 0.08 + depth * 0.16),
+          )
+
+          gradient.addColorStop(
+            0.82,
+            withOpacity(classicalColor, 0.12 + depth * 0.22),
+          )
+
+          gradient.addColorStop(
+            1,
+            withOpacity(classicalColor, 0),
+          )
+        }
 
         ctx.strokeStyle = gradient
-        ctx.lineWidth = 0.8
+        ctx.lineWidth = isGold ? 1 : 0.8
         ctx.stroke()
       }
     }
@@ -427,6 +518,7 @@ function FlowBackground() {
     updateMotion()
 
     reducedMotion.addEventListener('change', updateMotion)
+
     document.addEventListener(
       'visibilitychange',
       updateMotion,
@@ -463,14 +555,24 @@ function QuantumBackground() {
       aria-hidden="true"
       className="
         pointer-events-none fixed inset-0
-        z-0 overflow-hidden bg-[#0B0B12]
+        z-0 overflow-hidden bg-[var(--bg)]
       "
     >
-      {/* Ambient glow */}
+      {/* Purple ambient glow */}
       <div
         className="
           absolute inset-0
-          bg-[radial-gradient(ellipse_at_50%_90%,rgba(118,85,232,0.16),transparent_65%)]
+          bg-[radial-gradient(ellipse_at_50%_90%,var(--pq),transparent_65%)]
+          opacity-[0.16]
+        "
+      />
+
+      {/* Subtle gold ambient glow */}
+      <div
+        className="
+          absolute inset-0
+          bg-[radial-gradient(ellipse_at_75%_95%,#D4AF67,transparent_55%)]
+          opacity-[0.07]
         "
       />
 
@@ -495,8 +597,8 @@ function QuantumBackground() {
         className="
           absolute inset-0
           bg-gradient-to-b
-          from-[#0B0B12]/80
-          via-[#0B0B12]/25
+          from-[var(--bg)]/80
+          via-[var(--bg)]/25
           to-transparent
         "
       />

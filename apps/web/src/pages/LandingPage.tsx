@@ -1,9 +1,11 @@
+
 import { useState } from 'react'
 
 import Navbar from '../components/Navbar'
 import QuantumBackground from '../components/QuantumBackground'
 import HowItWorksPopup from '../sections/HowItWorks'
 import Hero from '../sections/Hero'
+import Problem from '../sections/Problem'
 import Platform from '../sections/Features'
 import Security from '../sections/Security'
 
@@ -33,7 +35,7 @@ function LandingPage() {
   }
 
   return (
-    <div className="relative isolate min-h-screen bg-[#0B0B12]">
+    <div className="relative isolate min-h-screen bg-[#0E1116]">
       {/* Fixed animation across the entire landing page */}
       <QuantumBackground />
 
@@ -45,6 +47,8 @@ function LandingPage() {
       {/* Scrollable content */}
       <main className="relative z-10">
         <Hero onHowItWorksClick={openHowItWorks} />
+
+        <Problem />
 
         <Platform />
 
