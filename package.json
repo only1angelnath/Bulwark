@@ -19,7 +19,8 @@
     "demo:testnet": "tsx scripts/hybrid-demo.ts",
     "fee-probe": "tsx scripts/fee-probe.ts",
     "tx-fee": "tsx scripts/tx-fee-breakdown.ts",
-    "oz-probe": "tsx scripts/oz-probe.ts"
+    "oz-probe": "tsx scripts/oz-probe.ts",
+    "deploy-fixtures": "tsx scripts/deploy-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

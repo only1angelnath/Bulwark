@@ -1,0 +1,22 @@
+{
+  "network": "testnet",
+  "ozVersion": "v0.8.0",
+  "verifier": "CAOECPVIUO4BVTRT3T33PNKDCXYNSKLF4ASCZV7GSXH7HHQCU4QQHQVY",
+  "ed25519Verifier": "CDAGR6AO26L535KOF3TUSQBSGWDDXMF2GI6AH4B2ASQ7EKFVLKEDNG4Q",
+  "fixtures": [
+    {
+      "name": "oz-clean-hybrid",
+      "address": "CDIEW6C4LOYAQ3HCVO2RVNE4J5NQZDR67GU7ZGQ5FXG4MZUXEA6EUIOO",
+      "tx": "fb9f87c4a664ce809f8511077036f064ac9a65d3b4b1b4a1c745323d7f1bda44",
+      "expected": "protected: true (no bypass)",
+      "note": "One Default rule, no policy: Ed25519 signer AND ML-DSA-65 signer must both sign."
+    },
+    {
+      "name": "oz-threshold-diluted",
+      "address": "CBTATIF44HUFOE7K76BIJQLJXYDYIDXRFH7DQX5WA2RBCL55PGORII4N",
+      "tx": "c3fabf463074a7bea714d5c1804b01ebdd2e9473992637fbc20665bbc8f63db2",
+      "expected": "BYP-002 high",
+      "note": "Default rule with 2 Ed25519 signers + the ML-DSA signer and a threshold policy of 2: the two Ed25519 keys alone satisfy it (ML-DSA not required). Deployed directly in this state; the second Ed25519 key is a throwaway whose secret was discarded."
+    }
+  ]
+}
