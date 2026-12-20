@@ -1,7 +1,7 @@
 #![cfg(test)]
 extern crate std;
 
-use crate::{MlDsa65SigData, MlDsa65Verifier, MlDsa65VerifierClient, CTX};
+use crate::{MlDsa65Verifier, MlDsa65VerifierClient, CTX};
 use ml_dsa::{ExpandedSigningKey, MlDsa65};
 use soroban_sdk::{Bytes, BytesN, Env};
 
@@ -17,6 +17,13 @@ fn sign(k: &ExpandedSigningKey<MlDsa65>, msg: &[u8], ctx: &[u8]) -> [u8; 3309] {
 fn key_data(e: &Env, pk: &[u8; 1952]) -> BytesN<32> {
     e.crypto().sha256(&Bytes::from_slice(e, pk)).to_bytes()
 }
+/// sig_data as the OZ account passes it: raw Bytes = public key || signature.
+fn sigdata(e: &Env, pk: &[u8; 1952], sig: &[u8; 3309]) -> Bytes {
+    let mut v = std::vec::Vec::with_capacity(1952 + 3309);
+    v.extend_from_slice(pk);
+    v.extend_from_slice(sig);
+    Bytes::from_slice(e, &v)
+}
 
 struct Fx {
     e: Env,
@@ -30,13 +37,6 @@ fn fx() -> Fx {
 }
 
 const HASH: [u8; 32] = [7u8; 32];
-
-fn sigdata(e: &Env, pk: &[u8; 1952], sig: &[u8; 3309]) -> MlDsa65SigData {
-    MlDsa65SigData {
-        public_key: BytesN::from_array(e, pk),
-        signature: BytesN::from_array(e, sig),
-    }
-}
 
 #[test]
 fn valid_signature_is_accepted() {
@@ -57,6 +57,16 @@ fn key_data_that_does_not_match_the_public_key_is_rejected() {
     let s = sign(&k, &HASH, CTX);
     let wrong_kd = key_data(&f.e, &pk(&other));
     let ok = f.c.verify(&Bytes::from_slice(&f.e, &HASH), &wrong_kd, &sigdata(&f.e, &p, &s));
+    assert!(!ok);
+}
+
+#[test]
+fn wrong_length_sig_data_is_rejected() {
+    let f = fx();
+    let k = key(1);
+    let p = pk(&k);
+    let short = Bytes::from_slice(&f.e, &[1u8; 100]);
+    let ok = f.c.verify(&Bytes::from_slice(&f.e, &HASH), &key_data(&f.e, &p), &short);
     assert!(!ok);
 }
 
