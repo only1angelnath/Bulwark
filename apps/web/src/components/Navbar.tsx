@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 
 type NavbarProps = {
@@ -12,9 +12,11 @@ const navLinks = [
   { label: 'Security', href: '#security', id: 'security' },
 ]
 
-const ease = [0.2, 0, 0, 1] as const
+const ease = [0.2, 0.7, 0.2, 1] as const
 
 function Navbar({ onHowItWorksClick }: NavbarProps) {
+  const reduceMotion = useReducedMotion()
+
   const [activeSection, setActiveSection] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -62,7 +64,7 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
     closeMenu()
 
     document.getElementById('features')?.scrollIntoView({
-      behavior: 'smooth',
+      behavior: reduceMotion ? 'instant' : 'smooth',
       block: 'start',
     })
   }
@@ -74,12 +76,12 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -20 }}
+      initial={reduceMotion ? false : { opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease }}
       className={`fixed inset-x-0 top-0 z-[100] border-b transition-all duration-500 ${
         scrolled || menuOpen
-          ? 'border-white/[0.08] bg-[#0B0B12]/90 backdrop-blur-2xl'
+          ? 'border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-2xl'
           : 'border-transparent bg-transparent'
       }`}
     >
@@ -89,47 +91,33 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
           href="/"
           onClick={closeMenu}
           aria-label="Bulwark home"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
           className="group flex shrink-0 items-center gap-3"
         >
           <svg
             viewBox="0 0 32 32"
             fill="none"
-            className="h-10 w-10 transition-transform duration-300 group-hover:scale-105"
+            className="h-10 w-10 text-[var(--pq)] transition-transform duration-300 group-hover:scale-105"
             aria-hidden="true"
           >
-            <defs>
-              <linearGradient
-                id="bulwark-brand-gradient"
-                x1="3"
-                y1="3"
-                x2="29"
-                y2="29"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#C4B5FF" />
-                <stop offset="1" stopColor="#8AB4FF" />
-              </linearGradient>
-            </defs>
-
             <path
               d="M16 3.5L27 8V15.5C27 22 22.4 26.5 16 29C9.6 26.5 5 22 5 15.5V8L16 3.5Z"
-              stroke="url(#bulwark-brand-gradient)"
+              stroke="currentColor"
               strokeWidth="1.8"
               strokeLinejoin="round"
             />
 
             <path
               d="M11 16L14.5 19.5L21.5 12.5"
-              stroke="url(#bulwark-brand-gradient)"
+              stroke="currentColor"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </svg>
 
-          <span className="text-[22px] font-semibold tracking-[-0.045em] text-[#F8FAFC]">
+          <span className="text-[22px] font-semibold tracking-[-0.045em] text-[var(--ink)]">
             Bulwark
           </span>
         </motion.a>
@@ -144,8 +132,8 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
 
             const linkClass = `group relative flex h-full items-center text-[14px] font-medium transition-colors duration-300 ${
               isActive
-                ? 'text-white'
-                : 'text-[#A1A1B5] hover:text-white'
+                ? 'text-[var(--ink)]'
+                : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
             }`
 
             const content = (
@@ -155,7 +143,7 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
                 {isActive && (
                   <motion.span
                     layoutId="bulwark-active-underline"
-                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#A994FF] shadow-[0_0_12px_rgba(169,148,255,0.6)]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--pq)]"
                     transition={{
                       type: 'spring',
                       stiffness: 350,
@@ -192,9 +180,9 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
         <div className="hidden items-center gap-5 lg:flex">
           <motion.a
             href="/dashboard"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            className="text-[14px] font-medium text-[#C4C4D4] transition-colors duration-300 hover:text-white"
+            whileHover={reduceMotion ? undefined : { y: -2 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+            className="text-[14px] font-medium text-[var(--ink-2)] transition-colors duration-300 hover:text-[var(--ink)] md:hover:border-2 border-bg-[var(--accent)] rounded-full  h-11 px-5 md:flex justify-center items-center"
           >
             Dashboard
           </motion.a>
@@ -202,9 +190,9 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
           <motion.button
             type="button"
             onClick={scrollToFeatures}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-full border border-[#A18EFF]/30 bg-[#7655E8] px-5 text-[13px] font-semibold text-white shadow-[0_0_24px_rgba(118,85,232,0.18)] transition-all duration-300 hover:bg-[#8669F0] hover:shadow-[0_0_30px_rgba(118,85,232,0.35)]"
+            whileHover={reduceMotion ? undefined : { y: -2 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+            className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-[var(--accent)] px-5 text-[13px] font-semibold text-[var(--accent-ink)] transition-all duration-300 hover:opacity-90"
           >
             Explore Bulwark
 
@@ -222,15 +210,15 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
           aria-controls="bulwark-mobile-menu"
-          whileTap={{ scale: 0.92 }}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-white transition-colors hover:bg-white/[0.08] lg:hidden"
+          whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:bg-[var(--surface-2)] lg:hidden"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={menuOpen ? 'close' : 'menu'}
-              initial={{ opacity: 0, rotate: -45 }}
+              initial={reduceMotion ? false : { opacity: 0, rotate: -45 }}
               animate={{ opacity: 1, rotate: 0 }}
-              exit={{ opacity: 0, rotate: 45 }}
+              exit={reduceMotion ? undefined : { opacity: 0, rotate: 45 }}
               transition={{ duration: 0.15 }}
               className="flex"
             >
@@ -245,12 +233,12 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
         {menuOpen && (
           <motion.nav
             id="bulwark-mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
+            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease }}
+            transition={{ duration: reduceMotion ? 0 : 0.3, ease }}
             aria-label="Mobile navigation"
-            className="overflow-hidden border-t border-white/[0.06] bg-[#0B0B12] lg:hidden"
+            className="overflow-hidden border-t border-[var(--border)] bg-[var(--bg)] lg:hidden"
           >
             <div className="space-y-1 px-5 pb-6 pt-3 sm:px-8">
               {navLinks.map((link) => {
@@ -258,14 +246,18 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
 
                 const linkClass = `flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-[15px] font-medium transition-colors duration-200 ${
                   isActive
-                    ? 'bg-[#7655E8]/15 text-[#C4B5FF]'
-                    : 'text-[#C4C4D4] hover:bg-white/[0.05] hover:text-white'
+                    ? 'bg-[var(--surface-2)] text-[var(--pq)]'
+                    : 'text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]'
                 }`
 
                 const content = (
                   <>
                     {link.label}
-                    <ArrowUpRight size={15} className="text-[#88889E]" />
+
+                    <ArrowUpRight
+                      size={15}
+                      className="text-[var(--ink-3)]"
+                    />
                   </>
                 )
 
@@ -294,19 +286,24 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
               <a
                 href="/dashboard"
                 onClick={closeMenu}
-                className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[15px] font-medium text-[#C4C4D4] transition-colors hover:bg-white/[0.05] hover:text-white"
+                className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[15px] font-medium text-[var(--ink-2)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
               >
                 Dashboard
-                <ArrowUpRight size={15} className="text-[#88889E]" />
+
+                <ArrowUpRight
+                  size={15}
+                  className="text-[var(--ink-3)]"
+                />
               </a>
 
               <div className="pt-3">
                 <button
                   type="button"
                   onClick={scrollToFeatures}
-                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#7655E8] text-[14px] font-semibold text-white transition-colors hover:bg-[#8669F0]"
+                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] text-[14px] font-semibold text-[var(--accent-ink)] transition-colors hover:opacity-90"
                 >
                   Explore Bulwark
+
                   <ArrowUpRight
                     size={16}
                     className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

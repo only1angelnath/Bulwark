@@ -87,7 +87,7 @@ function Typewriter({
     setFinished(false)
 
     let character = 0
-    let interval: ReturnType<typeof setInterval>
+    let interval: ReturnType<typeof setInterval> | undefined
 
     const timeout = setTimeout(() => {
       interval = setInterval(() => {
@@ -104,17 +104,17 @@ function Typewriter({
 
     return () => {
       clearTimeout(timeout)
-      clearInterval(interval)
+
+      if (interval) {
+        clearInterval(interval)
+      }
     }
   }, [text, speed, delay, reducedMotion])
 
   return (
     <span className="relative inline-block">
-      {/* Preserve the heading dimensions */}
-      <span
-        aria-hidden="true"
-        className="invisible"
-      >
+      {/* Preserve heading dimensions */}
+      <span aria-hidden="true" className="invisible">
         {text}
       </span>
 
@@ -133,14 +133,12 @@ function Typewriter({
               duration: 0.8,
               repeat: Infinity,
             }}
-            className="ml-1 inline-block h-[0.8em] w-[2px] bg-[#B69AFF]"
+            className="ml-1 inline-block h-[0.8em] w-[2px] bg-[var(--pq)]"
           />
         )}
       </span>
 
-      <span className="sr-only">
-        {text}
-      </span>
+      <span className="sr-only">{text}</span>
     </span>
   )
 }
@@ -160,10 +158,14 @@ function DrawingIcon({
 }: DrawingIconProps) {
   return (
     <motion.div
-      initial={{
-        opacity: 0,
-        scale: 0.9,
-      }}
+      initial={
+        reducedMotion
+          ? false
+          : {
+              opacity: 0,
+              scale: 0.9,
+            }
+      }
       animate={{
         opacity: 1,
         scale: 1,
@@ -171,7 +173,10 @@ function DrawingIcon({
       transition={{
         duration: reducedMotion ? 0 : 0.3,
       }}
-      className="relative z-10 text-[#C4B5FF] drop-shadow-[0_0_20px_rgba(154,131,255,0.6)]"
+      className="relative z-10 text-[var(--pq)]"
+      style={{
+        filter: 'drop-shadow(0 0 20px color-mix(in srgb, var(--pq) 60%, transparent))',
+      }}
     >
       <Icon
         className="drawing-icon h-12 w-12 sm:h-16 sm:w-16 lg:h-20 lg:w-20"
@@ -234,7 +239,7 @@ function Features() {
     offset: ['start 80px', 'end end'],
   })
 
-  // Detect when the section enters the viewport
+  // Detect when the section enters the viewport.
   useEffect(() => {
     const section = sectionRef.current
 
@@ -254,9 +259,9 @@ function Features() {
     return () => observer.disconnect()
   }, [])
 
-  // Scroll-driven feature switching
+  // Scroll-driven feature switching.
   useMotionValueEvent(scrollYProgress, 'change', (progress) => {
-    if (!isVisible) return
+    if (!isVisible || reduceMotion) return
 
     const next = Math.min(
       features.length - 1,
@@ -275,7 +280,7 @@ function Features() {
     }, 1200)
   })
 
-  // Automatically switch features
+  // Automatically switch features.
   useEffect(() => {
     if (!isVisible || isScrolling || reduceMotion) return
 
@@ -288,6 +293,7 @@ function Features() {
     return () => clearInterval(interval)
   }, [isVisible, isScrolling, reduceMotion, activeFeature])
 
+  // Clean up pending scroll timeout.
   useEffect(() => {
     return () => {
       if (scrollTimeout.current) {
@@ -321,15 +327,15 @@ function Features() {
                     width: isVisible ? 28 : 0,
                   }}
                   transition={{ duration: 0.6 }}
-                  className="h-px bg-[#9A83FF]"
+                  className="h-px bg-[var(--pq)]"
                 />
 
-                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#B69AFF]">
+                <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[var(--pq)]">
                   Platform
                 </span>
               </div>
 
-              <h2 className="font-serif text-3xl font-medium tracking-tight text-[#F8FAFC] sm:text-4xl lg:text-5xl">
+              <h2 className="font-[family-name:var(--font-display)] text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-5xl">
                 {isVisible && (
                   <Typewriter
                     text="Three tools. One platform."
@@ -341,7 +347,7 @@ function Features() {
               </h2>
             </div>
 
-            <div className="hidden items-center gap-2 pb-1 text-[#94A3B8] md:flex">
+            <div className="hidden items-center gap-2 pb-1 text-[var(--ink-3)] md:flex">
               <ArrowDown size={15} />
 
               <span className="text-xs">
@@ -360,7 +366,7 @@ function Features() {
               duration: 0.8,
               ease: 'easeOut',
             }}
-            className="h-px w-full origin-left bg-gradient-to-r from-[#9A83FF]/50 via-[#9A83FF]/20 to-transparent"
+            className="h-px w-full origin-left bg-gradient-to-r from-[var(--pq)]/50 via-[var(--pq)]/20 to-transparent"
           />
 
           {/* Feature navigation */}
@@ -378,23 +384,22 @@ function Features() {
                   className="relative cursor-pointer pb-4 text-left"
                 >
                   {/* Progress indicator */}
-                  <div className="mb-3 h-[2px] overflow-hidden bg-[#9A83FF]/20">
+                  <div className="mb-3 h-[2px] overflow-hidden bg-[var(--pq)]/20">
                     {isActive && (
                       <motion.div
                         key={`progress-${feature.number}-${isScrolling}`}
                         initial={{ width: '0%' }}
                         animate={{
-                          width: isScrolling || reduceMotion
-                            ? '100%'
-                            : '100%',
+                          width: '100%',
                         }}
                         transition={{
-                          duration: isScrolling || reduceMotion
-                            ? 0
-                            : AUTO_SLIDE_DURATION / 1000,
+                          duration:
+                            isScrolling || reduceMotion
+                              ? 0
+                              : AUTO_SLIDE_DURATION / 1000,
                           ease: 'linear',
                         }}
-                        className="h-full bg-[#B69AFF]"
+                        className="h-full bg-[var(--pq)]"
                       />
                     )}
                   </div>
@@ -402,8 +407,8 @@ function Features() {
                   <div
                     className={`flex items-center gap-2.5 transition-colors duration-300 ${
                       isActive
-                        ? 'text-[#C4B5FF]'
-                        : 'text-[#686D80] hover:text-[#C4B5FF]'
+                        ? 'text-[var(--pq)]'
+                        : 'text-[var(--ink-3)] hover:text-[var(--pq)]'
                     }`}
                   >
                     <Icon
@@ -416,7 +421,7 @@ function Features() {
                       {item.title}
                     </span>
 
-                    <span className="font-mono text-xs sm:hidden">
+                    <span className="font-[family-name:var(--font-mono)] text-xs sm:hidden">
                       {item.number}
                     </span>
                   </div>
@@ -450,7 +455,7 @@ function Features() {
                 {/* Left content */}
                 <div className="relative">
                   <div className="mb-4 flex items-center gap-3">
-                    <span className="font-mono text-xs tracking-[0.2em] text-[#B69AFF]">
+                    <span className="font-[family-name:var(--font-mono)] text-xs tracking-[0.2em] text-[var(--pq)]">
                       {feature.number} / 03
                     </span>
 
@@ -460,16 +465,16 @@ function Features() {
                       transition={{
                         duration: reduceMotion ? 0 : 0.5,
                       }}
-                      className="h-px bg-[#9A83FF]/50"
+                      className="h-px bg-[var(--pq)]/50"
                     />
 
-                    <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#94A3B8]">
+                    <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
                       {feature.label}
                     </span>
                   </div>
 
                   {/* Typing feature title */}
-                  <h3 className="font-serif text-4xl font-medium tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-6xl">
+                  <h3 className="font-[family-name:var(--font-display)] text-4xl font-medium tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
                     <Typewriter
                       text={feature.title}
                       speed={45}
@@ -488,10 +493,10 @@ function Features() {
                       y: 0,
                     }}
                     transition={{
-                      duration: 0.4,
+                      duration: reduceMotion ? 0 : 0.4,
                       delay: reduceMotion ? 0 : 0.3,
                     }}
-                    className="mt-4 max-w-lg text-base leading-relaxed text-[#A7ADBF] sm:text-lg sm:leading-8"
+                    className="mt-4 max-w-lg text-base leading-relaxed text-[var(--ink-2)] sm:text-lg sm:leading-8"
                   >
                     {feature.description}
                   </motion.p>
@@ -504,14 +509,14 @@ function Features() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{
-                          duration: 0.3,
+                          duration: reduceMotion ? 0 : 0.3,
                           delay: reduceMotion
                             ? 0
                             : 0.4 + index * 0.15,
                         }}
-                        className="flex items-center gap-2 text-sm text-[#C4B5FF]"
+                        className="flex items-center gap-2 text-sm text-[var(--pq)]"
                       >
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#9A83FF]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--pq)]" />
 
                         {tag}
                       </motion.div>
@@ -530,7 +535,7 @@ function Features() {
                     className="pointer-events-none absolute inset-0"
                     style={{
                       background:
-                        'radial-gradient(ellipse at center, rgba(118,85,232,0.22), transparent 65%)',
+                        'radial-gradient(ellipse at center, color-mix(in srgb, var(--pq) 22%, transparent), transparent 65%)',
                     }}
                   />
 
@@ -554,11 +559,11 @@ function Features() {
                         ease: 'linear',
                       },
                     }}
-                    className="absolute h-36 w-36 rounded-full border border-dashed border-[#9A83FF]/30 sm:h-48 sm:w-48 lg:h-60 lg:w-60"
+                    className="absolute h-36 w-36 rounded-full border border-dashed border-[var(--pq)]/30 sm:h-48 sm:w-48 lg:h-60 lg:w-60"
                   >
-                    <span className="absolute top-0 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#B69AFF] shadow-[0_0_14px_#9A83FF]" />
+                    <span className="absolute top-0 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--pq)] shadow-[0_0_14px_var(--pq)]" />
 
-                    <span className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#9A83FF]/70" />
+                    <span className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-[var(--pq)]/70" />
                   </motion.div>
 
                   {/* Middle orbit */}
@@ -575,7 +580,7 @@ function Features() {
                       duration: 0.6,
                       delay: 0.15,
                     }}
-                    className="absolute h-28 w-28 rounded-full border border-[#9A83FF]/25 sm:h-40 sm:w-40 lg:h-48 lg:w-48"
+                    className="absolute h-28 w-28 rounded-full border border-[var(--pq)]/25 sm:h-40 sm:w-40 lg:h-48 lg:w-48"
                   />
 
                   {/* Inner orbit */}
@@ -592,7 +597,7 @@ function Features() {
                       duration: 0.6,
                       delay: 0.25,
                     }}
-                    className="absolute h-20 w-20 rounded-full border border-[#9A83FF]/20 sm:h-28 sm:w-28 lg:h-36 lg:w-36"
+                    className="absolute h-20 w-20 rounded-full border border-[var(--pq)]/20 sm:h-28 sm:w-28 lg:h-36 lg:w-36"
                   />
 
                   {/* Scanning pulse */}
@@ -611,11 +616,11 @@ function Features() {
                         repeat: Infinity,
                         ease: 'easeOut',
                       }}
-                      className="pointer-events-none absolute h-24 w-24 rounded-full border border-[#B69AFF]/40 sm:h-32 sm:w-32"
+                      className="pointer-events-none absolute h-24 w-24 rounded-full border border-[var(--pq)]/40 sm:h-32 sm:w-32"
                     />
                   )}
 
-                  {/* Draw the active icon */}
+                  {/* Draw active icon */}
                   <DrawingIcon
                     key={feature.number}
                     icon={VisualIcon}

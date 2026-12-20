@@ -1,3 +1,4 @@
+
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'motion/react'
 
@@ -27,44 +28,56 @@ function ParticleWave({
     let elapsed = 0
     let lastTime = 0
     let visible = true
+    let lastFrameTime = 0
+
+    const FRAME_INTERVAL = 1000 / 30
+
+    // ==========================================
+    // BULWARK PARTICLE COLORS
+    // Violet palette — no pink or magenta
+    // ==========================================
 
     const layers = [
       {
-        color: '142, 61, 220',
-        opacity: 0.45,
+        color: '118, 85, 232', // #7655E8
+        opacity: 0.25,
         amplitude: 0.12,
         position: 0.42,
         speed: 0.25,
       },
       {
-        color: '202, 72, 235',
-        opacity: 0.7,
+        color: '154, 131, 255', // #9A83FF
+        opacity: 0.35,
         amplitude: 0.15,
         position: 0.49,
         speed: 0.32,
       },
       {
-        color: '238, 135, 255',
-        opacity: 0.85,
+        color: '182, 154, 255', // #B69AFF
+        opacity: 0.45,
         amplitude: 0.1,
         position: 0.53,
         speed: 0.38,
       },
       {
-        color: '118, 85, 232',
-        opacity: 0.5,
+        color: '91, 65, 190', // #5B41BE
+        opacity: 0.25,
         amplitude: 0.13,
         position: 0.59,
         speed: 0.28,
       },
     ]
 
+    // ==========================================
+    // DRAW PARTICLE WAVE
+    // ==========================================
+
     const draw = (time: number) => {
       ctx.clearRect(0, 0, width, height)
 
       const mobile = width < 768
-      const columns = mobile ? 100 : 240
-      const rows = mobile ? 20 : 32
+      const columns = mobile ? 65 : 160
+      const rows = mobile ? 14 : 24
 
       layers.forEach((layer, index) => {
         const t = time * layer.speed
@@ -139,10 +152,10 @@ function ParticleWave({
             )
             ctx.fill()
 
-            // Bright highlights along the wave crest
+            // Light violet highlights along the wave crest
             if (row === 0 && index === 2) {
               ctx.fillStyle =
-                `rgba(255, 195, 255, ${alpha * 0.8})`
+                `rgba(226, 216, 255, ${alpha * 0.8})`
 
               ctx.beginPath()
               ctx.arc(
@@ -158,6 +171,10 @@ function ParticleWave({
         }
       })
     }
+
+    // ==========================================
+    // RESPONSIVE CANVAS
+    // ==========================================
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
@@ -180,6 +197,10 @@ function ParticleWave({
       draw(elapsed)
     }
 
+    // ==========================================
+    // WAVE ANIMATION
+    // ==========================================
+
     const animate = (timestamp: number) => {
       if (!visible || reduceMotion) {
         frameId = 0
@@ -187,7 +208,10 @@ function ParticleWave({
         return
       }
 
-      if (!lastTime) lastTime = timestamp
+      if (!lastTime) {
+        lastTime = timestamp
+        lastFrameTime = timestamp
+      }
 
       const delta = Math.min(
         (timestamp - lastTime) / 1000,
@@ -195,12 +219,21 @@ function ParticleWave({
       )
 
       lastTime = timestamp
-      elapsed += delta
 
-      draw(elapsed)
+      if (timestamp - lastFrameTime >= FRAME_INTERVAL) {
+        elapsed += delta
+
+        draw(elapsed)
+
+        lastFrameTime = timestamp
+      }
 
       frameId = requestAnimationFrame(animate)
     }
+
+    // ==========================================
+    // PERFORMANCE AND VISIBILITY
+    // ==========================================
 
     const resizeObserver = new ResizeObserver(resize)
 
@@ -212,6 +245,7 @@ function ParticleWave({
           cancelAnimationFrame(frameId)
           frameId = 0
           lastTime = 0
+          lastFrameTime = 0
         } else if (!reduceMotion && !frameId) {
           frameId = requestAnimationFrame(animate)
         }
@@ -223,6 +257,10 @@ function ParticleWave({
     visibilityObserver.observe(canvas)
 
     resize()
+
+    if (!reduceMotion && visible) {
+      frameId = requestAnimationFrame(animate)
+    }
 
     return () => {
       cancelAnimationFrame(frameId)

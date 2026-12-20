@@ -1,73 +1,225 @@
-/* Bulwark design tokens. Source of truth: /docs/DESIGN.md. */
+/* Bulwark design tokens */
+
 :root {
   color-scheme: light dark;
 
-  /* surfaces */
+  /* Surfaces */
   --bg: #F6F4EF;
   --surface: #FFFFFF;
   --surface-2: #EFEDE6;
   --border: #D9D5CB;
+
   --ink: #14181F;
   --ink-2: #4A5260;
   --ink-3: #6B7380;
 
-  /* brand + roles */
-  --accent: #1F6F5C;        /* protected / primary action */
+  /* Primary action */
+  --accent: #087F6B;
   --accent-ink: #FFFFFF;
-  --pq: #5B4FD6;            /* anything ML-DSA / post-quantum */
-  --classical: #5A6472;     /* anything Ed25519 / passkey / classical */
+  --accent-hover: #066B5A;
 
-  /* severity */
+  /* Secondary action */
+  --secondary: #FFFFFF;
+  --secondary-ink: #14181F;
+
+  /* Post-quantum */
+  --pq: #5B4FD6;
+  --pq-light: #7965E8;
+
+  /* Classical security */
+  --classical: #5A6472;
+
+  /* Decorative highlights */
+  --gold: #A47B32;
+
+  /* Protected state */
+  --success: #087F6B;
+  --success-bg: #E0F2EC;
+
+  /* Severity */
   --sev-info: #3B6EA5;
   --sev-low: #2F855A;
   --sev-moderate: #9A6B0A;
   --sev-high: #C05621;
   --sev-critical: #C53030;
+
   --sev-info-bg: #E6EFF8;
   --sev-low-bg: #E4F2EA;
   --sev-moderate-bg: #F7EDD3;
   --sev-high-bg: #F9E6DA;
   --sev-critical-bg: #F8E1E1;
 
-  /* type */
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Typography */
+  --font-display:
+    "Fraunces", "Iowan Old Style", Georgia, serif;
 
-  /* space (4px base) */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --font-body:
+    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* shape + depth */
-  --r-sm: 6px; --r-md: 10px; --r-lg: 16px;
-  --shadow-1: 0 1px 2px rgba(20,24,31,.06), 0 1px 1px rgba(20,24,31,.04);
-  --shadow-2: 0 8px 24px rgba(20,24,31,.10);
+  --font-mono:
+    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* motion */
-  --ease: cubic-bezier(.2,.7,.2,1);
-  --t-fast: 120ms; --t-base: 200ms; --t-slow: 360ms;
+  /* Spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* Shape */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+
+  /* Depth */
+  --shadow-1:
+    0 1px 2px rgba(20, 24, 31, 0.06),
+    0 1px 1px rgba(20, 24, 31, 0.04);
+
+  --shadow-2:
+    0 8px 24px rgba(20, 24, 31, 0.10);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 360ms;
 }
 
+/* System dark mode */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { /* dark values below */
-    --bg: #0E1116; --surface: #161B22; --surface-2: #1D232C; --border: #2A313B;
-    --ink: #E8E6E1; --ink-2: #B3B8C2; --ink-3: #8A919D;
-    --accent: #3CC7A8; --accent-ink: #06201A;
-    --pq: #9C93FF; --classical: #9AA5B4;
-    --sev-info: #7FB1E6; --sev-low: #5FCB8E; --sev-moderate: #E3B341; --sev-high: #F0925A; --sev-critical: #FF7B7B;
-    --sev-info-bg: #14212F; --sev-low-bg: #112619; --sev-moderate-bg: #2A2110; --sev-high-bg: #2C1B10; --sev-critical-bg: #2D1414;
-    --shadow-1: 0 0 0 1px rgba(255,255,255,.04); --shadow-2: 0 8px 24px rgba(0,0,0,.5);
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --bg: #0E1116;
+    --surface: #161B22;
+    --surface-2: #1D232C;
+    --border: #2A313B;
+
+    --ink: #E8E6E1;
+    --ink-2: #B3B8C2;
+    --ink-3: #9CA3AF;
+
+    /* Primary action */
+    --accent: #3CC7A8;
+    --accent-ink: #0E211C;
+    --accent-hover: #56D6BA;
+
+    /* Secondary action */
+    --secondary: #FFFFFF;
+    --secondary-ink: #14181F;
+
+    /* Post-quantum */
+    --pq: #9C93FF;
+    --pq-light: #B8A4FF;
+
+    /* Classical security */
+    --classical: #9AA5B4;
+
+    /* Decorative highlights */
+    --gold: #D4AF67;
+
+    /* Protected state */
+    --success: #3CC7A8;
+    --success-bg: #112619;
+
+    /* Severity */
+    --sev-info: #7FB1E6;
+    --sev-low: #5FCB8E;
+    --sev-moderate: #E3B341;
+    --sev-high: #F0925A;
+    --sev-critical: #FF7B7B;
+
+    --sev-info-bg: #14212F;
+    --sev-low-bg: #112619;
+    --sev-moderate-bg: #2A2110;
+    --sev-high-bg: #2C1B10;
+    --sev-critical-bg: #2D1414;
+
+    /* Depth */
+    --shadow-1:
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+
+    --shadow-2:
+      0 8px 24px rgba(0, 0, 0, 0.5);
   }
 }
+
+/* Explicit dark theme */
 :root[data-theme="dark"] {
-  --bg: #0E1116; --surface: #161B22; --surface-2: #1D232C; --border: #2A313B;
-  --ink: #E8E6E1; --ink-2: #B3B8C2; --ink-3: #8A919D;
-  --accent: #3CC7A8; --accent-ink: #06201A;
-  --pq: #9C93FF; --classical: #9AA5B4;
-  --sev-info: #7FB1E6; --sev-low: #5FCB8E; --sev-moderate: #E3B341; --sev-high: #F0925A; --sev-critical: #FF7B7B;
-  --sev-info-bg: #14212F; --sev-low-bg: #112619; --sev-moderate-bg: #2A2110; --sev-high-bg: #2C1B10; --sev-critical-bg: #2D1414;
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0E1116;
+  --surface: #161B22;
+  --surface-2: #1D232C;
+  --border: #2A313B;
+
+  --ink: #E8E6E1;
+  --ink-2: #B3B8C2;
+  --ink-3: #9CA3AF;
+
+  /* Primary action */
+  --accent: #3CC7A8;
+  --accent-ink: #0E211C;
+  --accent-hover: #56D6BA;
+
+  /* Secondary action */
+  --secondary: #FFFFFF;
+  --secondary-ink: #14181F;
+
+  /* Post-quantum */
+  --pq: #9C93FF;
+  --pq-light: #B8A4FF;
+
+  /* Classical security */
+  --classical: #9AA5B4;
+
+  /* Decorative highlights */
+  --gold: #D4AF67;
+
+  /* Protected state */
+  --success: #3CC7A8;
+  --success-bg: #112619;
+
+  /* Severity */
+  --sev-info: #7FB1E6;
+  --sev-low: #5FCB8E;
+  --sev-moderate: #E3B341;
+  --sev-high: #F0925A;
+  --sev-critical: #FF7B7B;
+
+  --sev-info-bg: #14212F;
+  --sev-low-bg: #112619;
+  --sev-moderate-bg: #2A2110;
+  --sev-high-bg: #2C1B10;
+  --sev-critical-bg: #2D1414;
+
+  /* Depth */
+  --shadow-1:
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  --shadow-2:
+    0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  :root { --t-fast: 0ms; --t-base: 0ms; --t-slow: 0ms; }
+  :root {
+    --t-fast: 0ms;
+    --t-base: 0ms;
+    --t-slow: 0ms;
+  }
 }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+
+/* Global styling */
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
