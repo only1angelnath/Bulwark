@@ -142,6 +142,7 @@ function Problem() {
 
           {/* Right: Three security challenges */}
           <div className="relative">
+
             {/* Vertical timeline */}
             <div
               aria-hidden="true"
@@ -159,9 +160,14 @@ function Problem() {
                     className="group relative rounded-2xl border border-white/[0.07] bg-[#151922]/85 p-5 transition-all duration-300 hover:border-[#9A83FF]/30 hover:bg-[#191D28] sm:p-6"
                   >
                     <div className="flex items-start gap-4 sm:gap-5">
-                      {/* Number and icon */}
+
+                      {/* Original Lucide icon with drawing animation */}
                       <div className="relative z-10 flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#9A83FF]/20 bg-[#7655E8]/[0.10] text-[#B69AFF] transition-all duration-300 group-hover:border-[#9A83FF]/40 group-hover:bg-[#7655E8]/[0.17]">
-                        <Icon size={19} strokeWidth={1.6} />
+                        <Icon
+                          size={19}
+                          strokeWidth={1.6}
+                          className="problem-draw-icon"
+                        />
                       </div>
 
                       <div className="min-w-0 flex-1">

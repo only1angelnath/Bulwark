@@ -1,7 +1,9 @@
-/* Bulwark design tokens */
+/* ==========================================
+   BULWARK DESIGN TOKENS
+========================================== */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Surfaces */
   --bg: #F6F4EF;
@@ -9,14 +11,15 @@
   --surface-2: #EFEDE6;
   --border: #D9D5CB;
 
+  /* Text */
   --ink: #14181F;
   --ink-2: #4A5260;
   --ink-3: #6B7380;
 
   /* Primary action */
-  --accent: #087F6B;
+  --accent: #7655E8;
   --accent-ink: #FFFFFF;
-  --accent-hover: #066B5A;
+  --accent-hover: #5B45BD;
 
   /* Secondary action */
   --secondary: #FFFFFF;
@@ -33,18 +36,18 @@
   --gold: #A47B32;
 
   /* Protected state */
-  --success: #087F6B;
-  --success-bg: #E0F2EC;
+  --success: #7655E8;
+  --success-bg: #EEE8FF;
 
   /* Severity */
-  --sev-info: #3B6EA5;
-  --sev-low: #2F855A;
+  --sev-info: #6366A8;
+  --sev-low: #7655E8;
   --sev-moderate: #9A6B0A;
   --sev-high: #C05621;
   --sev-critical: #C53030;
 
-  --sev-info-bg: #E6EFF8;
-  --sev-low-bg: #E4F2EA;
+  --sev-info-bg: #EBEAF8;
+  --sev-low-bg: #EEE8FF;
   --sev-moderate-bg: #F7EDD3;
   --sev-high-bg: #F9E6DA;
   --sev-critical-bg: #F8E1E1;
@@ -90,7 +93,10 @@
   --t-slow: 360ms;
 }
 
-/* System dark mode */
+/* ==========================================
+   DARK THEME
+========================================== */
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -101,22 +107,23 @@
     --surface-2: #1D232C;
     --border: #2A313B;
 
-    --ink: #E8E6E1;
-    --ink-2: #B3B8C2;
-    --ink-3: #9CA3AF;
+    /* Text */
+    --ink: #F8FAFC;
+    --ink-2: #CBD5E1;
+    --ink-3: #94A3B8;
 
     /* Primary action */
-    --accent: #3CC7A8;
-    --accent-ink: #0E211C;
-    --accent-hover: #56D6BA;
+    --accent: #9A83FF;
+    --accent-ink: #FFFFFF;
+    --accent-hover: #B69AFF;
 
     /* Secondary action */
     --secondary: #FFFFFF;
     --secondary-ink: #14181F;
 
     /* Post-quantum */
-    --pq: #9C93FF;
-    --pq-light: #B8A4FF;
+    --pq: #7655E8;
+    --pq-light: #B69AFF;
 
     /* Classical security */
     --classical: #9AA5B4;
@@ -125,18 +132,18 @@
     --gold: #D4AF67;
 
     /* Protected state */
-    --success: #3CC7A8;
-    --success-bg: #112619;
+    --success: #B69AFF;
+    --success-bg: #251E40;
 
     /* Severity */
-    --sev-info: #7FB1E6;
-    --sev-low: #5FCB8E;
+    --sev-info: #A5A5E8;
+    --sev-low: #B69AFF;
     --sev-moderate: #E3B341;
     --sev-high: #F0925A;
     --sev-critical: #FF7B7B;
 
-    --sev-info-bg: #14212F;
-    --sev-low-bg: #112619;
+    --sev-info-bg: #22223B;
+    --sev-low-bg: #251E40;
     --sev-moderate-bg: #2A2110;
     --sev-high-bg: #2C1B10;
     --sev-critical-bg: #2D1414;
@@ -150,7 +157,10 @@
   }
 }
 
-/* Explicit dark theme */
+/* ==========================================
+   EXPLICIT DARK THEME
+========================================== */
+
 :root[data-theme="dark"] {
   color-scheme: dark;
 
@@ -160,22 +170,23 @@
   --surface-2: #1D232C;
   --border: #2A313B;
 
-  --ink: #E8E6E1;
-  --ink-2: #B3B8C2;
-  --ink-3: #9CA3AF;
+  /* Text */
+  --ink: #F8FAFC;
+  --ink-2: #CBD5E1;
+  --ink-3: #94A3B8;
 
   /* Primary action */
-  --accent: #3CC7A8;
-  --accent-ink: #0E211C;
-  --accent-hover: #56D6BA;
+  --accent: #9A83FF;
+  --accent-ink: #FFFFFF;
+  --accent-hover: #B69AFF;
 
   /* Secondary action */
   --secondary: #FFFFFF;
   --secondary-ink: #14181F;
 
   /* Post-quantum */
-  --pq: #9C93FF;
-  --pq-light: #B8A4FF;
+  --pq: #7655E8;
+  --pq-light: #B69AFF;
 
   /* Classical security */
   --classical: #9AA5B4;
@@ -184,18 +195,18 @@
   --gold: #D4AF67;
 
   /* Protected state */
-  --success: #3CC7A8;
-  --success-bg: #112619;
+  --success: #B69AFF;
+  --success-bg: #251E40;
 
   /* Severity */
-  --sev-info: #7FB1E6;
-  --sev-low: #5FCB8E;
+  --sev-info: #A5A5E8;
+  --sev-low: #B69AFF;
   --sev-moderate: #E3B341;
   --sev-high: #F0925A;
   --sev-critical: #FF7B7B;
 
-  --sev-info-bg: #14212F;
-  --sev-low-bg: #112619;
+  --sev-info-bg: #22223B;
+  --sev-low-bg: #251E40;
   --sev-moderate-bg: #2A2110;
   --sev-high-bg: #2C1B10;
   --sev-critical-bg: #2D1414;
@@ -208,7 +219,10 @@
     0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* Reduced motion */
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --t-fast: 0ms;
@@ -217,7 +231,10 @@
   }
 }
 
-/* Global styling */
+/* ==========================================
+   GLOBAL STYLING
+========================================== */
+
 body {
   background: var(--bg);
   color: var(--ink);
