@@ -90,3 +90,22 @@ fn wrong_context_string_is_rejected() {
     let r = f.c.try_verify(&Bytes::from_slice(&f.e, &HASH), &key_data(&f.e, &p), &sigdata(&f.e, &p, &s));
     assert!(!matches!(r, Ok(Ok(true))));
 }
+
+#[test]
+fn canonicalize_key_returns_the_key_data_bytes() {
+    let f = fx();
+    let kd = key_data(&f.e, &pk(&key(1)));
+    let canon = f.c.canonicalize_key(&kd);
+    assert_eq!(canon, Bytes::from(kd));
+}
+
+#[test]
+fn batch_canonicalize_key_matches_single_calls_in_order() {
+    let f = fx();
+    let a = key_data(&f.e, &pk(&key(1)));
+    let b = key_data(&f.e, &pk(&key(2)));
+    let out = f.c.batch_canonicalize_key(&soroban_sdk::vec![&f.e, a.clone(), b.clone()]);
+    assert_eq!(out.len(), 2);
+    assert_eq!(out.get(0).unwrap(), Bytes::from(a));
+    assert_eq!(out.get(1).unwrap(), Bytes::from(b));
+}

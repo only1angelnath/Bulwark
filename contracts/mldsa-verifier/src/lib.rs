@@ -1,21 +1,20 @@
 //! ML-DSA-65 verifier for OpenZeppelin smart accounts (External signers).
 //!
-//! Original code, written against the public `Verifier` trait shape only:
-//! `verify(e, hash, key_data, sig_data) -> bool`. It does not copy any
-//! third-party verifier.
+//! Original code, written against the public `Verifier` trait shape only
+//! (`verify`, `canonicalize_key`, `batch_canonicalize_key`). It does not copy
+//! any third-party verifier.
 //!
 //! - `key_data`: sha256(ML-DSA-65 public key). 32 bytes fits OZ's key-data limit.
 //! - `sig_data`: the full public key and the signature.
+//! - Canonical key form: the key data itself (the hash), as bytes.
 //! - Stateless and not upgradable (this is what Bulwark's BYP-005 asks for).
 //! - FIPS 204 context is fixed to `bulwark/v1`, same as the Guard Vault.
 //!
 //! Note: the host function traps on a bad signature instead of returning false.
 //! A trap still rejects the authorization, so this is fail-closed.
-//!
-//! VERIFY on first build: `Hash<32>` -> `BytesN<32>` and `BytesN` -> `Bytes` conversions.
 #![no_std]
 
-use soroban_sdk::{contract, contractimpl, contracttype, Bytes, BytesN, Env};
+use soroban_sdk::{contract, contractimpl, contracttype, Bytes, BytesN, Env, Vec};
 
 pub const CTX: &[u8] = b"bulwark/v1";
 
@@ -41,6 +40,20 @@ impl MlDsa65Verifier {
         e.crypto()
             .ml_dsa_65_verify(&sig_data.public_key, &hash, &sig_data.signature, &ctx);
         true
+    }
+
+    /// Canonical byte form of a signer's key data (used by the account to
+    /// detect duplicate signers).
+    pub fn canonicalize_key(_e: Env, key_data: BytesN<32>) -> Bytes {
+        key_data.into()
+    }
+
+    pub fn batch_canonicalize_key(e: Env, keys_data: Vec<BytesN<32>>) -> Vec<Bytes> {
+        let mut out: Vec<Bytes> = Vec::new(&e);
+        for k in keys_data.iter() {
+            out.push_back(k.into());
+        }
+        out
     }
 }
 
