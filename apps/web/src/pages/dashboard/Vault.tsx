@@ -7,7 +7,6 @@ import {
 
 import {
   LockKeyhole,
-  ShieldCheck,
   ShieldAlert,
   Activity,
   Clock3,
