@@ -122,7 +122,7 @@ export async function auditWith(view: View, account: string, config: AuditConfig
     read = await readRulesWith(view, account, config.verifiers);
   } catch (e) {
     if (!(e instanceof ViewError)) throw e;
-    return unsupported(account, network);
+    return unsupported(account, network, currentLedger);
   }
   const rules: AuditRule[] = [];
   for (const r of read.rules) {
@@ -133,12 +133,13 @@ export async function auditWith(view: View, account: string, config: AuditConfig
     const type = r.type.kind === "CallContract" ? { kind: r.type.kind, contract: r.type.contract } : { kind: r.type.kind };
     rules.push({ id: r.id, name: r.name, type, signers: r.signers, policies, validUntil: r.validUntil });
   }
-  return auditAccount({ contractId: account, network, rules, complete: read.complete, currentLedger });
+  const result = auditAccount({ contractId: account, network, rules, complete: read.complete, currentLedger });
+  return { ...result, scannedAtLedger: currentLedger };
 }
 
-function unsupported(contractId: string, network: Network): AuditResult {
+function unsupported(contractId: string, network: Network, scannedAtLedger: number): AuditResult {
   return {
-    contractId, network, protected: false, rules: [],
+    contractId, network, scannedAtLedger, protected: false, rules: [],
     findings: [{
       id: "INFO-001", severity: "info", ruleId: null,
       title: "Not a supported smart account",

@@ -51,7 +51,7 @@ function satisfy(rule: AuditRule): Satisfy {
 const active = (r: AuditRule, ledger?: number) => !(ledger !== undefined && r.validUntil !== null && r.validUntil < ledger);
 const scope = (r: AuditRule) => (r.type.kind === "Default" ? "any action" : r.type.kind === "CallContract" ? `calls to ${short(r.type.contract)}` : "contract creation");
 
-export function auditAccount(input: AuditInput): AuditResult {
+export function auditAccount(input: AuditInput): Omit<AuditResult, "scannedAtLedger"> {
   const findings: AuditFinding[] = [];
   const add = (f: AuditFinding) => findings.push(f);
   const nodes: RuleNode[] = [];

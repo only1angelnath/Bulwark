@@ -18,6 +18,8 @@ Rules:
 - Read endpoints cache for a few seconds and include `scannedAtLedger`.
 - CORS open in dev only.
 
+`/audit` is live on testnet (read-only simulation). `AuditResult` includes `caveats` (show them next to the verdict) and `scannedAtLedger`. `/scan` and `/vault/:id/status` still return fixtures, marked with the header `x-bulwark-fixture: true`.
+
 ## CLI parity
 
 `bulwark scan <addr>`, `bulwark audit <contractId>`, `bulwark plan <addr>`, `bulwark status <vaultId>` print the same data in readable form. The CLI is the fallback demo.
