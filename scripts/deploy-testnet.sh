@@ -62,6 +62,7 @@ cat > "$OUT_JSON" <<EOF
   "contractId": "$CONTRACT_ID",
   "alias": "$ALIAS",
   "wasmSha256": "$WASM_SHA",
+  "wasmBytes": $(stat -c %s "$WASM"),
   "ownerAddress": "$(stellar keys address "$OWNER")",
   "ctx": "$CTX_STR",
   "timelockLedgers": $TIMELOCK,

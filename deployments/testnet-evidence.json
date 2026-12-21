@@ -1,42 +1,42 @@
 {
-  "contractId": "CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ",
-  "ranAt": "2026-12-18T12:50:50.864Z",
+  "contractId": "CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ",
+  "ranAt": "2026-12-21T22:11:03.078Z",
   "evidence": [
     {
       "label": "1. add ML-DSA-65 signer (classical-signed, Legacy)",
       "ok": true,
-      "txHash": "eaf4956d45d225d95a9740b4b8cc0015e47a436ecc17af43e3606311642ab394",
-      "minResourceFee": "625771442",
-      "instructions": 2647516,
+      "txHash": "eb51a2b28cec4a220020de9143c099403211a13cc9940435da4d7c1b215b5b05",
+      "minResourceFee": "970016738",
+      "instructions": 2765117,
       "txBytes": 4940,
-      "ledger": 6314892
+      "ledger": 6373412
     },
     {
       "label": "2. record canary (ML-DSA signature ALONE)",
       "ok": true,
-      "txHash": "74c6515c4c38fa86be8f31e5dd20fb9979276fbe411902b9e3d3a8fb0c9b8acb",
-      "minResourceFee": "760456",
-      "instructions": 4234343,
+      "txHash": "26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea",
+      "minResourceFee": "1141119",
+      "instructions": 4328252,
       "txBytes": 4188,
-      "ledger": 6314893
+      "ledger": 6373413
     },
     {
       "label": "3. begin_tighten(Hybrid) (classical-signed)",
       "ok": true,
-      "txHash": "c166fdf882e6dfde1852624eacd44d5804bfeef9bc23712adcc0cc5e07326e9d",
-      "minResourceFee": "705121",
-      "instructions": 2387441,
+      "txHash": "587376ce83e88079b772df1980e7a8da4f83a7af9b1e66d031c1239ebf515a1c",
+      "minResourceFee": "1061234",
+      "instructions": 2482248,
       "txBytes": 1028,
-      "ledger": 6314895
+      "ledger": 6373415
     },
     {
       "label": "4. finalize_tighten (classical-signed, after timelock)",
       "ok": true,
-      "txHash": "f73a1367765ffbd2b878637a55c2205bb107d305bb23ba385276393ec8e82c1d",
-      "minResourceFee": "12309",
-      "instructions": 2220378,
+      "txHash": "d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5",
+      "minResourceFee": "12467",
+      "instructions": 2313639,
       "txBytes": 860,
-      "ledger": 6314917
+      "ledger": 6373479
     },
     {
       "label": "5. sensitive call with CLASSICAL ONLY (must be rejected)",
@@ -51,11 +51,11 @@
     {
       "label": "7. sensitive call with BOTH signatures (must succeed)",
       "ok": true,
-      "txHash": "3b59f67a51c98800a1a9f55a7b41a2e3531c62889181aa5f4dd62d0b7e0132c5",
-      "minResourceFee": "13022599",
-      "instructions": 5608242,
+      "txHash": "54f738da3f1101d6e91a598e6e518de59ee448079488c5e58cd76410d1046291",
+      "minResourceFee": "20055118",
+      "instructions": 5735349,
       "txBytes": 8452,
-      "ledger": 6314919
+      "ledger": 6373481
     }
   ]
 }

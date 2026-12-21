@@ -88,7 +88,27 @@ async function view(fn: string, args: xdr.ScVal[] = []): Promise<unknown> {
 }
 
 interface Outcome { label: string; ok: boolean; txHash?: string; error?: string; minResourceFee?: string; instructions?: number; txBytes?: number; ledger?: number }
-const evidence: Outcome[] = [];
+const EVIDENCE_FILE = "deployments/testnet-evidence.json";
+// Resume-safe: keep evidence from an earlier, interrupted run against the same vault, and save after every step.
+function priorEvidence(): Outcome[] {
+  if (!existsSync(EVIDENCE_FILE)) return [];
+  const prior = JSON.parse(readFileSync(EVIDENCE_FILE, "utf8")) as { contractId?: string; evidence?: Outcome[] };
+  return prior.contractId === CONTRACT && Array.isArray(prior.evidence) ? prior.evidence : [];
+}
+const evidence: Outcome[] = priorEvidence();
+function saveEvidence() {
+  mkdirSync("deployments", { recursive: true });
+  writeFileSync(EVIDENCE_FILE, JSON.stringify({ contractId: CONTRACT, ranAt: new Date().toISOString(), evidence }, null, 2) + "\n");
+}
+evidence.push = (...items: Outcome[]) => {
+  for (const o of items) {
+    const i = evidence.findIndex((e) => e.label === o.label);
+    if (i >= 0) evidence.splice(i, 1);
+    Array.prototype.push.call(evidence, o);
+  }
+  saveEvidence();
+  return evidence.length;
+};
 
 async function call(label: string, fn: string, args: xdr.ScVal[], lanes: Lanes, opts: { pq?: typeof pqPrimary; pqId?: Uint8Array; tamper?: Tamper; expectReject?: boolean } = {}): Promise<Outcome> {
   const pq = opts.pq ?? pqPrimary, pqId = opts.pqId ?? PQ_ID, tamper = opts.tamper ?? "none";
@@ -134,7 +154,8 @@ async function call(label: string, fn: string, args: xdr.ScVal[], lanes: Lanes, 
 const phaseName = async () => String((await view("phase") as string[])[0]);
 async function waitForLedger(target: number) {
   for (;;) {
-    const { sequence } = await server.getLatestLedger();
+    let sequence = 0;
+    try { sequence = (await server.getLatestLedger()).sequence; } catch { /* transient network error: try again */ }
     if (sequence >= target) return;
     process.stdout.write(`  waiting for ledger ${target} (now ${sequence})\r`);
     await new Promise((r) => setTimeout(r, 5000));
@@ -176,8 +197,7 @@ async function main() {
 
   console.log("\n=== evidence ===");
   console.table(evidence.map((e) => ({ step: e.label.slice(0, 58), ok: e.ok, instr: e.instructions, fee: e.minResourceFee, bytes: e.txBytes, tx: e.txHash?.slice(0, 10) })));
-  mkdirSync("deployments", { recursive: true });
-  writeFileSync("deployments/testnet-evidence.json", JSON.stringify({ contractId: CONTRACT, ranAt: new Date().toISOString(), evidence }, null, 2) + "\n");
+  saveEvidence();
   console.log("wrote deployments/testnet-evidence.json");
 }
 main().catch((e) => { console.error("FAILED:", e instanceof Error ? e.message : e); process.exit(1); });

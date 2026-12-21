@@ -25,15 +25,16 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 
 | Component | Status | Evidence |
 |---|---|---|
-| Guard Vault contract | Working on testnet | [CCUKLKKT…](https://lab.stellar.org/r/testnet/contract/CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ) |
-| Hybrid verify (Ed25519 + ML-DSA-65) | Working on testnet | [`3b59f67a51…`](https://stellar.expert/explorer/testnet/tx/3b59f67a51c98800a1a9f55a7b41a2e3531c62889181aa5f4dd62d0b7e0132c5) |
-| Canary + timelock flow | Working on testnet | canary [`74c6515c4c…`](https://stellar.expert/explorer/testnet/tx/74c6515c4c38fa86be8f31e5dd20fb9979276fbe411902b9e3d3a8fb0c9b8acb), finalize [`f73a136776…`](https://stellar.expert/explorer/testnet/tx/f73a1367765ffbd2b878637a55c2205bb107d305bb23ba385276393ec8e82c1d) |
+| Guard Vault contract | Working on testnet | [CAZEAHXX…](https://lab.stellar.org/r/testnet/contract/CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ) |
+| Hybrid verify (Ed25519 + ML-DSA-65) | Working on testnet | [`54f738da3f…`](https://stellar.expert/explorer/testnet/tx/54f738da3f1101d6e91a598e6e518de59ee448079488c5e58cd76410d1046291) |
+| Canary + timelock flow | Working on testnet | canary [`26586e0d8f…`](https://stellar.expert/explorer/testnet/tx/26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea), finalize [`d4ce0e85db…`](https://stellar.expert/explorer/testnet/tx/d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5) |
 | Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
 | Lockout guard | Unit tests only | `cargo test -p guard-vault` |
 | Scanner | Fixture responses only | n/a |
-| Bypass Auditor | Not started | n/a |
+| HTTP API | `/audit` live on testnet; `/scan` and `/vault` return fixtures | `packages/api` |
+| Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Not started | n/a |
-| Web UI | Not started | n/a |
+| Web UI | In progress (scan screen, fixture data) | `apps/web` |
 | CLI | Stub | n/a |
 
 ## Limits (please read)
@@ -61,11 +62,11 @@ cargo test -p guard-vault
 
 | Item | ID / hash |
 |---|---|
-| Guard Vault contract | [`CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ`](https://lab.stellar.org/r/testnet/contract/CCUKLKKTCQFFIO2MBVUSD6QLENKMAOGVLV4I2M7BBRDOYMCHBMZFP2MQ) |
-| Wasm sha256 | `0ef993a5a6ec8d6e64f2e67950a75d6ffd5c495bddb6e71586bfad1f154afafa` |
-| Canary tx (ML-DSA alone) | [`74c6515c4c…`](https://stellar.expert/explorer/testnet/tx/74c6515c4c38fa86be8f31e5dd20fb9979276fbe411902b9e3d3a8fb0c9b8acb) |
-| Finalize to Hybrid tx | [`f73a136776…`](https://stellar.expert/explorer/testnet/tx/f73a1367765ffbd2b878637a55c2205bb107d305bb23ba385276393ec8e82c1d) |
-| Hybrid-signed tx (both signatures) | [`3b59f67a51…`](https://stellar.expert/explorer/testnet/tx/3b59f67a51c98800a1a9f55a7b41a2e3531c62889181aa5f4dd62d0b7e0132c5) |
+| Guard Vault contract | [`CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ`](https://lab.stellar.org/r/testnet/contract/CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ) |
+| Wasm sha256 | `82f64890a306a2af35e1460c09307629ee3957fd4ac46fe9e0dd90ff3f98faa1` |
+| Canary tx (ML-DSA alone) | [`26586e0d8f…`](https://stellar.expert/explorer/testnet/tx/26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea) |
+| Finalize to Hybrid tx | [`d4ce0e85db…`](https://stellar.expert/explorer/testnet/tx/d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5) |
+| Hybrid-signed tx (both signatures) | [`54f738da3f…`](https://stellar.expert/explorer/testnet/tx/54f738da3f1101d6e91a598e6e518de59ee448079488c5e58cd76410d1046291) |
 
 ## Repository map
 

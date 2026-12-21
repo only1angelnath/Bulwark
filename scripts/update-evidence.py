@@ -17,6 +17,7 @@ lab = f"https://lab.stellar.org/r/testnet/contract/{dep['contractId']}"
 tx = lambda h: f"[`{h[:10]}…`]({EXP}/tx/{h})"
 xlm = lambda s: "n/a" if not s else f"{int(s)/1e7:.4f}"
 need = [1, 2, 3, 4, 5, 6, 7]
+size = f"size {dep['wasmBytes']:,} bytes optimized" if "wasmBytes" in dep else "size not recorded"
 missing = [n for n in need if n not in rows]
 if missing: sys.exit(f"evidence file is missing steps {missing}; run the demo to completion first")
 
@@ -34,7 +35,7 @@ Reproduce: `bash scripts/deploy-testnet.sh && npm run demo:testnet`.
 
 - Network: testnet (unaudited, hackathon build)
 - Guard Vault contract: [`{dep['contractId']}`]({lab})
-- Wasm sha256: `{dep['wasmSha256']}` (size 16,730 bytes optimized)
+- Wasm sha256: `{dep['wasmSha256']}` ({size})
 - Classical (Ed25519) signer: `{dep['ownerAddress']}`
 - FIPS 204 context string: `{dep['ctx']}`; timelock: {dep['timelockLedgers']} ledgers (demo value)
 - Demo run at: {ev['ranAt']}
@@ -59,7 +60,7 @@ Fee and CPU numbers come from the enforcing simulation of each transaction. Tx b
 
 - Steps 5 and 6 were rejected by the real `__check_auth` in **enforcing simulation**; there is no failed transaction on chain for them. The host reports both as the generic `Error(Auth, InvalidAction)`, so the error text alone does not say why each was refused; the control above and the unit tests do. The unit tests in `contracts/guard-vault/src/test.rs` cover the same cases.
 - The lockout guard (refusing removals that would make the account unusable) is covered by unit tests, not yet by an on-chain transaction.
-- Fees: the first `add_signer` (step 1) was estimated at 62.58 XLM and actually charged 54.41 XLM of rent. Transaction metadata (`npm run tx-fee -- <hash>`) shows why: it was the first call that triggered our `bump_instance`, which extended the contract instance and the Wasm code (~920,000 ledgers each) to ~60 days, a one-time payment per Wasm that later vaults of the same code do not repeat. Step 7 charged 1.13 XLM of rent, almost all for the new 2,176-byte signer entry kept for 1,036,800 ledgers (~60 days). Testnet fee settings can differ from mainnet.
+- Fees: step 1 is the first `add_signer` on this Wasm, so it also pays one-time rent that extends the contract instance and the Wasm code (about 60 days); `npm run tx-fee -- <hash>` shows the breakdown. Estimated minimum resource fee: step 1 {xlm(rows[1].get('minResourceFee'))} XLM, step 7 {xlm(rows[7].get('minResourceFee'))} XLM (mostly rent for the new signer entry). Testnet fee settings can differ from mainnet.
 - Testnet fee settings can differ from mainnet. Only the account's own authorization is post-quantum; the transaction source and fee payer still sign with Ed25519.
 """
 (root / "docs/EVIDENCE.md").write_text(doc)
@@ -78,9 +79,10 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
 | Lockout guard | Unit tests only | `cargo test -p guard-vault` |
 | Scanner | Fixture responses only | n/a |
-| Bypass Auditor | Not started | n/a |
+| HTTP API | `/audit` live on testnet; `/scan` and `/vault` return fixtures | `packages/api` |
+| Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Not started | n/a |
-| Web UI | Not started | n/a |
+| Web UI | In progress (scan screen, fixture data) | `apps/web` |
 | CLI | Stub | n/a |
 
 """
