@@ -17,6 +17,22 @@
       "tx": "c3fabf463074a7bea714d5c1804b01ebdd2e9473992637fbc20665bbc8f63db2",
       "expected": "BYP-002 high",
       "note": "Default rule with 2 Ed25519 signers + the ML-DSA signer and a threshold policy of 2: the two Ed25519 keys alone satisfy it (ML-DSA not required). Deployed directly in this state; the second Ed25519 key is a throwaway whose secret was discarded."
+    },
+    {
+      "name": "oz-classical-bypass",
+      "address": "CBYW572RD2FKDPBV5I24IT25X4JOS6TDLRUN5NCYVCYQFFZ4XMXLCH6W",
+      "tx": "a80414f361c45b6d67feca4f33665c03547e3dc733ff9d0a52b5f0f55f77b8e4",
+      "expected": "BYP-001 critical (only)",
+      "note": "Rule #0 is the original Ed25519-only Default rule. Rule #1 (Default, Ed25519 + ML-DSA) was added afterwards with a signed add_context_rule. Rule #0 still authorizes any action with no ML-DSA signature. Uses a plain Ed25519 signer as the classical path; a passkey would be classified the same way. (docs/TESTING.md lists this fixture as oz-passkey-bypass.)",
+      "setupTx": "95b16984fbbb81027d5e5105532272aead90f6ff518299e0fc2e6c1440824472"
+    },
+    {
+      "name": "oz-last-admin-gone",
+      "address": "CDOXPRNUXKL76PRTS5OEVNUQZLU5TD6D6N7KNW7UIAXNEPSLGCROQZYQ",
+      "tx": "fd337c4e0c1cfbeebf2c19e9aad535e542402f96e1c1ec71f80dd58884a0b7f1",
+      "expected": "BYP-001 critical + BYP-003 critical",
+      "note": "Rule #0 is the original Ed25519-only Default rule. The only rule with ML-DSA is rule #1, scoped to CallContract(<the ML-DSA verifier address, used as an arbitrary target>). No unexpiring Default or self-targeted rule includes an ML-DSA signer, so no administrative path is PQ-protected.",
+      "setupTx": "e3dfac9b25fc0d75e2cd8ad2f67f82cec416dbfdc6bc0469043aa71cb86662f2"
     }
   ]
 }
