@@ -369,3 +369,34 @@ fn add_signer_rejects_duplicate() {
         .try_add_signer(&Alg::MlDsa65, &pq_pk(&f.env, &f.pq))
         .is_err());
 }
+
+// =====================================================================
+// signer_ids view
+// =====================================================================
+
+#[test]
+fn signer_ids_starts_with_the_classical_signer() {
+    let f = base();
+    assert_eq!(f.client().signer_ids(), vec![&f.env, f.ed_id.clone()]);
+}
+
+#[test]
+fn signer_ids_tracks_add_and_remove_and_every_id_resolves() {
+    let f = base();
+    f.add_pq();
+    let ids = f.client().signer_ids();
+    assert_eq!(ids, vec![&f.env, f.ed_id.clone(), f.pq_id.clone()]);
+    for id in ids.iter() {
+        assert!(f.client().try_signer(&id).is_ok());
+    }
+    f.client().remove_signer(&f.pq_id);
+    assert_eq!(f.client().signer_ids(), vec![&f.env, f.ed_id.clone()]);
+}
+
+#[test]
+fn signer_ids_unchanged_when_removal_is_refused() {
+    let f = base();
+    f.to_hybrid();
+    assert!(f.client().try_remove_signer(&f.pq_id).is_err());
+    assert_eq!(f.client().signer_ids(), vec![&f.env, f.ed_id.clone(), f.pq_id.clone()]);
+}

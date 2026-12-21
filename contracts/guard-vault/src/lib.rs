@@ -58,6 +58,7 @@ impl GuardVault {
             &id,
             &SignerRec { alg: Alg::Ed25519, key, added_ledger: env.ledger().sequence() },
         );
+        storage::set_signer_ids(&env, &soroban_sdk::vec![&env, id.clone()]);
         env.storage().instance().set(&DataKey::Config, &Config { version: 1, ctx, timelock_ledgers });
         storage::set_phase(&env, Phase::Legacy);
         storage::set_counts(&env, &Counts { classical: 1, pq: 0 });
@@ -75,6 +76,9 @@ impl GuardVault {
             return Err(Error::SignerExists);
         }
         storage::put_signer(&env, &id, &SignerRec { alg, key, added_ledger: env.ledger().sequence() });
+        let mut ids = storage::signer_ids(&env);
+        ids.push_back(id.clone());
+        storage::set_signer_ids(&env, &ids);
         let mut c = storage::counts(&env)?;
         if alg.is_pq() { c.pq += 1 } else { c.classical += 1 }
         storage::set_counts(&env, &c);
@@ -96,6 +100,11 @@ impl GuardVault {
             return Err(Error::WouldLockOut);
         }
         storage::del_signer(&env, &id);
+        let mut ids = storage::signer_ids(&env);
+        if let Some(i) = ids.first_index_of(&id) {
+            ids.remove(i);
+        }
+        storage::set_signer_ids(&env, &ids);
         storage::set_counts(&env, &c);
         if let Some(cn) = storage::canary(&env) {
             if cn.signer_id == id {
@@ -176,6 +185,8 @@ impl GuardVault {
     pub fn pending(env: Env) -> Option<Pending> { storage::pending(&env) }
     pub fn canary(env: Env) -> Option<Canary> { storage::canary(&env) }
     pub fn config(env: Env) -> Result<Config, Error> { storage::config(&env) }
+    /// Every registered signer id, so clients can list and inspect signers.
+    pub fn signer_ids(env: Env) -> Vec<BytesN<32>> { storage::signer_ids(&env) }
     pub fn signer(env: Env, id: BytesN<32>) -> Result<SignerRec, Error> { storage::signer(&env, &id) }
 }
 

@@ -1,6 +1,6 @@
 use crate::error::Error;
 use crate::types::*;
-use soroban_sdk::{BytesN, Env};
+use soroban_sdk::{BytesN, Env, Vec};
 
 // TODO(spike): tune to real ledger timing. These assume ~5s ledgers.
 const DAY_LEDGERS: u32 = 17_280;
@@ -31,6 +31,13 @@ pub fn canary(env: &Env) -> Option<Canary> {
 }
 pub fn pending(env: &Env) -> Option<Pending> {
     env.storage().instance().get(&DataKey::Pending)
+}
+
+pub fn signer_ids(env: &Env) -> Vec<BytesN<32>> {
+    env.storage().instance().get(&DataKey::SignerIds).unwrap_or(Vec::new(env))
+}
+pub fn set_signer_ids(env: &Env, ids: &Vec<BytesN<32>>) {
+    env.storage().instance().set(&DataKey::SignerIds, ids);
 }
 
 pub fn signer(env: &Env, id: &BytesN<32>) -> Result<SignerRec, Error> {

@@ -146,4 +146,6 @@ pub enum DataKey {
     Pending,
     Counts,
     Signer(BytesN<32>),
+    /// Ids of every registered signer, kept in step with `Signer(id)` entries.
+    SignerIds,
 }
