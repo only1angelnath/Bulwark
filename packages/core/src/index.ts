@@ -2,3 +2,5 @@ export * from "./types.js";
 // export { scanAddress } from "./scanner.js";        // Day 4-8
 export * from "./auditor.js";
 // export { planMigration } from "./migration.js";    // Day 8-14
+export * from "./oz-reader.js";
+export * from "./testnet.js";

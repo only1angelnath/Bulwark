@@ -1,0 +1,38 @@
+{
+  "network": "testnet",
+  "method": "read-only simulation",
+  "ledger": 6366647,
+  "results": [
+    {
+      "name": "oz-clean-hybrid",
+      "address": "CDIEW6C4LOYAQ3HCVO2RVNE4J5NQZDR67GU7ZGQ5FXG4MZUXEA6EUIOO",
+      "findings": [],
+      "protected": true
+    },
+    {
+      "name": "oz-threshold-diluted",
+      "address": "CBTATIF44HUFOE7K76BIJQLJXYDYIDXRFH7DQX5WA2RBCL55PGORII4N",
+      "findings": [
+        "BYP-002"
+      ],
+      "protected": false
+    },
+    {
+      "name": "oz-classical-bypass",
+      "address": "CBYW572RD2FKDPBV5I24IT25X4JOS6TDLRUN5NCYVCYQFFZ4XMXLCH6W",
+      "findings": [
+        "BYP-001"
+      ],
+      "protected": false
+    },
+    {
+      "name": "oz-last-admin-gone",
+      "address": "CDOXPRNUXKL76PRTS5OEVNUQZLU5TD6D6N7KNW7UIAXNEPSLGCROQZYQ",
+      "findings": [
+        "BYP-001",
+        "BYP-003"
+      ],
+      "protected": false
+    }
+  ]
+}
