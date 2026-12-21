@@ -68,6 +68,8 @@ export interface AuditResult {
   protected: boolean;    // true only if there is zero bypass
   rules: RuleNode[];
   findings: AuditFinding[];
+  /** What the Auditor did NOT check or had to assume. Always shown next to the verdict. */
+  caveats: string[];
 }
 
 export interface MigrationStep {
