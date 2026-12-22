@@ -93,6 +93,7 @@ export interface MigrationPlan {
 
 export interface VaultStatus {
   contractId: string;
+  scannedAtLedger: number;
   phase: Phase;
   counts: { classical: number; pq: number };
   canary: { ledger: number; signerId: string } | null;

@@ -1,4 +1,4 @@
-import { TESTNET_AUDIT_CONFIG, auditSmartAccount } from "@bulwark/core";
+import { TESTNET_AUDIT_CONFIG, auditSmartAccount, readVaultStatus } from "@bulwark/core";
 import { serve } from "@hono/node-server";
 import { rpc } from "@stellar/stellar-sdk";
 import { createApp } from "./app.js";
@@ -9,6 +9,9 @@ const url = process.env.STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org"
 const server = new rpc.Server(url, { allowHttp: url.startsWith("http://") });
 const port = Number(process.env.API_PORT ?? 8787);
 
-const app = createApp({ audit: (id) => auditSmartAccount(server, source, id, TESTNET_AUDIT_CONFIG) });
+const app = createApp({
+  audit: (id) => auditSmartAccount(server, source, id, TESTNET_AUDIT_CONFIG),
+  vaultStatus: (id) => readVaultStatus(server, source, id),
+});
 serve({ fetch: app.fetch, port });
-console.log(`bulwark api on :${port} (audit: live testnet; scan and vault status: fixtures)`);
+console.log(`bulwark api on :${port} (audit and vault status: live testnet; scan: fixtures)`);

@@ -18,7 +18,7 @@ Rules:
 - Read endpoints cache for a few seconds and include `scannedAtLedger`.
 - CORS open in dev only.
 
-`/audit` is live on testnet (read-only simulation). `AuditResult` includes `caveats` (show them next to the verdict) and `scannedAtLedger`. `/scan` and `/vault/:id/status` still return fixtures, marked with the header `x-bulwark-fixture: true`.
+`/audit` is live on testnet (read-only simulation). `AuditResult` includes `caveats` (show them next to the verdict) and `scannedAtLedger`. `/vault/:id/status` is live too (reads the vault's views; `404 NOT_A_VAULT` for other contracts, and the result carries `scannedAtLedger`). Only `/scan` still returns a fixture, marked with the header `x-bulwark-fixture: true`.
 
 ## CLI parity
 

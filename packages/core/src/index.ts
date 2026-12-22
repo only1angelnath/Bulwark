@@ -4,3 +4,4 @@ export * from "./auditor.js";
 // export { planMigration } from "./migration.js";    // Day 8-14
 export * from "./oz-reader.js";
 export * from "./testnet.js";
+export * from "./vault-reader.js";
