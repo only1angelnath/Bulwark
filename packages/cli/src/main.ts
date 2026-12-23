@@ -1,5 +1,20 @@
 #!/usr/bin/env node
-// bulwark scan <addr> | audit <contractId> | plan <addr> | status <vaultId>
-// The CLI is also the fallback demo if the web UI breaks. Keep output human-readable.
-console.error("not implemented yet");
-process.exit(1);
+/** Wiring only: live testnet readers from core. The CLI is also the fallback demo. */
+import { TESTNET_AUDIT_CONFIG, auditSmartAccount, readVaultStatus, scanAddress } from "@bulwark/core";
+import { rpc } from "@stellar/stellar-sdk";
+import { run } from "./run.js";
+
+// A public address only, used as the simulation source.
+const source = process.env.SOURCE_ADDRESS ?? "GB6FJMRNSBQY6OOTILLK53AVUQF6DTQFIDNOISO3TMH366BB3XZ576IG";
+const url = process.env.STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org";
+const horizon = process.env.HORIZON_URL ?? "https://horizon-testnet.stellar.org";
+const server = new rpc.Server(url, { allowHttp: url.startsWith("http://") });
+
+const result = await run(process.argv.slice(2), {
+  scan: (address) => scanAddress(server, horizon, address),
+  audit: (id) => auditSmartAccount(server, source, id, TESTNET_AUDIT_CONFIG),
+  status: (id) => readVaultStatus(server, source, id),
+});
+process.stdout.write(result.out);
+process.stderr.write(result.err);
+process.exitCode = result.code;

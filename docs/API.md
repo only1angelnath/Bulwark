@@ -22,4 +22,4 @@ Rules:
 
 ## CLI parity
 
-`bulwark scan <addr>`, `bulwark audit <contractId>`, `bulwark plan <addr>`, `bulwark status <vaultId>` print the same data in readable form. The CLI is the fallback demo.
+`bulwark scan <addr>`, `bulwark audit <contractId>`, `bulwark status <vaultId>` print the same data in readable form (`--json` for raw). `plan` is not built yet. Exit codes: 0 ok, 1 audit says not protected, 2 error. The CLI is the fallback demo.

@@ -35,7 +35,7 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Not started | n/a |
 | Web UI | In progress (scan screen, fixture data) | `apps/web` |
-| CLI | Stub | n/a |
+| CLI | `scan`, `audit`, `status` read testnet (`plan` not built) | `packages/cli`, `npm run bulwark -- --help` |
 
 ## Limits (please read)
 
@@ -51,7 +51,9 @@ Prerequisites: Node >= 22.12, Rust with the `wasm32v1-none` target, Stellar CLI 
 ```bash
 cp .env.example .env
 npm install
-npm run dev:api        # API on :8787 (fixture mode until real handlers land)
+npm run bulwark -- --help   # CLI: scan, audit, status (testnet, read-only)
+npm run bulwark -- audit CBYW572RD2FKDPBV5I24IT25X4JOS6TDLRUN5NCYVCYQFFZ4XMXLCH6W   # a bypass, found (exit code 1)
+npm run dev:api        # API on :8787 (live testnet reads)
 npm run dev:web        # web app
 cargo test -p guard-vault
 ```

@@ -139,7 +139,7 @@ Mainnet deployment; token, oracle or swap features; ZK/privacy features (the Noi
 
 ### Freeze dates
 
-- **Dec 22:** contract interface frozen (changes need both owners).
+- **Contract interface:** not frozen (the Dec 22 freeze was dropped on Dec 23); changes need both owners.
 - **Dec 26 evening:** feature freeze. After this only bug fixes, docs, demo.
 - **Dec 29 12:00:** submit. Deadline is 21:00 UTC+1 on the DoraHacks clock; the morning is buffer.
 

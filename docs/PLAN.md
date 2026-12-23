@@ -45,7 +45,7 @@ Gate: if spike 1 fails after a day, switch to the fallback in `docs/PLAN.md` and
 | FE-05 | Audit view: rule list, graph, finding drawer | FE | BE-04 |
 | FE-06 | Migration wizard + seed backup screen | FE | SH-03 |
 | FE-07 | Phase tracker | FE | BE-14 |
-| Dec 22 | **Contract interface freeze** | both | |
+| Dec 22 | Contract interface freeze: **dropped** (Dec 23); contract changes still agreed by both | both | |
 
 ## Phase 3: Integration (Dec 23-26)
 
@@ -118,6 +118,12 @@ Risks / scope notes:
 ```
 
 ### Log
+
+#### 2026-12-23 BE
+Done: CLI `scan`, `audit`, `status` with tests, checked against testnet (BE-15).
+Next: migration planner + `POST /migrate/plan` and `bulwark plan`.
+Blockers: none.
+Interface changes: none. The Dec 22 contract interface freeze is dropped; we build until the Dec 26 feature freeze.
 
 #### 2026-12-22 BE
 Done: Auditor wired to the chain and run against the 4 live fixtures (`npm run audit:testnet`); real `GET /audit/:id`, `GET /vault/:id/status`, `GET /scan/:id` (no endpoint returns a fixture any more); vault `signer_ids()` view and vault-2 redeployed with the hybrid demo re-run (docs/EVIDENCE.md regenerated); classic-account scanner (Horizon); API retries dropped connections; CI green.

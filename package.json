@@ -21,7 +21,9 @@
     "tx-fee": "tsx scripts/tx-fee-breakdown.ts",
     "oz-probe": "tsx scripts/oz-probe.ts",
     "deploy-fixtures": "tsx scripts/deploy-fixtures.ts",
-    "audit:testnet": "tsx scripts/audit-fixtures.ts"
+    "audit:testnet": "tsx scripts/audit-fixtures.ts",
+    "prebulwark": "npm run build -w @bulwark/core",
+    "bulwark": "tsx packages/cli/src/main.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
