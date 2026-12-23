@@ -327,7 +327,7 @@ function SidebarContent({
                   text-[var(--ink-3)]
                 "
               >
-                Demo environment
+                Unaudited prototype
               </p>
             </div>
           </div>

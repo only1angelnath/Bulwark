@@ -17,6 +17,8 @@ import {
 
 import './Overview.css'
 
+import { readHistory } from '../../lib/history'
+
 const workspaceStats = [
   {
     label: 'Risk score',
@@ -39,7 +41,7 @@ const workspaceStats = [
   {
     label: 'Environment',
     value: 'Testnet',
-    detail: 'Demo workspace',
+    detail: 'Live reads',
     icon: Globe,
   },
 ]
@@ -69,6 +71,13 @@ const ease = [0.22, 1, 0.36, 1] as const
 
 function Overview() {
   const reduceMotion = useReducedMotion()
+  const history = readHistory()
+  const scans = history.filter((entry) => entry.kind === 'scan')
+  const live: Record<string, string> = {
+    'Risk score': scans[0]?.summary.match(/\d+/)?.[0] ?? '—',
+    'Readiness scans': String(scans.length),
+    'Audit reports': String(history.filter((entry) => entry.kind === 'audit').length),
+  }
 
   return (
     <motion.main
@@ -142,11 +151,11 @@ function Overview() {
               </div>
 
               <div className="bw-stat-value">
-                {stat.value}
+                {live[stat.label] ?? stat.value}
               </div>
 
               <p className="bw-stat-detail">
-                {stat.detail}
+                {stat.label === 'Risk score' && scans[0] ? 'Latest scan' : stat.detail}
               </p>
             </motion.article>
           )
@@ -200,11 +209,10 @@ function Overview() {
               </div>
             </div>
 
-            <h3>No scan results yet</h3>
+            <h3>{scans[0]?.summary ?? 'No scan results yet'}</h3>
 
             <p>
-              Start a readiness scan to populate
-              your workspace with results.
+              {scans[0]?.address ?? 'Start a readiness scan to populate your workspace with results.'}
             </p>
 
             <Link
@@ -328,11 +336,10 @@ function Overview() {
             className="bw-accent"
           />
 
-          <h3>No activity yet</h3>
+          <h3>{history[0] ? `${history[0].kind}: ${history[0].summary}` : 'No activity yet'}</h3>
 
           <p>
-            Your workspace activity will appear
-            here once events are recorded.
+            {history[0]?.address ?? 'Your workspace activity will appear here once events are recorded.'}
           </p>
         </div>
       </motion.section>

@@ -42,7 +42,7 @@ const features = [
     title: 'Guard Vault',
     label: 'Vault management',
     description:
-      'Manage your vault with a clear view of its configuration and recovery readiness.',
+      'See your vault’s migration phase, signers and canary status.',
     icon: LockKeyhole,
     visualIcon: LockKeyhole,
     tags: ['Vault overview', 'Recovery readiness'],
