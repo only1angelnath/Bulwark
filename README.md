@@ -1,5 +1,7 @@
 # Bulwark
 
+**Live demo (testnet):** https://bulwark-pq.vercel.app
+
 > **Don't just add a post-quantum key. Prove it protects you.**
 
 Quantum-readiness checks and a lockout-proof vault for Stellar. Built for [Stellar Hacks: Full Orbit](https://dorahacks.io) (Dec 14-29, 2026). All code in this repository was written during the submission period.
