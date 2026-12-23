@@ -1,3 +1,4 @@
+import bulwarklogo from './imges/blulogo.png'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
@@ -95,27 +96,11 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
           whileTap={reduceMotion ? undefined : { scale: 0.97 }}
           className="group flex shrink-0 items-center gap-3"
         >
-          <svg
-            viewBox="0 0 32 32"
-            fill="none"
-            className="h-10 w-10 text-[var(--pq)] transition-transform duration-300 group-hover:scale-105"
-            aria-hidden="true"
-          >
-            <path
-              d="M16 3.5L27 8V15.5C27 22 22.4 26.5 16 29C9.6 26.5 5 22 5 15.5V8L16 3.5Z"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-
-            <path
-              d="M11 16L14.5 19.5L21.5 12.5"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+                    <img
+            src={bulwarklogo}
+            alt="Bulwark logo"
+            className="h-14 w-14 object-contain transition-transform duration-300 group-hover:scale-105"
+          />
 
           <span className="text-[22px] font-semibold tracking-[-0.045em] text-[var(--ink)]">
             Bulwark
