@@ -8,3 +8,6 @@ export const TESTNET_AUDIT_CONFIG: AuditConfig = {
   },
   thresholdPolicies: new Set(["CB5XVRMUZUFIFG35IEFSCRER2RQITXGLZJUKGR652ZFHZKZ7BCWDRJTW"]),
 };
+
+/** Wasm of the deployed Guard Vault (deployments/testnet.json); a test keeps them equal. */
+export const GUARD_VAULT_WASM_HASH = "82f64890a306a2af35e1460c09307629ee3957fd4ac46fe9e0dd90ff3f98faa1";

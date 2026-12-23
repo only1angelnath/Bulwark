@@ -11,7 +11,7 @@ export class AccountNotFoundError extends Error {}
 
 export interface ClassicSigner { key: string; weight: number; type: string }
 export interface IssuerFlags { authRequired: boolean; authRevocable: boolean; clawbackEnabled: boolean }
-export interface ClassicBalance { code: string; issuer: string | null; balance: string; authorized: boolean; clawback: boolean; liquidityPool: boolean }
+export interface ClassicBalance { code: string; issuer: string | null; balance: string; authorized: boolean; clawback: boolean; liquidityPool: boolean; sellingLiabilities?: string }
 export interface ClassicAccount {
   address: string;
   thresholds: { low: number; med: number; high: number };
@@ -19,6 +19,7 @@ export interface ClassicAccount {
   balances: ClassicBalance[];
   issuers: Record<string, IssuerFlags | null>; // null: issuer account could not be found
   sponsorships: number;
+  subentries?: number;
   issuersSkipped: number;
 }
 
@@ -136,12 +137,13 @@ const getJson = async (f: Fetch, url: string): Promise<any | null> => {
 };
 
 export function parseHorizonBalance(b: any): ClassicBalance {
-  if (b.asset_type === "native") return { code: "XLM", issuer: null, balance: String(b.balance), authorized: true, clawback: false, liquidityPool: false };
+  const locked = Number(b.selling_liabilities ?? 0) > 0 ? { sellingLiabilities: String(b.selling_liabilities) } : {};
+  if (b.asset_type === "native") return { ...locked, code: "XLM", issuer: null, balance: String(b.balance), authorized: true, clawback: false, liquidityPool: false };
   if (b.asset_type === "liquidity_pool_shares") {
     return { code: `POOL:${String(b.liquidity_pool_id).slice(0, 8)}`, issuer: null, balance: String(b.balance), authorized: true, clawback: false, liquidityPool: true };
   }
   return {
-    code: String(b.asset_code), issuer: String(b.asset_issuer), balance: String(b.balance),
+    ...locked, code: String(b.asset_code), issuer: String(b.asset_issuer), balance: String(b.balance),
     authorized: b.is_authorized !== false, clawback: b.is_clawback_enabled === true, liquidityPool: false,
   };
 }
@@ -161,6 +163,7 @@ export async function fetchClassicAccount(horizonUrl: string, address: string, f
   const t = acct.thresholds ?? {};
   return {
     address,
+    subentries: Number(acct.subentry_count ?? 0),
     thresholds: { low: Number(t.low_threshold ?? 0), med: Number(t.med_threshold ?? 0), high: Number(t.high_threshold ?? 0) },
     signers: (acct.signers as any[]).map((s) => ({ key: String(s.key), weight: Number(s.weight), type: String(s.type) })),
     balances: balances.map((b) => (b.issuer && issuers[b.issuer]?.clawbackEnabled ? { ...b, clawback: true } : b)),

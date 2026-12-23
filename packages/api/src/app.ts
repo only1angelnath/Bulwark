@@ -1,5 +1,5 @@
 /** HTTP wiring only: validation, caching, error mapping. The API never signs and never sees keys. */
-import { AccountNotFoundError, NotAVaultError, type AuditResult, type ScanResult, type VaultStatus } from "@bulwark/core";
+import { AccountNotFoundError, NotAVaultError, PlanRequestError, parsePlanRequest, type AuditResult, type MigrationPlan, type PlanRequest, type ScanResult, type VaultStatus } from "@bulwark/core";
 import { StrKey } from "@stellar/stellar-sdk";
 import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
@@ -8,6 +8,7 @@ export interface Deps {
   audit: (contractId: string) => Promise<AuditResult>;
   vaultStatus: (contractId: string) => Promise<VaultStatus>;
   scan: (address: string) => Promise<ScanResult>;
+  plan: (request: PlanRequest) => Promise<MigrationPlan>;
 }
 
 type Rejection = { code: string; message: string } | null;
@@ -50,5 +51,20 @@ export function createApp(deps: Deps) {
   app.get("/audit/:id", route("audit", contractId, deps.audit));
   app.get("/vault/:id/status", route("vault", contractId, deps.vaultStatus));
   app.get("/scan/:id", route("scan", classicAddress, deps.scan));
+  app.post("/migrate/plan", async (c) => {
+    if ((c.req.query("network") ?? "testnet") !== "testnet") return fail(c, 400, "UNSUPPORTED_NETWORK", "Only testnet is supported.");
+    const text = await c.req.text();
+    if (text.length > 20_000) return fail(c, 400, "BAD_REQUEST", "Request body is too large.");
+    let body: unknown;
+    try { body = JSON.parse(text); } catch { return fail(c, 400, "BAD_REQUEST", "Expected a JSON body."); }
+    try {
+      return c.json(await deps.plan(parsePlanRequest(body)));
+    } catch (e) {
+      if (e instanceof PlanRequestError) return fail(c, 400, "BAD_REQUEST", e.message);
+      if (e instanceof AccountNotFoundError) return fail(c, 404, "ACCOUNT_NOT_FOUND", "This account does not exist on testnet. It may not be funded yet.");
+      console.error("plan failed:", e);
+      return fail(c, 502, "RPC_UNAVAILABLE", "Could not read the chain. Try again.");
+    }
+  });
   return app;
 }

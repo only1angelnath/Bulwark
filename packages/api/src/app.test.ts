@@ -10,8 +10,23 @@ const scan: ScanResult = {
   address: G, kind: "classic", network: "testnet", score: 35, band: "low", factors: [], assets: [],
   migration: { feasible: true, estimatedFeeXlm: "2.23", blockers: [] }, scannedAtLedger: 1, caveats: ["c"],
 };
-const deps = (over: Partial<Deps> = {}): Deps => ({ audit: async () => audit, vaultStatus: async () => vault, scan: async () => scan, ...over });
+const deps = (over: Partial<Deps> = {}): Deps => ({ audit: async () => audit, vaultStatus: async () => vault, scan: async () => scan, plan: boom, ...over });
 const boom = async () => { throw new Error("must not be called"); };
+
+describe("POST /migrate/plan", () => {
+  const post = (body: string, over: Partial<Deps> = {}) => createApp(deps(over)).request("/migrate/plan", { method: "POST", body });
+  const ok = { from: G, vault: C, network: "testnet" as const, target: "Strict" as const, scannedAtLedger: 1, steps: [], warnings: [], blockers: [] };
+  it("returns the plan", async () => {
+    const res = await post(JSON.stringify({ from: G }), { plan: async () => ok });
+    expect(await res.json()).toEqual(ok);
+  });
+  it("refuses bad bodies and anything that looks like a seed, without reading the chain", async () => {
+    for (const body of ["nope", "{}", JSON.stringify({ from: G, seed: "ab".repeat(32) }), JSON.stringify({ from: G, pqPublicKey: "ab".repeat(32) })]) {
+      const res = await post(body);
+      expect(res.status).toBe(400);
+    }
+  });
+});
 
 describe.each([["audit", `/audit/${C}`, audit], ["vault status", `/vault/${C}/status`, vault], ["scan", `/scan/${G}`, scan]] as const)("GET %s", (_name, path, body) => {
   it("returns the result and caches it", async () => {

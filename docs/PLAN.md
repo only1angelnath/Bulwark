@@ -119,6 +119,12 @@ Risks / scope notes:
 
 ### Log
 
+#### 2026-12-23 BE (2)
+Done: migration planner (BE-13), `POST /migrate/plan`, `bulwark plan`; deploy step run on testnet.
+Next: client signing for vault steps (SH-03), then a full migration on testnet.
+Interface changes (additive): `MigrationStep` gained `done`, `asset`; `MigrationPlan` gained `blockers`, `network`, `target`, `scannedAtLedger`.
+Risks / scope notes: Hybrid leaves transfers on Ed25519 only, so the plan targets Strict by default.
+
 #### 2026-12-23 BE
 Done: CLI `scan`, `audit`, `status` with tests, checked against testnet (BE-15).
 Next: migration planner + `POST /migrate/plan` and `bulwark plan`.

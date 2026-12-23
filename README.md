@@ -33,13 +33,14 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Scanner | Working for classic (G) accounts on testnet (unit-tested; live-checked on one account) | `packages/core/src/scanner.ts` |
 | HTTP API | `/audit`, `/scan` and `/vault/:id/status` live on testnet | `packages/api` |
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
-| Migration planner | Not started | n/a |
+| Migration planner | Plans from chain state, builds the next unsigned step; deploy step checked on testnet. Signing the vault steps is not built yet | `scripts/migrate-live.ts` |
 | Web UI | In progress (scan screen, fixture data) | `apps/web` |
-| CLI | `scan`, `audit`, `status` read testnet (`plan` not built) | `packages/cli`, `npm run bulwark -- --help` |
+| CLI | `scan`, `audit`, `status`, `plan` on testnet | `packages/cli`, `npm run bulwark -- --help` |
 
 ## Limits (please read)
 
 - Only the account's own authorization becomes post-quantum. A transaction's source account and fee payer still sign with Ed25519 until SDF ships post-quantum signers for classic accounts (Stage 2, target Q1 2027). For classic accounts, the vault is an interim bridge; the Auditor and canary approach stay useful afterwards.
+- In the `Hybrid` phase, signer changes and upgrades need both signatures, but a token transfer still needs only Ed25519. Funds are protected from `Strict` on, so the migration plan ends there by default.
 - Bulwark cannot help if an account key is already compromised.
 - Testnet only. Unaudited. Community ML-DSA verifiers and smart-account kits are unaudited too.
 - Scores are risk indicators, not predictions of when quantum attacks arrive. We never claim "quantum-proof".
@@ -51,7 +52,7 @@ Prerequisites: Node >= 22.12, Rust with the `wasm32v1-none` target, Stellar CLI 
 ```bash
 cp .env.example .env
 npm install
-npm run bulwark -- --help   # CLI: scan, audit, status (testnet, read-only)
+npm run bulwark -- --help   # CLI: scan, audit, status, plan (testnet, never signs)
 npm run bulwark -- audit CBYW572RD2FKDPBV5I24IT25X4JOS6TDLRUN5NCYVCYQFFZ4XMXLCH6W   # a bypass, found (exit code 1)
 npm run dev:api        # API on :8787 (live testnet reads)
 npm run dev:web        # web app

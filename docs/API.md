@@ -9,7 +9,7 @@ Errors: `{ "error": { "code": "BAD_ADDRESS", "message": "..." } }` with 4xx/5xx.
 | GET | `/health` | `{ ok: true }` | |
 | GET | `/scan/:addr` | `ScanResult` | G or C address; `?network=testnet` |
 | GET | `/audit/:contractId` | `AuditResult` | OpenZeppelin smart accounts |
-| POST | `/migrate/plan` | `MigrationPlan` | body `{ from, algorithm?, assets?: string[] }` |
+| POST | `/migrate/plan` | `MigrationPlan` | body `{ from, pqPublicKey?, sparePqPublicKey?, target?: "Strict"\|"Hybrid", assets?, keepXlm?, timelockLedgers? }`. Public keys only; unknown fields are refused. Only the next step carries `unsignedXdr`: send it, then ask again |
 | GET | `/vault/:id/status` | `VaultStatus` | reads views via RPC simulation |
 
 Rules:
@@ -22,4 +22,4 @@ Rules:
 
 ## CLI parity
 
-`bulwark scan <addr>`, `bulwark audit <contractId>`, `bulwark status <vaultId>` print the same data in readable form (`--json` for raw). `plan` is not built yet. Exit codes: 0 ok, 1 audit says not protected, 2 error. The CLI is the fallback demo.
+`bulwark scan <addr>`, `bulwark audit <contractId>`, `bulwark status <vaultId>` print the same data in readable form (`--json` for raw). `bulwark plan <G>` takes `--pq-key <file>`, `--spare-key <file>` and `--target`. Exit codes: 0 ok, 1 not protected or plan blocked, 2 error. The CLI is the fallback demo.

@@ -1,5 +1,5 @@
 /** Turns core results into readable text. Pure functions, no I/O. */
-import type { AuditResult, Phase, ScanResult, VaultStatus } from "@bulwark/core";
+import type { AuditResult, MigrationPlan, Phase, ScanResult, VaultStatus } from "@bulwark/core";
 
 const PHASES: Phase[] = ["Legacy", "PqAdded", "CanaryOk", "Hybrid", "Strict", "PqOnly"];
 
@@ -46,7 +46,7 @@ export function formatAudit(r: AuditResult): string {
     "", "Context rules:",
   ];
   for (const rule of r.rules) {
-    const signers = rule.signers.map((s) => `${s.kind}:${clean(s.label)}`).join(", ") || "none";
+    const signers = rule.signers.map((s) => clean(s.label)).join(", ") || "none";
     const expiry = rule.expiresAtLedger === null ? "" : `, expires at ledger ${rule.expiresAtLedger}`;
     out.push(`  #${rule.id} "${clean(rule.name)}" (${rule.contextType}${expiry}): ${rule.requiresPq ? "requires ML-DSA" : "ML-DSA NOT required"}`);
     out.push(wrap(`signers: ${signers}`, "     "));
@@ -70,5 +70,21 @@ export function formatStatus(s: VaultStatus): string {
     `Pending: ${s.pending ? `${s.pending.target} at ledger ${s.pending.executableAtLedger} (${s.pending.ledgersRemaining} left)` : "none"}`,
     "", wrap(`Next: ${s.nextAction}`, ""),
   ];
+  return out.join("\n") + "\n";
+}
+
+export function formatPlan(p: MigrationPlan): string {
+  const out = [`Migration plan for ${p.from}`, `${p.network}, ledger ${p.scannedAtLedger}, target ${p.target}`, `Vault: ${p.vault}`];
+  if (p.blockers.length) out.push("", "Blocked:", ...p.blockers.map((b) => wrap(b, "  ")));
+  let next = true;
+  for (const s of p.steps) {
+    const tag = s.done ? "done" : next ? "next" : "later";
+    if (!s.done) next = false;
+    out.push("", `${s.index}. [${tag}] ${clean(s.title)}${s.irreversible ? "  (cannot be undone)" : ""}`);
+    if (s.done) continue;
+    out.push(wrap(s.description, "     "), `     signs: ${s.signer}, fee: ${s.estimatedFeeXlm === "unknown" ? "known once built" : `about ${s.estimatedFeeXlm} XLM`}`);
+    if (s.unsignedXdr) out.push("     unsigned transaction (base64 XDR):", s.unsignedXdr);
+  }
+  if (p.warnings.length) out.push("", "Warnings:", ...p.warnings.map((w) => wrap(w, "  ")));
   return out.join("\n") + "\n";
 }

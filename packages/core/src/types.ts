@@ -82,6 +82,8 @@ export interface MigrationStep {
   unsignedXdr: string | null;   // null when it depends on an earlier step's result
   estimatedFeeXlm: string;
   irreversible: boolean;
+  done: boolean;                // already true on chain
+  asset?: string;               // transfer steps: "XLM" or "CODE:ISSUER"
 }
 
 export interface MigrationPlan {
@@ -89,6 +91,10 @@ export interface MigrationPlan {
   vault: string | null;
   steps: MigrationStep[];
   warnings: string[];
+  blockers: string[];           // non-empty means no steps: resolve these first
+  network: Network;
+  target: Phase;
+  scannedAtLedger: number;
 }
 
 export interface VaultStatus {

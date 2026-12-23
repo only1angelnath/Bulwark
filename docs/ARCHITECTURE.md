@@ -87,14 +87,14 @@ Goal: move holdings into a contract account that can require ML-DSA, without eve
 
 ### Plan (backend `POST /migrate/plan`)
 
-0. Preflight: scan the account, check assets, fund reserve estimate. Refuse (with reasons) if a held asset has flags that make a SAC transfer impossible or unsafe; warn on clawback.
-1. `deploy-vault`: deploy Guard Vault with the user's Ed25519 key (signed by wallet).
-2. `transfer-asset` (one per asset): SAC `transfer` from the G account to the vault, leaving the base reserve behind. Each step simulated.
-3. `add-pq-signer`: `add_signer(MlDsa65, pk)`, authorized by the vault's classical signer.
-4. `record-canary`: ML-DSA-only call. If it lands, the PQ path works end to end.
-5. `begin-tighten(Hybrid)`: authorized under current policy; starts timelock.
-6. `finalize-tighten`: after the timelock. Vault now requires both signatures for sensitive actions.
-7. Optional later: `Strict`, then `PqOnly` (needs 2 PQ signers).
+The vault address is derived from the owner account, so no one can substitute another vault. Funds move last.
+
+0. Preflight: single-key control, no sponsorships; assets that cannot move are left behind with a warning.
+1. `deploy-vault`: Ed25519 key of the account as first signer (signed by wallet).
+2. `add-pq-signer`: main ML-DSA-65 key, then the spare.
+3. `record-canary`: spare first, then the main key, each signed by that ML-DSA key alone.
+4. `begin-tighten(Strict)` and, after the timelock, `finalize-tighten`. `Hybrid` is selectable but leaves transfers on Ed25519 only.
+5. `transfer-asset` (one per asset), once the vault needs both signatures.
 
 Never remove the classical signer in the same transaction that adds the PQ signer. The contract also forbids removals that would lock the account.
 
