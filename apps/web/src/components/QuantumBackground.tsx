@@ -1,606 +1,708 @@
-import { useEffect, useRef } from 'react'
-
-const TAU = Math.PI * 2
-
-const PURPLE = '#9A83FF'
-const LAVENDER = '#B69AFF'
-const CORE = '#F1E9FF'
-const DEEP_PURPLE = '#7655E8'
-
-type OrbitParticle = {
-  angle: number
-  orbit: number
-  radius: number
-  size: number
-  brightness: number
-  offset: number
-  speed: number
-}
-
-type FlowParticle = {
-  angle: number
-  progress: number
-  spread: number
-  size: number
-  brightness: number
-  speed: number
-  phase: number
-  length: number
-}
-
-function random(seed: number) {
-  const value =
-    Math.sin(seed * 127.1 + 311.7) * 43758.5453
-
-  return value - Math.floor(value)
-}
-
-function rgba(hex: string, opacity: number) {
-  const value = hex.replace('#', '')
-
-  const r = parseInt(value.substring(0, 2), 16)
-  const g = parseInt(value.substring(2, 4), 16)
-  const b = parseInt(value.substring(4, 6), 16)
-
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`
-}
+import { useEffect, useId, useRef } from 'react'
 
 // ==========================================
-// QUANTUM ENERGY FIELD
+// BULWARK — INTERACTIVE QUANTUM NETWORK
 // ==========================================
 
-function QuantumSphere() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+type Point = [number, number]
+type Edge = [number, number]
+
+const POINTS: Point[] = [
+  // Top network
+  [0, 80],
+  [100, 95],
+  [260, 0],
+  [400, 65],
+  [560, 0],
+  [710, 80],
+  [850, 0],
+  [1000, 45],
+  [1200, 0],
+
+  // Upper network
+  [0, 290],
+  [160, 250],
+  [300, 190],
+  [480, 270],
+  [650, 180],
+  [810, 260],
+  [980, 190],
+  [1200, 260],
+
+  // Middle network
+  [0, 440],
+  [125, 420],
+  [270, 360],
+  [410, 460],
+  [600, 380],
+  [750, 450],
+  [900, 350],
+  [1050, 430],
+  [1200, 400],
+
+  // Lower network
+  [0, 620],
+  [170, 580],
+  [320, 650],
+  [460, 560],
+  [620, 650],
+  [790, 570],
+  [930, 640],
+  [1090, 560],
+  [1200, 630],
+
+  // Bottom network
+  [0, 820],
+  [120, 740],
+  [280, 820],
+  [420, 720],
+  [560, 820],
+  [710, 740],
+  [860, 820],
+  [1020, 730],
+  [1200, 820],
+]
+
+// ==========================================
+// NETWORK CONNECTIONS
+// ==========================================
+
+const CONNECTIONS: Edge[] = [
+  // Top
+  [0, 1], [1, 2], [1, 3], [2, 3],
+  [3, 4], [3, 5], [4, 5], [5, 6],
+  [5, 7], [6, 7], [7, 8],
+
+  // Upper
+  [0, 9], [1, 9], [1, 10], [1, 11],
+  [3, 11], [3, 12], [4, 13], [5, 13],
+  [5, 14], [7, 14], [7, 15], [7, 16],
+  [8, 16],
+
+  [9, 10], [10, 11], [11, 12],
+  [12, 13], [13, 14], [14, 15], [15, 16],
+
+  // Middle
+  [9, 17], [10, 17], [10, 18], [11, 18],
+  [11, 19], [12, 19], [12, 20], [12, 21],
+  [13, 21], [13, 22], [14, 22], [14, 23],
+  [15, 23], [15, 24], [16, 24], [16, 25],
+
+  [17, 18], [18, 19], [19, 20], [20, 21],
+  [21, 22], [22, 23], [23, 24], [24, 25],
+
+  // Lower
+  [17, 26], [18, 26], [18, 27], [19, 27],
+  [19, 28], [20, 28], [20, 29], [21, 29],
+  [21, 30], [22, 30], [22, 31], [23, 31],
+  [23, 32], [24, 32], [24, 33], [25, 33],
+  [25, 34],
+
+  [26, 27], [27, 28], [28, 29], [29, 30],
+  [30, 31], [31, 32], [32, 33], [33, 34],
+
+  // Bottom
+  [26, 35], [26, 36], [27, 36], [27, 37],
+  [28, 37], [28, 38], [29, 38], [29, 39],
+  [30, 39], [30, 40], [31, 40], [31, 41],
+  [32, 41], [32, 42], [33, 42], [33, 43],
+  [34, 43],
+
+  [35, 36], [36, 37], [37, 38], [38, 39],
+  [39, 40], [40, 41], [41, 42], [42, 43],
+]
+
+// ==========================================
+// NETWORK PATH
+// ==========================================
+
+const NETWORK_PATH = CONNECTIONS.map(([a, b]) => {
+  const [x1, y1] = POINTS[a]
+  const [x2, y2] = POINTS[b]
+
+  return `M ${x1} ${y1} L ${x2} ${y2}`
+}).join(' ')
+
+// ==========================================
+// INTERACTIVE QUANTUM NETWORK
+// ==========================================
+
+function QuantumNetwork() {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+
+  const svgRef = useRef<SVGSVGElement>(null)
+
+  const cursorGlowRef = useRef<SVGRadialGradientElement>(null)
+  const cursorMaskRef = useRef<SVGRadialGradientElement>(null)
+  const hoverGroupRef = useRef<SVGGElement>(null)
+
+  const lineId = `${id}-line`
+  const nodeId = `${id}-node`
+  const maskId = `${id}-mask`
+  const shineId = `${id}-shine`
+
+  const cursorGlowId = `${id}-cursor-glow`
+  const cursorMaskId = `${id}-cursor-mask`
+  const hoverNodeId = `${id}-hover-node`
+  const hoverMaskId = `${id}-hover-mask`
+
+  // ==========================================
+  // MOUSE TRACKING
+  // ==========================================
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
+    const svg = svgRef.current
+    const glow = cursorGlowRef.current
+    const mask = cursorMaskRef.current
+    const hoverGroup = hoverGroupRef.current
 
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    let width = 0
-    let height = 0
-    let animationId = 0
-    let elapsed = 0
-    let lastTime = 0
-    let lastScrollTime = 0
-
-    let scatter = 0
-    let scatterTarget = 0
-    let scrollDirection = 1
-    let direction = 1
-
-    let previousScroll = window.scrollY
+    if (!svg || !glow || !mask || !hoverGroup) return
 
     const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
+      '(prefers-reduced-motion: reduce)'
     )
 
-    // ======================================
-    // CENTRAL QUANTUM ORBITS
-    // ======================================
+    let animationFrame = 0
 
-    const orbits = [
-      { tilt: 0.15, rotation: 0.1 },
-      { tilt: 0.55, rotation: 0.8 },
-      { tilt: 0.9, rotation: 1.55 },
-      { tilt: 1.15, rotation: 2.3 },
-      { tilt: 0.65, rotation: 2.9 },
-      { tilt: 0.35, rotation: 3.8 },
-      { tilt: 1.35, rotation: 4.6 },
-    ]
+    let targetX = 600
+    let targetY = 410
 
-    const particles: OrbitParticle[] = []
+    let currentX = 600
+    let currentY = 410
 
-    const particlesPerOrbit = 520
+    let targetOpacity = 0
+    let currentOpacity = 0
 
-    orbits.forEach((_, orbitIndex) => {
-      for (let i = 0; i < particlesPerOrbit; i++) {
-        const seed = orbitIndex * particlesPerOrbit + i
+    // Smooth cursor movement
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.12
+      currentY += (targetY - currentY) * 0.12
 
-        particles.push({
-          angle:
-            (i / particlesPerOrbit) * TAU +
-            (random(seed + 1) - 0.5) * 0.025,
+      currentOpacity +=
+        (targetOpacity - currentOpacity) * 0.1
 
-          orbit: orbitIndex,
+      glow.setAttribute('cx', String(currentX))
+      glow.setAttribute('cy', String(currentY))
 
-          radius: 0.92 + random(seed + 2) * 0.12,
+      mask.setAttribute('cx', String(currentX))
+      mask.setAttribute('cy', String(currentY))
 
-          size: 0.45 + random(seed + 3) * 0.85,
+      hoverGroup.style.opacity = String(currentOpacity)
 
-          brightness: 0.35 + random(seed + 4) * 0.65,
+      const moving =
+        Math.abs(targetX - currentX) > 0.1 ||
+        Math.abs(targetY - currentY) > 0.1 ||
+        Math.abs(targetOpacity - currentOpacity) > 0.001
 
-          offset: (random(seed + 5) - 0.5) * 0.035,
-
-          speed: 0.8 + random(seed + 6) * 0.4,
-        })
-      }
-    })
-
-    // ======================================
-    // OUTWARD ENERGY STREAMS
-    // ======================================
-
-    const streams: FlowParticle[] = []
-
-    const streamAngles = [
-      -2.85,
-      -2.35,
-      -1.9,
-      -1.25,
-      -0.65,
-      -0.15,
-      0.45,
-      0.95,
-      1.9,
-      2.45,
-    ]
-
-    const particlesPerStream = 210
-
-    streamAngles.forEach((angle, streamIndex) => {
-      for (let i = 0; i < particlesPerStream; i++) {
-        const seed =
-          10000 + streamIndex * particlesPerStream + i
-
-        streams.push({
-          angle,
-
-          progress: random(seed + 1),
-
-          spread: (random(seed + 2) - 0.5) * 0.13,
-
-          size: 0.4 + random(seed + 3) * 1.1,
-
-          brightness: 0.2 + random(seed + 4) * 0.7,
-
-          speed: 0.08 + random(seed + 5) * 0.12,
-
-          phase: random(seed + 6) * TAU,
-
-          length: 2.2 + random(seed + 7) * 2.8,
-        })
-      }
-    })
-
-    // ======================================
-    // SCROLL REACTION
-    // ======================================
-
-    const handleScroll = () => {
-      const currentScroll = window.scrollY
-      const delta = currentScroll - previousScroll
-
-      previousScroll = currentScroll
-
-      if (reducedMotion.matches || delta === 0) return
-
-      scrollDirection = delta > 0 ? 1 : -1
-      lastScrollTime = performance.now()
-
-      const strength = Math.min(
-        Math.abs(delta) / 65,
-        1,
-      )
-
-      scatterTarget = Math.max(
-        scatterTarget,
-        0.22 + strength * 0.78,
-      )
-    }
-
-    // ======================================
-    // GLOWING CENTRAL CORE
-    // ======================================
-
-    const drawCore = (
-      centerX: number,
-      centerY: number,
-      radius: number,
-    ) => {
-      const pulse =
-        1 + Math.sin(elapsed * 0.0015) * 0.06
-
-      const glowRadius = radius * 0.55 * pulse
-
-      const glow = ctx.createRadialGradient(
-        centerX,
-        centerY,
-        0,
-        centerX,
-        centerY,
-        glowRadius,
-      )
-
-      glow.addColorStop(0, rgba(CORE, 0.95))
-      glow.addColorStop(0.06, rgba(CORE, 0.85))
-      glow.addColorStop(0.16, rgba(LAVENDER, 0.55))
-      glow.addColorStop(0.35, rgba(PURPLE, 0.25))
-      glow.addColorStop(0.65, rgba(DEEP_PURPLE, 0.1))
-      glow.addColorStop(1, rgba(DEEP_PURPLE, 0))
-
-      ctx.fillStyle = glow
-
-      ctx.beginPath()
-      ctx.arc(centerX, centerY, glowRadius, 0, TAU)
-      ctx.fill()
-
-      const coreSize = Math.max(
-        2,
-        radius * 0.025 * pulse,
-      )
-
-      ctx.fillStyle = CORE
-      ctx.shadowColor = LAVENDER
-      ctx.shadowBlur = 18
-
-      ctx.beginPath()
-      ctx.arc(centerX, centerY, coreSize, 0, TAU)
-      ctx.fill()
-
-      ctx.shadowBlur = 0
-    }
-
-    // ======================================
-    // ENERGY STREAMS
-    // ======================================
-
-    const drawStreams = (
-      centerX: number,
-      centerY: number,
-      radius: number,
-    ) => {
-      const time = elapsed * 0.001
-
-      for (const p of streams) {
-        const progress =
-          (p.progress + time * p.speed) % 1
-
-        const distance =
-          radius * (0.85 + progress * p.length)
-
-        const wave =
-          Math.sin(
-            progress * 5 +
-            time * 0.6 +
-            p.phase,
-          ) * 0.045
-
-        const angle =
-          p.angle +
-          p.spread * progress +
-          wave
-
-        const scatterDistance =
-          scatter * radius * progress * 0.65
-
-        const x =
-          centerX +
-          Math.cos(angle) *
-            (distance + scatterDistance)
-
-        const y =
-          centerY +
-          Math.sin(angle) *
-            (distance + scatterDistance) -
-          scatterDistance * 0.25 * direction
-
-        if (
-          x < -5 ||
-          x > width + 5 ||
-          y < -5 ||
-          y > height + 5
-        ) {
-          continue
-        }
-
-        // Fade the streams naturally at both ends.
-        const fade =
-          Math.sin(progress * Math.PI)
-
-        const shimmer =
-          0.75 +
-          Math.sin(time * 2 + p.phase) * 0.25
-
-        const opacity =
-          p.brightness *
-          fade *
-          shimmer *
-          0.7
-
-        const size =
-          p.size * (0.7 + fade * 0.45)
-
-        ctx.fillStyle = rgba(
-          progress < 0.3 ? LAVENDER : PURPLE,
-          opacity,
-        )
-
-        ctx.beginPath()
-        ctx.arc(x, y, size, 0, TAU)
-        ctx.fill()
-      }
-    }
-
-    // ======================================
-    // MAIN QUANTUM DRAW
-    // ======================================
-
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height)
-
-      if (!width || !height) return
-
-      const mobile = width < 768
-
-      const radius = mobile
-        ? Math.min(width * 0.36, height * 0.4)
-        : Math.min(width * 0.22, height * 0.42)
-
-      const centerX = width * 0.5
-      const centerY = height * 0.53
-
-      const time = elapsed * 0.00018
-      const rotation = time * 0.45
-
-      const cosRotation = Math.cos(rotation)
-      const sinRotation = Math.sin(rotation)
-
-      // ==================================
-      // AMBIENT ATMOSPHERE
-      // ==================================
-
-      const atmosphere = ctx.createRadialGradient(
-        centerX,
-        centerY,
-        0,
-        centerX,
-        centerY,
-        radius * 1.6,
-      )
-
-      atmosphere.addColorStop(
-        0,
-        rgba(DEEP_PURPLE, 0.18),
-      )
-
-      atmosphere.addColorStop(
-        0.5,
-        rgba(PURPLE, 0.07),
-      )
-
-      atmosphere.addColorStop(
-        1,
-        rgba(PURPLE, 0),
-      )
-
-      ctx.fillStyle = atmosphere
-
-      ctx.beginPath()
-      ctx.arc(
-        centerX,
-        centerY,
-        radius * 1.6,
-        0,
-        TAU,
-      )
-      ctx.fill()
-
-      // Energy streams extend from the sphere.
-      drawStreams(centerX, centerY, radius)
-
-      // ==================================
-      // CENTRAL PARTICLE ORBITS
-      // ==================================
-
-      for (const p of particles) {
-        const orbit = orbits[p.orbit]
-
-        const angle =
-          p.angle +
-          time * p.speed * (p.orbit % 2 ? -1 : 1)
-
-        const cosAngle = Math.cos(angle)
-        const sinAngle = Math.sin(angle)
-
-        const r = radius * p.radius
-
-        const x = cosAngle * r
-        const y = sinAngle * r * Math.cos(orbit.tilt)
-        const z = sinAngle * r * Math.sin(orbit.tilt)
-
-        const rotatedX =
-          x * Math.cos(orbit.rotation) -
-          y * Math.sin(orbit.rotation)
-
-        const rotatedY =
-          x * Math.sin(orbit.rotation) +
-          y * Math.cos(orbit.rotation)
-
-        const finalX =
-          rotatedX * cosRotation -
-          z * sinRotation
-
-        const finalZ =
-          rotatedX * sinRotation +
-          z * cosRotation
-
-        const depth = Math.max(
-          0,
-          Math.min(1, (finalZ / radius + 1) / 2),
-        )
-
-        const perspective = 1 + depth * 0.12
-
-        const scatterAmount =
-          scatter * radius * 0.42
-
-        const px =
-          centerX +
-          finalX * perspective +
-          cosAngle * scatterAmount +
-          p.offset * radius
-
-        const py =
-          centerY +
-          rotatedY * perspective +
-          sinAngle * scatterAmount -
-          scatterAmount * 0.35 * direction
-
-        const shimmer =
-          0.8 +
-          Math.sin(
-            time * 3 + p.angle * 8 + p.orbit,
-          ) * 0.2
-
-        const opacity = Math.min(
-          0.95,
-          p.brightness *
-            (0.28 + depth * 0.72) *
-            shimmer *
-            (1 - scatter * 0.2),
-        )
-
-        const size =
-          p.size *
-          (0.7 + depth * 0.65) *
-          (mobile ? 0.85 : 1)
-
-        ctx.fillStyle = rgba(
-          depth > 0.72 ? LAVENDER : PURPLE,
-          opacity,
-        )
-
-        ctx.beginPath()
-        ctx.arc(px, py, size, 0, TAU)
-        ctx.fill()
-      }
-
-      // Keep the bright core above everything.
-      drawCore(centerX, centerY, radius)
-    }
-
-    // ======================================
-    // RESPONSIVE CANVAS
-    // ======================================
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect()
-
-      const dpr = Math.min(
-        window.devicePixelRatio || 1,
-        2,
-      )
-
-      width = rect.width
-      height = rect.height
-
-      canvas.width = Math.round(width * dpr)
-      canvas.height = Math.round(height * dpr)
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-
-      draw()
-    }
-
-    // ======================================
-    // ANIMATION LOOP
-    // ======================================
-
-    const animate = (time: number) => {
-      const delta = lastTime
-        ? Math.min(time - lastTime, 50)
-        : 16
-
-      lastTime = time
-      elapsed += delta
-
-      if (time - lastScrollTime > 150) {
-        scatterTarget = 0
-      }
-
-      const speed =
-        scatterTarget > scatter ? 0.009 : 0.0035
-
-      const easing = 1 - Math.exp(-delta * speed)
-
-      scatter += (scatterTarget - scatter) * easing
-
-      direction +=
-        (scrollDirection - direction) * easing
-
-      if (scatter < 0.001 && scatterTarget === 0) {
-        scatter = 0
-      }
-
-      draw()
-
-      animationId = requestAnimationFrame(animate)
-    }
-
-    const updateMotion = () => {
-      cancelAnimationFrame(animationId)
-      lastTime = 0
-
-      if (reducedMotion.matches || document.hidden) {
-        scatter = 0
-        scatterTarget = 0
-        draw()
+      if (moving) {
+        animationFrame = window.requestAnimationFrame(animate)
       } else {
-        animationId = requestAnimationFrame(animate)
+        animationFrame = 0
       }
     }
 
-    const resizeObserver = new ResizeObserver(resize)
+    const startAnimation = () => {
+      if (!animationFrame) {
+        animationFrame = window.requestAnimationFrame(animate)
+      }
+    }
 
-    resizeObserver.observe(canvas)
+    const handleMouseMove = (event: MouseEvent) => {
+      if (reducedMotion.matches) return
 
-    resize()
-    updateMotion()
+      const matrix = svg.getScreenCTM()
 
-    window.addEventListener('scroll', handleScroll, {
-      passive: true,
-    })
+      if (!matrix) return
 
-    reducedMotion.addEventListener('change', updateMotion)
+      // Convert screen coordinates into SVG coordinates.
+      // This keeps the glow aligned on every screen size.
+      const point = new DOMPoint(
+        event.clientX,
+        event.clientY
+      ).matrixTransform(matrix.inverse())
 
-    document.addEventListener(
-      'visibilitychange',
-      updateMotion,
+      targetX = point.x
+      targetY = point.y
+
+      // Start the glow at the cursor on first entry.
+      if (currentOpacity < 0.01) {
+        currentX = targetX
+        currentY = targetY
+      }
+
+      targetOpacity = 1
+
+      startAnimation()
+    }
+
+    const handleMouseLeave = () => {
+      targetOpacity = 0
+      startAnimation()
+    }
+
+    const handleMotionChange = () => {
+      if (reducedMotion.matches) {
+        targetOpacity = 0
+        currentOpacity = 0
+        hoverGroup.style.opacity = '0'
+      }
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    document.documentElement.addEventListener(
+      'mouseleave',
+      handleMouseLeave
+    )
+    window.addEventListener('blur', handleMouseLeave)
+
+    reducedMotion.addEventListener(
+      'change',
+      handleMotionChange
     )
 
     return () => {
-      cancelAnimationFrame(animationId)
+      window.removeEventListener(
+        'mousemove',
+        handleMouseMove
+      )
 
-      resizeObserver.disconnect()
+      document.documentElement.removeEventListener(
+        'mouseleave',
+        handleMouseLeave
+      )
 
-      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener(
+        'blur',
+        handleMouseLeave
+      )
 
       reducedMotion.removeEventListener(
         'change',
-        updateMotion,
+        handleMotionChange
       )
 
-      document.removeEventListener(
-        'visibilitychange',
-        updateMotion,
-      )
+      window.cancelAnimationFrame(animationFrame)
     }
   }, [])
 
   return (
-    <canvas
-      ref={canvasRef}
+    <svg
+      ref={svgRef}
+      viewBox="0 0 1200 820"
+      preserveAspectRatio="xMidYMid slice"
+      className="absolute inset-0 h-full w-full"
       aria-hidden="true"
-      className="absolute inset-0 block h-full w-full"
-    />
+    >
+      <defs>
+        {/* Thin purple network lines */}
+        <linearGradient
+          id={lineId}
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="100%"
+        >
+          <stop
+            offset="0%"
+            stopColor="#8054C9"
+            stopOpacity=".35"
+          />
+
+          <stop
+            offset="35%"
+            stopColor="#A47AE8"
+            stopOpacity=".5"
+          />
+
+          <stop
+            offset="70%"
+            stopColor="#9565D9"
+            stopOpacity=".4"
+          />
+
+          <stop
+            offset="100%"
+            stopColor="#6941AA"
+            stopOpacity=".3"
+          />
+        </linearGradient>
+
+        {/* Normal intersection glow */}
+        <radialGradient id={nodeId}>
+          <stop
+            offset="0%"
+            stopColor="#F3E5FF"
+            stopOpacity="1"
+          />
+
+          <stop
+            offset="15%"
+            stopColor="#D9B4FF"
+            stopOpacity=".95"
+          />
+
+          <stop
+            offset="35%"
+            stopColor="#A75BFF"
+            stopOpacity=".6"
+          />
+
+          <stop
+            offset="65%"
+            stopColor="#8135E8"
+            stopOpacity=".18"
+          />
+
+          <stop
+            offset="100%"
+            stopColor="#8135E8"
+            stopOpacity="0"
+          />
+        </radialGradient>
+
+        {/* Moving background shine */}
+        <linearGradient
+          id={shineId}
+          gradientUnits="userSpaceOnUse"
+          x1="-500"
+          y1="0"
+          x2="-100"
+          y2="0"
+        >
+          <stop
+            offset="0%"
+            stopColor="#A477FF"
+            stopOpacity="0"
+          />
+
+          <stop
+            offset="35%"
+            stopColor="#A477FF"
+            stopOpacity=".15"
+          />
+
+          <stop
+            offset="50%"
+            stopColor="#E2C8FF"
+            stopOpacity=".75"
+          />
+
+          <stop
+            offset="65%"
+            stopColor="#A477FF"
+            stopOpacity=".15"
+          />
+
+          <stop
+            offset="100%"
+            stopColor="#A477FF"
+            stopOpacity="0"
+          />
+
+          <animate
+            attributeName="x1"
+            values="-500;1200"
+            dur="12s"
+            repeatCount="indefinite"
+          />
+
+          <animate
+            attributeName="x2"
+            values="-100;1600"
+            dur="12s"
+            repeatCount="indefinite"
+          />
+        </linearGradient>
+
+        {/* Darker centre for landing text */}
+        <radialGradient id={maskId}>
+          <stop
+            offset="0%"
+            stopColor="white"
+            stopOpacity=".35"
+          />
+
+          <stop
+            offset="35%"
+            stopColor="white"
+            stopOpacity=".55"
+          />
+
+          <stop
+            offset="70%"
+            stopColor="white"
+            stopOpacity=".85"
+          />
+
+          <stop
+            offset="100%"
+            stopColor="white"
+            stopOpacity="1"
+          />
+        </radialGradient>
+
+        <mask id={`${maskId}-network`}>
+          <rect
+            width="1200"
+            height="820"
+            fill={`url(#${maskId})`}
+          />
+        </mask>
+
+        {/* Mouse-following light */}
+        <radialGradient
+          ref={cursorGlowRef}
+          id={cursorGlowId}
+          gradientUnits="userSpaceOnUse"
+          cx="600"
+          cy="410"
+          r="220"
+        >
+          <stop
+            offset="0%"
+            stopColor="#F0DCFF"
+            stopOpacity="1"
+          />
+
+          <stop
+            offset="25%"
+            stopColor="#C69AFF"
+            stopOpacity=".9"
+          />
+
+          <stop
+            offset="60%"
+            stopColor="#A366FF"
+            stopOpacity=".65"
+          />
+
+          <stop
+            offset="100%"
+            stopColor="#8545E8"
+            stopOpacity="0"
+          />
+        </radialGradient>
+
+        {/* Mouse-following visibility mask */}
+        <radialGradient
+          ref={cursorMaskRef}
+          id={cursorMaskId}
+          gradientUnits="userSpaceOnUse"
+          cx="600"
+          cy="410"
+          r="250"
+        >
+          <stop
+            offset="0%"
+            stopColor="white"
+            stopOpacity="1"
+          />
+
+          <stop
+            offset="40%"
+            stopColor="white"
+            stopOpacity=".85"
+          />
+
+          <stop
+            offset="75%"
+            stopColor="white"
+            stopOpacity=".3"
+          />
+
+          <stop
+            offset="100%"
+            stopColor="white"
+            stopOpacity="0"
+          />
+        </radialGradient>
+
+        <mask
+          id={hoverMaskId}
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="1200"
+          height="820"
+        >
+          <rect
+            width="1200"
+            height="820"
+            fill={`url(#${cursorMaskId})`}
+          />
+        </mask>
+
+        {/* Brighter intersection glow on hover */}
+        <radialGradient id={hoverNodeId}>
+          <stop
+            offset="0%"
+            stopColor="#FFFFFF"
+            stopOpacity="1"
+          />
+
+          <stop
+            offset="12%"
+            stopColor="#E4C6FF"
+            stopOpacity="1"
+          />
+
+          <stop
+            offset="30%"
+            stopColor="#B579FF"
+            stopOpacity=".8"
+          />
+
+          <stop
+            offset="60%"
+            stopColor="#9345FF"
+            stopOpacity=".3"
+          />
+
+          <stop
+            offset="100%"
+            stopColor="#9345FF"
+            stopOpacity="0"
+          />
+        </radialGradient>
+      </defs>
+
+      {/* ======================================
+          NORMAL NETWORK
+      ====================================== */}
+
+      <g mask={`url(#${maskId}-network)`}>
+        {/* Permanent thin lines */}
+        <path
+          d={NETWORK_PATH}
+          fill="none"
+          stroke={`url(#${lineId})`}
+          strokeWidth=".65"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+
+        {/* Moving shining light */}
+        <path
+          d={NETWORK_PATH}
+          fill="none"
+          stroke={`url(#${shineId})`}
+          strokeWidth=".75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          opacity=".65"
+        />
+
+        {/* Animated intersection points */}
+        {POINTS.map(([x, y], index) => {
+          const duration = 3 + (index % 5) * 0.8
+          const delay = -(index % 7) * 0.7
+          const radius = index % 4 === 0 ? 8 : 5.5
+
+          return (
+            <g key={`node-${index}`}>
+              {/* Soft purple glow */}
+              <circle
+                cx={x}
+                cy={y}
+                r={radius}
+                fill={`url(#${nodeId})`}
+              >
+                <animate
+                  attributeName="opacity"
+                  values=".25;.9;.25"
+                  dur={`${duration}s`}
+                  begin={`${delay}s`}
+                  repeatCount="indefinite"
+                />
+
+                <animate
+                  attributeName="r"
+                  values={`${radius};${radius * 1.2};${radius}`}
+                  dur={`${duration}s`}
+                  begin={`${delay}s`}
+                  repeatCount="indefinite"
+                />
+              </circle>
+
+              {/* Tiny shining centre */}
+              <circle
+                cx={x}
+                cy={y}
+                r="1.25"
+                fill="#D7AEFF"
+              >
+                <animate
+                  attributeName="opacity"
+                  values=".3;1;.3"
+                  dur={`${duration}s`}
+                  begin={`${delay}s`}
+                  repeatCount="indefinite"
+                />
+              </circle>
+            </g>
+          )
+        })}
+      </g>
+
+      {/* ======================================
+          MOUSE HOVER SHINING EFFECT
+      ====================================== */}
+
+      <g
+        ref={hoverGroupRef}
+        style={{ opacity: 0 }}
+        mask={`url(#${hoverMaskId})`}
+        pointerEvents="none"
+      >
+        {/* Highlight nearby connections */}
+        <path
+          d={NETWORK_PATH}
+          fill="none"
+          stroke={`url(#${cursorGlowId})`}
+          strokeWidth="1.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+
+        {/* Subtle glow around connections */}
+        <path
+          d={NETWORK_PATH}
+          fill="none"
+          stroke={`url(#${cursorGlowId})`}
+          strokeWidth="2"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          opacity=".15"
+        />
+
+        {/* Brighten nearby intersection points */}
+        {POINTS.map(([x, y], index) => (
+          <g key={`hover-node-${index}`}>
+            <circle
+              cx={x}
+              cy={y}
+              r="12"
+              fill={`url(#${hoverNodeId})`}
+            />
+
+            <circle
+              cx={x}
+              cy={y}
+              r="1.8"
+              fill="#EBD6FF"
+            />
+          </g>
+        ))}
+      </g>
+    </svg>
   )
 }
 
 // ==========================================
-// QUANTUM BACKGROUND
+// BULWARK QUANTUM BACKGROUND
 // ==========================================
 
 function QuantumBackground() {
@@ -608,39 +710,77 @@ function QuantumBackground() {
     <div
       aria-hidden="true"
       className="
-        pointer-events-none fixed inset-0
-        z-0 overflow-hidden bg-[var(--bg)]
+        pointer-events-none
+        fixed inset-0
+        z-0
+        overflow-hidden
+        bg-black
       "
     >
-      {/* Ambient purple atmosphere */}
+      {/* Subtle purple atmosphere */}
       <div
-        className="
-          absolute inset-0
-          bg-[radial-gradient(ellipse_at_50%_85%,#7655E8,transparent_65%)]
-          opacity-[0.12]
-        "
+        className="absolute inset-0"
+        style={{
+          background: `
+            radial-gradient(
+              ellipse at 50% 50%,
+              rgba(110, 55, 180, 0.025) 0%,
+              transparent 70%
+            )
+          `,
+        }}
       />
 
-      {/* Quantum sphere and outward energy streams */}
-      <div
-        className="
-          absolute inset-x-0 bottom-0 mx-auto
-          h-[clamp(320px,55vh,650px)]
-          w-full max-w-[1600px]
-        "
-      >
-        <QuantumSphere />
+      {/* Interactive polygon network */}
+      <div className="absolute inset-0 opacity-80 max-md:opacity-50">
+        <QuantumNetwork />
       </div>
 
-      {/* Readability overlay */}
+      {/* Keep landing text readable */}
       <div
-        className="
-          absolute inset-0
-          bg-gradient-to-b
-          from-[var(--bg)]/90
-          via-[var(--bg)]/20
-          to-transparent
-        "
+        className="absolute inset-0"
+        style={{
+          background: `
+            radial-gradient(
+              ellipse at 50% 50%,
+              rgba(0, 0, 0, 0.35) 0%,
+              rgba(0, 0, 0, 0.15) 30%,
+              transparent 65%
+            )
+          `,
+        }}
+      />
+
+      {/* Fade top and bottom */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `
+            linear-gradient(
+              180deg,
+              rgba(0, 0, 0, 0.4) 0%,
+              transparent 15%,
+              transparent 85%,
+              rgba(0, 0, 0, 0.4) 100%
+            )
+          `,
+        }}
+      />
+
+      {/* Fade left and right */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `
+            linear-gradient(
+              90deg,
+              rgba(0, 0, 0, 0.2) 0%,
+              transparent 12%,
+              transparent 88%,
+              rgba(0, 0, 0, 0.2) 100%
+            )
+          `,
+        }}
       />
     </div>
   )
