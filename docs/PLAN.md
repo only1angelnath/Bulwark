@@ -119,6 +119,12 @@ Risks / scope notes:
 
 ### Log
 
+#### 2026-12-23 BE (5)
+Done: scanner fixtures on testnet; fixed scoring when one key meets the payment (medium) threshold.
+Next: one-command demo, demo script and submission.
+Interface changes: none (one factor title reworded).
+For FE: ReadinessScanner still says the API returns fixture data; it is live.
+
 #### 2026-12-23 BE (4)
 Done: `bulwark keygen` and `bulwark migrate`, checked on testnet.
 Next: hygiene pass and submission material.

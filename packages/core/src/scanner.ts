@@ -36,7 +36,8 @@ export const bandOf = (score: number): Severity =>
 
 export function scoreClassicAccount(a: ClassicAccount, scannedAtLedger: number, network: Network = "testnet"): ScanResult {
   const factors: RiskFactor[] = [];
-  const needed = Math.max(a.thresholds.low, a.thresholds.med, a.thresholds.high, 1);
+  // Payments need the medium threshold: a key that meets it can move the funds, even if admin changes need more.
+  const needed = Math.max(a.thresholds.med, 1);
   const thresholds = `thresholds ${a.thresholds.low}/${a.thresholds.med}/${a.thresholds.high}`;
   const active = a.signers.filter((s) => s.weight > 0);
   const soloKey = active.find((s) => s.weight >= needed);
@@ -44,7 +45,7 @@ export function scoreClassicAccount(a: ClassicAccount, scannedAtLedger: number, 
   if (soloKey && soloKey.type === "ed25519_public_key") {
     factors.push({
       id: "single-ed25519-signer", severity: "high", points: POINTS.single,
-      title: "One Ed25519 key controls this account",
+      title: "One Ed25519 key can move these funds",
       why: "On Stellar the G-address is the Ed25519 public key, so it has been visible since the account was created. A quantum computer powerful enough to break Ed25519 would need only this one key.",
       evidence: [`signer ${short(soloKey.key)} weight ${soloKey.weight}`, thresholds, `${active.length} signer(s) with weight above 0`],
       fix: "Move funds into a Guard Vault that also requires an ML-DSA signature.",

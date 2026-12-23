@@ -30,11 +30,11 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Canary + timelock flow | Working on testnet | canary [`26586e0d8f…`](https://stellar.expert/explorer/testnet/tx/26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea), finalize [`d4ce0e85db…`](https://stellar.expert/explorer/testnet/tx/d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5) |
 | Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
 | Lockout guard | Unit tests only | `cargo test -p guard-vault` |
-| Scanner | Working for classic (G) accounts on testnet (unit-tested; live-checked on one account) | `packages/core/src/scanner.ts` |
+| Scanner | Working for classic (G) accounts on testnet (unit-tested; 7 testnet fixture accounts) | `scripts/scanner-fixtures.ts`, `deployments/testnet-scanner.json` |
 | HTTP API | `/audit`, `/scan` and `/vault/:id/status` live on testnet | `packages/api` |
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Plans from chain state, builds the next unsigned step; full migration to Strict run on testnet, one-signature transfers rejected in simulation | `scripts/migrate-full.ts`, `deployments/testnet-migration.json` |
-| Web UI | In progress (scan screen, fixture data) | `apps/web` |
+| Web UI | In progress (scan screen calls the live `/scan` API) | `apps/web` |
 | CLI | `scan`, `audit`, `status`, `plan`, `keygen`, `migrate` on testnet | `packages/cli`, `npm run bulwark -- --help` |
 
 ## Limits (please read)

@@ -1,0 +1,80 @@
+{
+  "ranAt": "2026-12-23T12:31:51.138Z",
+  "cases": [
+    {
+      "name": "multisig-2-of-2",
+      "what": "two Ed25519 keys, both needed",
+      "address": "GBTGGOQBA5ZGJZPXDAWEFJMV6F7IUUOFKQYZJJ5LAEXCYC6BXHQZGVWO",
+      "score": 20,
+      "factors": [
+        "weak-multisig"
+      ],
+      "ok": true
+    },
+    {
+      "name": "one-key-can-pay",
+      "what": "two keys for admin, one key is enough to pay",
+      "address": "GAYONMDFXZHDII3OTMQ7GOGON2GTPYJTQ5IAUIZ6PZ4U2LJQYQHJ6FAH",
+      "score": 35,
+      "factors": [
+        "single-ed25519-signer"
+      ],
+      "ok": true
+    },
+    {
+      "name": "master-disabled",
+      "what": "master key off, another Ed25519 key in control",
+      "address": "GDOXW53LYEBWUAY76R3OVHNZC5ILVAOAMHHIVU5LES3V2UNEEDTLCPIP",
+      "score": 35,
+      "factors": [
+        "single-ed25519-signer"
+      ],
+      "ok": true
+    },
+    {
+      "name": "clawback-asset",
+      "what": "holds an asset the issuer can claw back",
+      "address": "GD3LQSIL2TJO3KJVJRIXBOR724HSXUX4YZF43ZIDJFJ3ETSS7IRMAKHO",
+      "score": 40,
+      "factors": [
+        "clawback-asset-held",
+        "single-ed25519-signer"
+      ],
+      "ok": true
+    },
+    {
+      "name": "auth-required-asset",
+      "what": "holds an asset whose issuer approves holders",
+      "address": "GDYXJQCD2CI4YTTA2WOWJ4JB7VJMT6TC5GAGC2TFWUCGJQ5PDPAHUBC3",
+      "score": 40,
+      "factors": [
+        "auth-required-asset-held",
+        "single-ed25519-signer"
+      ],
+      "ok": true
+    },
+    {
+      "name": "unauthorized-trustline",
+      "what": "trustline the issuer never authorized",
+      "address": "GD4AEXTF3TJVJBHWTDNR4IAEOM66DX2YRXQSU5TEUOZQMRUYPYMP5BRM",
+      "score": 50,
+      "factors": [
+        "auth-required-asset-held",
+        "no-migration-path",
+        "single-ed25519-signer"
+      ],
+      "ok": true
+    },
+    {
+      "name": "sponsored-reserve",
+      "what": "a trustline reserve paid by a sponsor",
+      "address": "GBWEDBRFCE4KZ2CCFDYTW4DH3QWT53ULGCBR7VZE4MBZTFGSXTPPYLIP",
+      "score": 45,
+      "factors": [
+        "no-migration-path",
+        "single-ed25519-signer"
+      ],
+      "ok": true
+    }
+  ]
+}
