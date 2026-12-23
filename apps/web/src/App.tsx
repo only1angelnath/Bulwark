@@ -1,12 +1,13 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 
-import LandingPage from './pages/LandingPage'
+const LandingPage = lazy(() => import('./pages/LandingPage'))
 import DashboardLayout from './components/dashboard/DashboardLayout'
-import Overview from './pages/dashboard/Overview'
-import ReadinessScanner from './pages/dashboard/ReadinessScanner'
-import BypassAuditor from './pages/dashboard/BypassAuditor'
-import GuardVault from './pages/dashboard/Vault'
-import Activity from './pages/dashboard/Activity'
+const Overview = lazy(() => import('./pages/dashboard/Overview'))
+const ReadinessScanner = lazy(() => import('./pages/dashboard/ReadinessScanner'))
+const BypassAuditor = lazy(() => import('./pages/dashboard/BypassAuditor'))
+const GuardVault = lazy(() => import('./pages/dashboard/Vault'))
+const Activity = lazy(() => import('./pages/dashboard/Activity'))
 
 
 function Scanner() {
@@ -20,6 +21,7 @@ function Scanner() {
 function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}>
       <Routes>
         {/* Landing page */}
         <Route path="/" element={<LandingPage />} />
@@ -33,6 +35,7 @@ function App() {
           <Route path="activity" element={<Activity />} />
         </Route>
       </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

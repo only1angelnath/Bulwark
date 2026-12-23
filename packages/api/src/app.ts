@@ -24,8 +24,23 @@ const classicAddress = (id: string): Rejection =>
 export function createApp(deps: Deps) {
   const app = new Hono();
   const cache = new Map<string, { until: number; value: unknown }>();
-  app.use("*", cors());
+  // The hosted web app is same-origin, so only local development needs CORS.
+  app.use("*", cors({ origin: (o) => (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o) ? o : null) }));
   app.get("/health", (c) => c.json({ ok: true }));
+  // Best effort: counts live in one server instance.
+  const seen = new Map<string, { until: number; count: number }>();
+  app.use("*", async (c, next) => {
+    const ip = c.req.header("x-real-ip") ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+    const now = Date.now();
+    let entry = seen.get(ip);
+    if (!entry || entry.until <= now) {
+      if (seen.size >= 5_000) seen.clear();
+      entry = { until: now + 60_000, count: 0 };
+      seen.set(ip, entry);
+    }
+    if (++entry.count > 60) return c.json({ error: { code: "RATE_LIMITED", message: "Too many requests. Wait a minute." } }, 429);
+    await next();
+  });
 
   /** Shared by every read endpoint: validate, check the network, cache briefly, map errors. */
   const route = (key: string, validate: (id: string) => Rejection, read: (id: string) => Promise<unknown>) => async (c: Context) => {

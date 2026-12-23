@@ -76,6 +76,15 @@ export default function ContractLookup<T>({ title, intro, action, example, load,
       </form>
 
       {result && children(result)}
+      {result && (
+        <a
+          href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(result, null, 2))}`}
+          download="bulwark-report.json"
+          className="inline-block rounded-xl bg-[var(--surface-2)] px-4 py-3 text-sm font-medium text-[var(--ink-2)]"
+        >
+          Download report (JSON)
+        </a>
+      )}
     </div>
   )
 }

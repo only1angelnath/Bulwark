@@ -35,4 +35,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run build -w @bulwark/core
       - run: npm run build -w @bulwark/web
+      - run: npm run lint -w @bulwark/web
