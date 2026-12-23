@@ -22,4 +22,4 @@ Rules:
 
 ## CLI parity
 
-`bulwark scan <addr>`, `bulwark audit <contractId>`, `bulwark status <vaultId>` print the same data in readable form (`--json` for raw). `bulwark plan <G>` takes `--pq-key <file>`, `--spare-key <file>` and `--target`. Exit codes: 0 ok, 1 not protected or plan blocked, 2 error. The CLI is the fallback demo.
+`bulwark scan <addr>`, `bulwark audit <contractId>`, `bulwark status <vaultId>` print the same data in readable form (`--json` for raw). `bulwark plan <G>` takes `--pq-key <file>`, `--spare-key <file>` and `--target`. Exit codes: 0 ok, 1 not protected or plan blocked, 2 error. `bulwark keygen <folder>` and `bulwark migrate <folder> [--yes]` run a testnet migration with locally held keys. The CLI is the fallback demo.

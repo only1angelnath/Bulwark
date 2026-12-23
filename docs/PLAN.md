@@ -119,6 +119,11 @@ Risks / scope notes:
 
 ### Log
 
+#### 2026-12-23 BE (4)
+Done: `bulwark keygen` and `bulwark migrate`, checked on testnet.
+Next: hygiene pass and submission material.
+Interface changes: none.
+
 #### 2026-12-23 BE (3)
 Done: client signing and plan executor (SH-03); full migration to Strict on testnet; one-signature transfers rejected in enforcing simulation.
 Next: `bulwark migrate` command; John's web signing can use `signAuth`.

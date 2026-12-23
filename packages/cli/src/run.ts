@@ -1,7 +1,8 @@
-/** Argument handling and error mapping. Chain access is injected so this is testable offline. Never signs. */
+/** Argument handling and error mapping. Chain access is injected so this is testable offline. Only `migrate --yes` signs. */
 import { AccountNotFoundError, NotAVaultError, PlanRequestError, parsePlanRequest, type AuditResult, type MigrationPlan, type PlanRequest, type ScanResult, type VaultStatus } from "@bulwark/core";
 import { StrKey } from "@stellar/stellar-sdk";
 import { clean, formatAudit, formatPlan, formatScan, formatStatus } from "./format.js";
+import { runVault, type VaultDeps } from "./vault-commands.js";
 
 export interface Deps {
   scan: (address: string) => Promise<ScanResult>;
@@ -10,11 +11,12 @@ export interface Deps {
   plan: (request: PlanRequest) => Promise<MigrationPlan>;
   /** Reads a public key file. */
   readText: (path: string) => string;
+  vault?: VaultDeps;
 }
 /** Exit codes: 0 done, 1 audit says not protected or plan is blocked, 2 usage or read error. */
 export interface Output { code: 0 | 1 | 2; out: string; err: string }
 
-export const USAGE = `bulwark: quantum-readiness checks for Stellar (testnet, read-only, unaudited)
+export const USAGE = `bulwark: quantum-readiness checks for Stellar (testnet only, unaudited)
 
   bulwark scan <G address>      risk score for a classic account
   bulwark audit <C contract>    find paths that do not need ML-DSA (OpenZeppelin smart accounts)
@@ -25,6 +27,9 @@ export const USAGE = `bulwark: quantum-readiness checks for Stellar (testnet, re
       --spare-key <file>   a second ML-DSA-65 public key
       --target Hybrid      stop at Hybrid (default Strict)
 
+  bulwark keygen <folder>       new funded testnet account and ML-DSA keys, saved locally
+  bulwark migrate <folder>      show the plan for those keys; add --yes to sign and run it
+
   --json    print the raw result
   Exit codes: 0 ok, 1 not protected or plan blocked, 2 error
 `;
@@ -33,6 +38,7 @@ const fail = (message: string): Output => ({ code: 2, out: "", err: `${clean(mes
 
 export async function run(argv: string[], deps: Deps): Promise<Output> {
   if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) return { code: argv.length ? 0 : 2, out: USAGE, err: "" };
+  if (argv[0] === "keygen" || argv[0] === "migrate") return runVault(argv, deps);
   const json = argv.includes("--json");
   const args = argv.filter((a) => a !== "--json");
   const options: Record<string, string> = {};
