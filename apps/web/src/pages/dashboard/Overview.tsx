@@ -232,7 +232,7 @@ function Overview() {
 
             <span className="bw-status-badge">
               <span className="bw-live-dot" />
-              Awaiting scan
+              {scans[0] ? 'Scan complete' : 'Awaiting scan'}
             </span>
           </div>
         </motion.section>
@@ -336,7 +336,7 @@ function Overview() {
             className="bw-accent"
           />
 
-          <h3>{history[0] ? `${history[0].kind}: ${history[0].summary}` : 'No activity yet'}</h3>
+          <h3>{history[0] ? `${history[0].kind[0].toUpperCase()}${history[0].kind.slice(1)}: ${history[0].summary}` : 'No activity yet'}</h3>
 
           <p>
             {history[0]?.address ?? 'Your workspace activity will appear here once events are recorded.'}

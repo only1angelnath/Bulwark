@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
-import bulwarklogo from '../imges/blulogo.png'
 
 type NavbarProps = {
   onHowItWorksClick: () => void
@@ -105,7 +104,7 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
           className="flex shrink-0 items-center gap-3"
         >
           <img
-            src={bulwarklogo}
+            src="/brand/bulwark-mark.svg"
             alt="Bulwark"
             className="size-30 object-contain"
           />

@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from 'motion/react'
 import {
   ArrowUp,
   ArrowUpRight,
-  ShieldCheck,
 } from 'lucide-react'
 
 const links = [
@@ -493,10 +492,7 @@ function Footer() {
                   group-hover:text-white
                 "
               >
-                <ShieldCheck
-                  size={25}
-                  strokeWidth={1.7}
-                />
+                <img src="/brand/bulwark-mark.svg" alt="" className="h-9 w-9 object-contain" />
               </span>
 
               <span

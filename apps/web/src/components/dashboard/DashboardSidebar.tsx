@@ -15,7 +15,6 @@ import {
   Globe,
   ArrowLeft,
   X,
-  Shield,
   ChevronRight,
 } from 'lucide-react'
 
@@ -94,16 +93,10 @@ function SidebarContent({
               relative flex h-11 w-11
               shrink-0 items-center justify-center
               overflow-hidden rounded-xl
-              bg-gradient-to-br
-              from-[#9A83FF] to-[#5B45BD]
-              text-white
-              shadow-md shadow-[#7655E8]/20
+              bg-[#0E1116]
             "
           >
-            <Shield
-              size={25}
-              strokeWidth={1.8}
-            />
+            <img src="/brand/bulwark-mark.svg" alt="" className="h-9 w-9 object-contain" />
           </motion.div>
 
           <div>
