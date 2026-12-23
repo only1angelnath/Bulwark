@@ -161,7 +161,8 @@
    EXPLICIT DARK THEME
 ========================================== */
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-theme="dark"] {
   color-scheme: dark;
 
   /* Surfaces */

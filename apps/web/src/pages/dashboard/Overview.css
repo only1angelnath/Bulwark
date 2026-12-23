@@ -46,6 +46,7 @@
 
 .bw-header h1 {
   margin: 0;
+  color: var(--ink);
   font-size: clamp(30px, 3vw, 42px);
   font-weight: 600;
   letter-spacing: -0.045em;
@@ -54,7 +55,7 @@
 
 .bw-header p {
   margin-top: 8px;
-  color: var(--bw-muted);
+  color: var(--ink-2);
   font-size: 14px;
 }
 

@@ -81,7 +81,10 @@ function LandingPage() {
   }
 
   return (
-    <div className="relative isolate min-h-screen bg-[#0E1116]">
+    <div
+      data-theme="dark"
+      className="relative isolate min-h-screen bg-[#0E1116] text-[var(--ink)]"
+    >
 
       {/* Fixed animated background */}
       <QuantumBackground />
