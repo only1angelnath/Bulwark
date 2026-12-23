@@ -33,7 +33,7 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Scanner | Working for classic (G) accounts on testnet (unit-tested; live-checked on one account) | `packages/core/src/scanner.ts` |
 | HTTP API | `/audit`, `/scan` and `/vault/:id/status` live on testnet | `packages/api` |
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
-| Migration planner | Plans from chain state, builds the next unsigned step; deploy step checked on testnet. Signing the vault steps is not built yet | `scripts/migrate-live.ts` |
+| Migration planner | Plans from chain state, builds the next unsigned step; full migration to Strict run on testnet, one-signature transfers rejected in simulation | `scripts/migrate-full.ts`, `deployments/testnet-migration.json` |
 | Web UI | In progress (scan screen, fixture data) | `apps/web` |
 | CLI | `scan`, `audit`, `status`, `plan` on testnet | `packages/cli`, `npm run bulwark -- --help` |
 

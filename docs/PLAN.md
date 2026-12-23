@@ -119,6 +119,11 @@ Risks / scope notes:
 
 ### Log
 
+#### 2026-12-23 BE (3)
+Done: client signing and plan executor (SH-03); full migration to Strict on testnet; one-signature transfers rejected in enforcing simulation.
+Next: `bulwark migrate` command; John's web signing can use `signAuth`.
+Interface changes: none (new exports only).
+
 #### 2026-12-23 BE (2)
 Done: migration planner (BE-13), `POST /migrate/plan`, `bulwark plan`; deploy step run on testnet.
 Next: client signing for vault steps (SH-03), then a full migration on testnet.
