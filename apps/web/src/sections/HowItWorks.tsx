@@ -330,11 +330,7 @@ function HowItWorksPopup({
     }
   }, [isOpen, onClose])
 
-  useEffect(() => {
-    if (isOpen) {
-      setCurrentStep(0)
-    }
-  }, [isOpen])
+
 
   const handleNext = () => {
     if (isLastStep) {

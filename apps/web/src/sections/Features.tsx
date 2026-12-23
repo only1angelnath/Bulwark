@@ -68,31 +68,21 @@ function Typewriter({
   delay = 150,
   reducedMotion,
 }: TypewriterProps) {
-  const [displayedText, setDisplayedText] = useState(
-    reducedMotion ? text : '',
-  )
-
-  const [finished, setFinished] = useState(
-    Boolean(reducedMotion),
-  )
+  const [displayedText, setDisplayedText] = useState('')
+  const [finished, setFinished] = useState(false)
 
   useEffect(() => {
-    if (reducedMotion) {
-      setDisplayedText(text)
-      setFinished(true)
-      return
-    }
-
-    setDisplayedText('')
-    setFinished(false)
+    if (reducedMotion) return
 
     let character = 0
     let interval: ReturnType<typeof setInterval> | undefined
 
     const timeout = setTimeout(() => {
+      setDisplayedText('')
+      setFinished(false)
+
       interval = setInterval(() => {
         character += 1
-
         setDisplayedText(text.slice(0, character))
 
         if (character >= text.length) {
@@ -113,7 +103,6 @@ function Typewriter({
 
   return (
     <span className="relative inline-block">
-      {/* Preserve heading dimensions */}
       <span aria-hidden="true" className="invisible">
         {text}
       </span>
@@ -122,9 +111,9 @@ function Typewriter({
         aria-hidden="true"
         className="absolute inset-0"
       >
-        {displayedText}
+        {reducedMotion ? text : displayedText}
 
-        {!finished && (
+        {!reducedMotion && !finished && (
           <motion.span
             animate={{
               opacity: [1, 0, 1],

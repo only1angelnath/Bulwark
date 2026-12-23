@@ -566,22 +566,6 @@ function ReadinessScanner() {
         </div>
       </section>
 
-      {/* FIXTURE NOTICE */}
-
-      <div className="flex items-start gap-3 rounded-2xl border border-[var(--pq)]/15 bg-[var(--pq)]/10 px-4 py-3.5">
-        <Info size={19} className="mt-0.5 shrink-0 text-[var(--pq)]" />
-
-        <div>
-          <p className="text-sm font-semibold text-[var(--ink)]">
-            Demo environment
-          </p>
-
-          <p className="mt-1 text-sm leading-relaxed text-[var(--ink-2)]">
-            The API currently returns fixture data.
-            Results are illustrative, not live account assessments.
-          </p>
-        </div>
-      </div>
 
       {/* EMPTY STATE */}
 
