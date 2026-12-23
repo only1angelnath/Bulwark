@@ -15,11 +15,11 @@ const ids = (a: ClassicAccount) => scan(a).factors.map((f) => f.id);
 
 describe("scanner factors", () => {
   const rows: [string, ClassicAccount, string[], number, string][] = [
-    ["single key", account(), ["single-ed25519-signer"], 35, "low"],
+    ["single key", account(), ["single-ed25519-signer"], 35, "moderate"],
     ["2-of-3 multisig, all Ed25519", account({ thresholds: { low: 2, med: 2, high: 2 }, signers: [ed("GA1"), ed("GA2"), ed("GA3")] }), ["weak-multisig"], 20, "low"],
-    ["extra signers but one key alone meets every threshold", account({ signers: [ed(G, 5), ed("GA2", 1)], thresholds: { low: 1, med: 2, high: 3 } }), ["single-ed25519-signer"], 35, "low"],
+    ["extra signers but one key alone meets every threshold", account({ signers: [ed(G, 5), ed("GA2", 1)], thresholds: { low: 1, med: 2, high: 3 } }), ["single-ed25519-signer"], 35, "moderate"],
     ["a locked account (no signer can sign)", account({ signers: [ed(G, 0)] }), [], 0, "info"],
-    ["one key can pay, admin needs two", account({ signers: [ed(G), ed("GA2")], thresholds: { low: 1, med: 1, high: 2 } }), ["single-ed25519-signer"], 35, "low"],
+    ["one key can pay, admin needs two", account({ signers: [ed(G), ed("GA2")], thresholds: { low: 1, med: 1, high: 2 } }), ["single-ed25519-signer"], 35, "moderate"],
     ["single key and a clawback asset", account({ balances: [xlm, usd({ clawback: true })] }), ["single-ed25519-signer", "clawback-asset-held"], 40, "moderate"],
     ["single key and an auth-required issuer", account({ balances: [xlm, usd()], issuers: { [ISSUER]: { authRequired: true, authRevocable: true, clawbackEnabled: false } } }), ["single-ed25519-signer", "auth-required-asset-held"], 40, "moderate"],
     ["an asset this account is not authorized to move", account({ balances: [xlm, usd({ authorized: false })] }), ["single-ed25519-signer", "no-migration-path"], 45, "moderate"],

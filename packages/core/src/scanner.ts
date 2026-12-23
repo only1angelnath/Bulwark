@@ -97,6 +97,9 @@ export function scoreClassicAccount(a: ClassicAccount, scannedAtLedger: number, 
   }
 
   const score = Math.min(100, factors.reduce((n, f) => n + f.points, 0));
+  // A High finding never reads as Low or Info, whatever the points add up to.
+  const serious = factors.some((f) => f.severity === "high" || f.severity === "critical");
+  const band: Severity = serious && score < 40 ? "moderate" : bandOf(score);
   const assets: AssetExposure[] = a.balances.map((b) => {
     const issuer = b.issuer ? a.issuers[b.issuer] : null;
     const migratable = b.authorized && !b.liquidityPool;
@@ -116,7 +119,7 @@ export function scoreClassicAccount(a: ClassicAccount, scannedAtLedger: number, 
   ];
   if (a.issuersSkipped > 0) caveats.push(`Issuer flags were checked for the first ${MAX_ISSUERS} issuers only; ${a.issuersSkipped} more were not checked.`);
   return {
-    address: a.address, kind: "classic", network, score, band: bandOf(score), factors, assets,
+    address: a.address, kind: "classic", network, score, band, factors, assets,
     migration: { feasible: blockers.length === 0, estimatedFeeXlm: estimatedFeeXlm(), blockers },
     scannedAtLedger, caveats,
   };
