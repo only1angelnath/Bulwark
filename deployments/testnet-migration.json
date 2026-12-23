@@ -1,39 +1,39 @@
 {
-  "ranAt": "2026-12-23T11:39:10.705Z",
-  "owner": "GDHCWVGZI2ITREDYPPCEZTKEGJ3E5SCN4XPPP5P5KLR7SZMPJMLT7P6N",
-  "vault": "CCZALGFGXXIQTGTRBICHS5CAEI5VLHAXNJFF65DUIUWQLUO5PMW4QAC5",
+  "ranAt": "2026-12-23T11:51:45.670Z",
+  "owner": "GCDH7BXROSZ3IX42D4GGBUPUEXP2KDNCUOXRFZCKE663NAE54T6DDA6H",
+  "vault": "CDZPBQG6KKO3ZQH3OBAHXWFODOTACPQ5UQJAY3BNJDB7GZCMMLZD6URK",
   "steps": [
     {
       "title": "Deploy your Guard Vault",
-      "tx": "393a74f40fcfe7be5101bb1c3737517523a9b920792b39a416d9c6456748c471"
+      "tx": "58a28bdfcfe4eb265d1c5fe85ba33b7594f6a9e8e84a0597309993e5196dc81d"
     },
     {
       "title": "Add the main ML-DSA key",
-      "tx": "b97cac8561d932b0df8085bae2d1d2862efa49709c70e27a287781731a48b244"
+      "tx": "98b075600d1337a630eed8678f82e596509073cff2c06a436b3faba74918b385"
     },
     {
       "title": "Add the spare ML-DSA key",
-      "tx": "6550ab762d2e71674eec68553836e648badb06fefa9aeacba2465e5e3016d32c"
+      "tx": "fcd95b5a668d398cf623b7a14ed1daec323ad83a2cb7c28ba9564f4e4b763e68"
     },
     {
       "title": "Prove the spare ML-DSA key works",
-      "tx": "762b776287d7794ffa116961e0693300b657628425139fbd7449d032286d7b6a"
+      "tx": "6b67cd03eb8de3a605235563003bbebd2f9596aa61cface51128a390ef6176fc"
     },
     {
       "title": "Prove the main ML-DSA key works",
-      "tx": "005fe3f7b35ff769e6d25ed45b079c8d063066159f161b617df933203a48d150"
+      "tx": "8087ff83adf40add6bccbc257ef01f8a57ba6c6466d3b84790d5aa982dbdaaf5"
     },
     {
       "title": "Start moving to Strict",
-      "tx": "28dcf47441a284354b3ca5b51209cea32adb9d41b755e038405989a64ed1ccf1"
+      "tx": "b261ef25911587f37919e18564a776dd2b3c889affc66aa32a405cb5902fd3e2"
     },
     {
       "title": "Finish moving to Strict",
-      "tx": "3b940f61e36f44fad5991520f4ccbe5babaf4d2b1abde242bd417e77d6dc2106"
+      "tx": "c49851ba345b91dac00690c96b46c1385dacbe47096e80bc438f0ac593b678d0"
     },
     {
-      "title": "Move 9988.3101345 XLM to the vault",
-      "tx": "5d1f713b23841246e20167c5389f938dc909de4c90b87c8ba71009ef45dc0cd3"
+      "title": "Move 9988.2939580 XLM to the vault",
+      "tx": "e2fdbbe14a45b3952a7135f6661cc5bd0f684a6902ce312be5c13ad9bf28f1cf"
     }
   ],
   "rejectedInEnforcingSimulation": [
@@ -46,5 +46,5 @@
       "error": "HostError: Error(Auth, InvalidAction)"
     }
   ],
-  "bothSignaturesTransferTx": "4471720712a41ebaa123e58265f9c593a6ea30141d2a4850f23a3365ba91df48"
+  "bothSignaturesTransferTx": "3eb3cf87c01d0df56c3b03fcc8214854589098576628d1c09ff59dc5da0abcd9"
 }
