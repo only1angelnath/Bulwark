@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react'
+import { getAddress, getNetworkDetails, isConnected, requestAccess } from '@stellar/freighter-api'
+import { Wallet } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+
+/** Reads the public address from Freighter. Never asks the wallet to sign. */
+export default function WalletButton() {
+  const navigate = useNavigate()
+  const [address, setAddress] = useState('')
+  const [note, setNote] = useState('')
+
+  useEffect(() => {
+    // Empty unless this site was already allowed in Freighter.
+    getAddress().then((reply) => setAddress(reply.address || '')).catch(() => {})
+  }, [])
+
+  async function onClick() {
+    setNote('')
+    if (address) return navigate(`/dashboard/scanner?address=${address}`)
+
+    const installed = await isConnected()
+    if (!installed.isConnected) return setNote('Freighter not found. Install it from freighter.app, then reload.')
+
+    const access = await requestAccess()
+    if (access.error || !access.address) return setNote('Wallet connection was not approved.')
+    setAddress(access.address)
+
+    const details = await getNetworkDetails()
+    if (details.network !== 'TESTNET') setNote('Freighter is not on Testnet. Bulwark reads Testnet only.')
+  }
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => void onClick()}
+        title={address ? 'Scan my account' : 'Connect Freighter'}
+        className="flex h-11 items-center justify-center gap-2.5 rounded-xl bg-[var(--pq)] px-3.5 text-sm font-semibold text-white shadow-sm sm:px-5"
+      >
+        <Wallet size={18} strokeWidth={1.8} />
+        <span className="hidden sm:inline">
+          {address ? `Scan ${address.slice(0, 4)}…${address.slice(-4)}` : 'Connect wallet'}
+        </span>
+      </button>
+      {note && (
+        <p role="status" className="absolute right-0 top-13 z-50 w-64 rounded-xl border border-[var(--ink-3)]/20 bg-[var(--surface)] p-3 text-xs text-[var(--ink)] shadow-lg">
+          {note}
+        </p>
+      )}
+    </div>
+  )
+}

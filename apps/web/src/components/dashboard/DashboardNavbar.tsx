@@ -1,3 +1,4 @@
+import WalletButton from './WalletButton'
 
 import { useLocation } from 'react-router-dom'
 import {
@@ -13,7 +14,6 @@ import {
   LockKeyhole,
   History,
   Menu,
-  Wallet,
   ChevronRight,
 } from 'lucide-react'
 
@@ -302,31 +302,7 @@ function DashboardNavbar({
           "
         />
 
-        {/* Wallet connection */}
-        <button
-          type="button"
-          disabled
-          aria-label="Connect wallet — coming soon"
-          title="Wallet connection coming soon"
-          className="
-            flex h-11 items-center
-            justify-center gap-2.5
-            rounded-xl
-            bg-[var(--pq)]
-            px-3.5
-            text-sm font-semibold
-            text-white
-            shadow-sm
-            disabled:cursor-not-allowed
-            sm:px-5
-          "
-        >
-          <Wallet size={18} strokeWidth={1.8} />
-
-          <span className="hidden sm:inline">
-            Connect wallet
-          </span>
-        </button>
+        <WalletButton />
       </div>
     </motion.header>
   )

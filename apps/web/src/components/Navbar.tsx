@@ -60,15 +60,6 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
 
   const closeMenu = () => setMenuOpen(false)
 
-  const scrollToFeatures = () => {
-    closeMenu()
-
-    document.getElementById('features')?.scrollIntoView({
-      behavior: reduceMotion ? 'instant' : 'smooth',
-      block: 'start',
-    })
-  }
-
   const handleHowItWorks = () => {
     closeMenu()
     onHowItWorksClick()
@@ -166,25 +157,11 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
             href="/dashboard"
             whileHover={reduceMotion ? undefined : { y: -2 }}
             whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-            className="text-[14px] font-medium text-[var(--ink-2)] transition-colors duration-300 hover:text-[var(--ink)] md:hover:border-2 border-bg-[var(--accent)] rounded-full  h-11 px-5 md:flex justify-center items-center"
-          >
-            Dashboard
-          </motion.a>
-
-          <motion.button
-            type="button"
-            onClick={scrollToFeatures}
-            whileHover={reduceMotion ? undefined : { y: -2 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
             className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-[var(--accent)] px-5 text-[13px] font-semibold text-[var(--accent-ink)] transition-all duration-300 hover:opacity-90"
           >
-            Explore Bulwark
-
-            <ArrowUpRight
-              size={16}
-              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </motion.button>
+            Open dashboard
+            <ArrowUpRight size={16} />
+          </motion.a>
         </div>
 
         {/* Mobile menu toggle */}
@@ -270,30 +247,11 @@ function Navbar({ onHowItWorksClick }: NavbarProps) {
               <a
                 href="/dashboard"
                 onClick={closeMenu}
-                className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[15px] font-medium text-[var(--ink-2)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] text-[14px] font-semibold text-[var(--accent-ink)]"
               >
-                Dashboard
-
-                <ArrowUpRight
-                  size={15}
-                  className="text-[var(--ink-3)]"
-                />
+                Open dashboard
+                <ArrowUpRight size={16} />
               </a>
-
-              <div className="pt-3">
-                <button
-                  type="button"
-                  onClick={scrollToFeatures}
-                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] text-[14px] font-semibold text-[var(--accent-ink)] transition-colors hover:opacity-90"
-                >
-                  Explore Bulwark
-
-                  <ArrowUpRight
-                    size={16}
-                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
-                </button>
-              </div>
             </div>
           </motion.nav>
         )}
