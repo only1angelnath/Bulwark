@@ -83,7 +83,7 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Plans from chain state, builds the next unsigned step; full migration to Strict run on testnet, one-signature transfers rejected in simulation | `scripts/migrate-full.ts`, `deployments/testnet-migration.json` |
 | Web UI | In progress (scan screen, fixture data) | `apps/web` |
-| CLI | `scan`, `audit`, `status`, `plan` on testnet | `packages/cli`, `npm run bulwark -- --help` |
+| CLI | `scan`, `audit`, `status`, `plan`, `keygen`, `migrate` on testnet | `packages/cli`, `npm run bulwark -- --help` |
 
 """
 deployed = f"""## Deployed on testnet

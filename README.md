@@ -15,7 +15,7 @@ Stellar Protocol 30 lets contracts verify ML-DSA (post-quantum) signatures. Many
 | **Scanner** | Paste a G address (contract accounts are checked by the Auditor). Get an explainable quantum-risk score: signers, thresholds, assets held (clawback / auth-required flags), migration feasibility. |
 | **Bypass Auditor** | Reads an OpenZeppelin smart account's rules and flags every path that authorizes an action *without* an ML-DSA signature, plus threshold dilution and last-admin-rule traps, with suggested fixes. |
 | **Guard Vault** | A contract account that requires an ML-DSA-only **canary** to succeed on chain, then a timelock, before it will tighten. The contract itself refuses any change that would lock you out. |
-| **Migration** | A guided, simulated, step-by-step move from a classic account into a vault. Your ML-DSA seed never leaves your browser. |
+| **Migration** | A guided, simulated, step-by-step move from a classic account into a vault. Your ML-DSA seed never leaves your device. |
 
 **Who it is for:** holders and treasuries preparing for Stellar's post-quantum roadmap, and developers who want a reference for safe ML-DSA account design and its real costs.
 
@@ -35,7 +35,7 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Plans from chain state, builds the next unsigned step; full migration to Strict run on testnet, one-signature transfers rejected in simulation | `scripts/migrate-full.ts`, `deployments/testnet-migration.json` |
 | Web UI | In progress (scan screen, fixture data) | `apps/web` |
-| CLI | `scan`, `audit`, `status`, `plan` on testnet | `packages/cli`, `npm run bulwark -- --help` |
+| CLI | `scan`, `audit`, `status`, `plan`, `keygen`, `migrate` on testnet | `packages/cli`, `npm run bulwark -- --help` |
 
 ## Limits (please read)
 
@@ -54,6 +54,8 @@ cp .env.example .env
 npm install
 npm run bulwark -- --help   # CLI: scan, audit, status, plan, keygen, migrate (testnet; only `migrate --yes` signs)
 npm run bulwark -- audit CBYW572RD2FKDPBV5I24IT25X4JOS6TDLRUN5NCYVCYQFFZ4XMXLCH6W   # a bypass, found (exit code 1)
+npm run bulwark -- keygen ~/bulwark-demo     # funded testnet account and keys
+npm run bulwark -- migrate ~/bulwark-demo    # show the plan; add --yes to run it
 npm run dev:api        # API on :8787 (live testnet reads)
 npm run dev:web        # web app
 cargo test -p guard-vault
@@ -96,7 +98,7 @@ Root: `CLAUDE.md` / `AGENTS.md` (AI assistants and judges), `CONTRIBUTING.md` (h
 
 ## Team
 
-Backend and contracts: _name_ (payee). Frontend: John. 
+Backend and contracts: Angelnath ([@only1angelnath](https://github.com/only1angelnath), payee). Frontend: John. 
 
 ## Attribution and license
 

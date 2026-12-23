@@ -2,7 +2,22 @@
   "name": "@bulwark/api",
   "version": "0.1.0",
   "type": "module",
-  "scripts": { "predev": "npm run build -w @bulwark/core", "pretest": "npm run build -w @bulwark/core", "dev": "tsx watch src/server.ts", "build": "tsc -p .", "test": "vitest run --passWithNoTests" },
-  "dependencies": { "@bulwark/core": "*", "@stellar/stellar-sdk": "17.4.0", "hono": "^4.6.0", "@hono/node-server": "^1.13.0" },
-  "devDependencies": { "tsx": "^4.19.0", "typescript": "^5.6.0", "vitest": "^2.0.0" }
+  "scripts": {
+    "predev": "npm run build -w @bulwark/core",
+    "pretest": "npm run build -w @bulwark/core",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@bulwark/core": "*",
+    "@hono/node-server": "^2.1.13",
+    "@stellar/stellar-sdk": "17.4.0",
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.0.0"
+  }
 }
