@@ -28,7 +28,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getScanResult } from '../../lib/api'
 
 // ==========================================
@@ -344,6 +344,7 @@ function ReadinessScanner() {
   const reduceMotion = useReducedMotion()
 
   // Set when the landing page sends an address here.
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const linked = searchParams.get('address')?.trim() ?? ''
 
@@ -396,6 +397,7 @@ function ReadinessScanner() {
     const trimmedAddress = address.trim()
 
     if (!trimmedAddress || loading) return
+    if (trimmedAddress.startsWith('C')) return navigate(`/dashboard/auditor?id=${encodeURIComponent(trimmedAddress)}`)
 
     requestRef.current?.abort()
 
@@ -526,7 +528,7 @@ function ReadinessScanner() {
                     setAddress(event.target.value)
                     setError('')
                   }}
-                  placeholder="Enter a G-address"
+                  placeholder="Enter a G-address or C-address"
                   disabled={loading}
                   autoComplete="off"
                   spellCheck={false}
@@ -758,7 +760,7 @@ function ReadinessScanner() {
               />
 
               <span className="rounded-full border border-[var(--ink-3)]/10 bg-[var(--surface-2)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-2)]">
-                {result.factors.length} findings
+                {result.factors.length} {result.factors.length === 1 ? 'finding' : 'findings'}
               </span>
             </div>
 

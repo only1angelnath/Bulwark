@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 export const card = 'rounded-2xl border border-[var(--ink-3)]/15 bg-[var(--surface)] p-5 sm:p-6'
 
@@ -12,10 +13,23 @@ type Props<T> = {
 }
 
 export default function ContractLookup<T>({ title, intro, action, example, load, children }: Props<T>) {
-  const [id, setId] = useState('')
+  const [params] = useSearchParams()
+  const linked = params.get('id')?.trim() ?? ''
+  const [id, setId] = useState(linked)
   const [result, setResult] = useState<T | null>(null)
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(linked))
+
+  // Run straight away when another page links here with an address.
+  useEffect(() => {
+    if (!linked) return
+    let current = true
+    load(linked)
+      .then((data) => { if (current) setResult(data) })
+      .catch((err) => { if (current) setError(err instanceof Error ? err.message : 'Unable to reach the Bulwark API.') })
+      .finally(() => { if (current) setLoading(false) })
+    return () => { current = false }
+  }, [linked, load])
 
   async function run(event: React.FormEvent) {
     event.preventDefault()

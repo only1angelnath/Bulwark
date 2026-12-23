@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 
 import LandingPage from './pages/LandingPage'
 import DashboardLayout from './components/dashboard/DashboardLayout'
@@ -11,6 +11,9 @@ import Activity from './pages/dashboard/Activity'
 
 function Scanner() {
   const { search } = useLocation()
+  const address = new URLSearchParams(search).get('address')?.trim() ?? ''
+  // Contract addresses are smart accounts, so they belong to the Auditor.
+  if (address.startsWith('C')) return <Navigate to={`/dashboard/auditor?id=${encodeURIComponent(address)}`} replace />
   return <ReadinessScanner key={search} />
 }
 

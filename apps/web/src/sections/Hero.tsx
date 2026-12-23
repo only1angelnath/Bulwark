@@ -24,7 +24,7 @@ function Hero({
 
     const account = address.trim()
 
-    if (!/^G[A-Z2-7]{55}$/.test(account)) {
+    if (!/^[GC][A-Z2-7]{55}$/.test(account)) {
       setError('Enter a valid Stellar public account address.')
       return
     }

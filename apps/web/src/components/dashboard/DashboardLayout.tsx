@@ -66,7 +66,7 @@ function DashboardLayout() {
         {/* Sticky navbar */}
         <div
           className="
-            sticky top-0 z-30
+            sticky top-0 z-30 bg-[var(--bg)]
             px-4 pt-4
             sm:px-6 sm:pt-5
             lg:px-6
