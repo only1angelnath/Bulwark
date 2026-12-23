@@ -61,7 +61,7 @@ npm run dev:web        # web app
 cargo test -p guard-vault
 ```
 
-> `npm run demo` will start everything with one command; it is a stub until the web app lands.
+> `npm run demo` starts the API and web app together; Ctrl+C stops both.
 
 ## Deployed on testnet
 
