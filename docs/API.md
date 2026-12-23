@@ -1,6 +1,6 @@
 # API
 
-Base URL (dev): `http://localhost:8787`. JSON only. Types: `packages/core/src/types.ts`. Fixture mode serves `packages/core/fixtures/*` so the frontend can start on Day 1.
+Base URL (dev): `http://localhost:8787`. JSON only. Types: `packages/core/src/types.ts`. `packages/core/fixtures/*` holds the example shapes the frontend was built against; tests keep the live responses in the same shape.
 
 Errors: `{ "error": { "code": "BAD_ADDRESS", "message": "..." } }` with 4xx/5xx.
 
@@ -18,7 +18,7 @@ Rules:
 - Read endpoints cache for a few seconds and include `scannedAtLedger`.
 - CORS open in dev only.
 
-`/audit` is live on testnet (read-only simulation). `AuditResult` includes `caveats` (show them next to the verdict) and `scannedAtLedger`. `/vault/:id/status` is live too (reads the vault's views; `404 NOT_A_VAULT` for other contracts, and the result carries `scannedAtLedger`). Only `/scan` still returns a fixture, marked with the header `x-bulwark-fixture: true`.
+`/audit` is live on testnet (read-only simulation). `AuditResult` includes `caveats` (show them next to the verdict) and `scannedAtLedger`. `/vault/:id/status` is live too (reads the vault's views; `404 NOT_A_VAULT` for other contracts, and the result carries `scannedAtLedger`). `/scan/:addr` is live for classic (G) addresses, read from Horizon: a C address gets `400 UNSUPPORTED_ADDRESS`, an unfunded account `404 ACCOUNT_NOT_FOUND`. No endpoint returns a fixture any more.
 
 ## CLI parity
 

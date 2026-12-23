@@ -1,6 +1,7 @@
 /** Reads a Guard Vault's state through its view functions. Read-only simulation, no keys. */
 import { rpc, xdr } from "@stellar/stellar-sdk";
 import { ViewError, simView, type View } from "./oz-reader.js";
+import { latestLedger } from "./retry.js";
 import type { Algorithm, Network, Phase, VaultStatus } from "./types.js";
 
 /** The address does not answer like a Guard Vault (no `phase` view). */
@@ -69,6 +70,6 @@ export async function readVaultStatusWith(view: View, contractId: string, curren
 }
 
 export async function readVaultStatus(server: rpc.Server, source: string, contractId: string, network: Network = "testnet"): Promise<VaultStatus> {
-  const { sequence } = await server.getLatestLedger();
+  const sequence = await latestLedger(server);
   return readVaultStatusWith((c, f, a) => simView(server, source, c, f, a, network), contractId, sequence);
 }

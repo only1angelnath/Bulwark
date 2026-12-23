@@ -13,7 +13,7 @@ jobs:
         with:
           targets: wasm32v1-none
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p guard-vault
+      - run: cargo test -p guard-vault -p mldsa-verifier
 
   ts:
     runs-on: ubuntu-latest

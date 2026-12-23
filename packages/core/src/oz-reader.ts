@@ -7,6 +7,7 @@
  */
 import { Account, Address, Networks, Operation, TransactionBuilder, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { auditAccount, type AuditRule, type AuditSignerKind } from "./auditor.js";
+import { latestLedger, retryTransient } from "./retry.js";
 import type { AuditResult, Network } from "./types.js";
 
 export type RuleType =
@@ -73,7 +74,7 @@ const passphrase = (network: Network) => (network === "mainnet" ? Networks.PUBLI
 export async function simView(server: rpc.Server, source: string, contract: string, fn: string, args: xdr.ScVal[], network: Network = "testnet"): Promise<unknown> {
   const tx = new TransactionBuilder(new Account(source, "0"), { fee: "100", networkPassphrase: passphrase(network) })
     .addOperation(Operation.invokeContractFunction({ contract, function: fn, args })).setTimeout(60).build();
-  const sim = await server.simulateTransaction(tx);
+  const sim = await retryTransient(() => server.simulateTransaction(tx));
   if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) throw new ViewError(`${fn} failed: ${"error" in sim ? sim.error : "no result"}`);
   return scValToNative(sim.result.retval);
 }
@@ -150,6 +151,6 @@ function unsupported(contractId: string, network: Network, scannedAtLedger: numb
 }
 
 export async function auditSmartAccount(server: rpc.Server, source: string, account: string, config: AuditConfig, network: Network = "testnet"): Promise<AuditResult> {
-  const { sequence } = await server.getLatestLedger();
+  const sequence = await latestLedger(server);
   return auditWith((c, f, a) => simView(server, source, c, f, a, network), account, config, network, sequence);
 }

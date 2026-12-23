@@ -119,6 +119,14 @@ Risks / scope notes:
 
 ### Log
 
+#### 2026-12-22 BE
+Done: Auditor wired to the chain and run against the 4 live fixtures (`npm run audit:testnet`); real `GET /audit/:id`, `GET /vault/:id/status`, `GET /scan/:id` (no endpoint returns a fixture any more); vault `signer_ids()` view and vault-2 redeployed with the hybrid demo re-run (docs/EVIDENCE.md regenerated); classic-account scanner (Horizon); API retries dropped connections; CI green.
+Next: CLI (scan/audit/status/plan), migration planner + `POST /migrate/plan`, browser ML-DSA helper (SH-03), classic scanner fixtures.
+Blockers: none.
+Interface changes (additive): `AuditResult` gained `caveats` and `scannedAtLedger`; `VaultStatus` gained `scannedAtLedger`; API error codes BAD_ADDRESS, UNSUPPORTED_NETWORK, UNSUPPORTED_ADDRESS, NOT_A_VAULT, ACCOUNT_NOT_FOUND, RPC_UNAVAILABLE. Contract: new view `signer_ids()` (interface freeze is today).
+For John: set `VITE_API_BASE_URL` to a running API (`npm run dev:api`, port 8787); show `caveats` next to the score and verdict; phase tracker data comes from `/vault/:id/status`.
+Risks / scope notes: a lone single-key account scores 35 ("low"); scanner is live-checked on one account only.
+
 #### 2026-12-15 BE
 Done: repo initialised; project docs written; scaffold (contract skeleton, shared types, fixture API) in place.
 Next: SH-01 (GitHub repo + John invited), spikes BE-01/02/03, fixture API for John.

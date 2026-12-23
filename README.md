@@ -12,7 +12,7 @@ Stellar Protocol 30 lets contracts verify ML-DSA (post-quantum) signatures. Many
 
 | | |
 |---|---|
-| **Scanner** | Paste a G or C address. Get an explainable quantum-risk score: signers, thresholds, assets held (clawback / auth-required flags), migration feasibility. |
+| **Scanner** | Paste a G address (contract accounts are checked by the Auditor). Get an explainable quantum-risk score: signers, thresholds, assets held (clawback / auth-required flags), migration feasibility. |
 | **Bypass Auditor** | Reads an OpenZeppelin smart account's rules and flags every path that authorizes an action *without* an ML-DSA signature, plus threshold dilution and last-admin-rule traps, with suggested fixes. |
 | **Guard Vault** | A contract account that requires an ML-DSA-only **canary** to succeed on chain, then a timelock, before it will tighten. The contract itself refuses any change that would lock you out. |
 | **Migration** | A guided, simulated, step-by-step move from a classic account into a vault. Your ML-DSA seed never leaves your browser. |
@@ -30,8 +30,8 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Canary + timelock flow | Working on testnet | canary [`26586e0d8f…`](https://stellar.expert/explorer/testnet/tx/26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea), finalize [`d4ce0e85db…`](https://stellar.expert/explorer/testnet/tx/d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5) |
 | Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
 | Lockout guard | Unit tests only | `cargo test -p guard-vault` |
-| Scanner | Fixture responses only | n/a |
-| HTTP API | `/audit` and `/vault/:id/status` live on testnet; `/scan` returns a fixture | `packages/api` |
+| Scanner | Working for classic (G) accounts on testnet (unit-tested; live-checked on one account) | `packages/core/src/scanner.ts` |
+| HTTP API | `/audit`, `/scan` and `/vault/:id/status` live on testnet | `packages/api` |
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Not started | n/a |
 | Web UI | In progress (scan screen, fixture data) | `apps/web` |

@@ -78,8 +78,8 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Canary + timelock flow | Working on testnet | canary {tx(rows[2]['txHash'])}, finalize {tx(rows[4]['txHash'])} |
 | Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
 | Lockout guard | Unit tests only | `cargo test -p guard-vault` |
-| Scanner | Fixture responses only | n/a |
-| HTTP API | `/audit` and `/vault/:id/status` live on testnet; `/scan` returns a fixture | `packages/api` |
+| Scanner | Working for classic (G) accounts on testnet (unit-tested; live-checked on one account) | `packages/core/src/scanner.ts` |
+| HTTP API | `/audit`, `/scan` and `/vault/:id/status` live on testnet | `packages/api` |
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Not started | n/a |
 | Web UI | In progress (scan screen, fixture data) | `apps/web` |

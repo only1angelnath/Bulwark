@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { rpc } from "@stellar/stellar-sdk";
 import { auditSmartAccount } from "../packages/core/src/oz-reader.js";
+import { latestLedger } from "../packages/core/src/retry.js";
 import { TESTNET_AUDIT_CONFIG } from "../packages/core/src/testnet.js";
 
 const EXPECTED: Record<string, { findings: string[]; protected: boolean }> = {
@@ -18,7 +19,7 @@ const server = new rpc.Server(url, { allowHttp: url.startsWith("http://") });
 async function main() {
   const file = new URL("../deployments/testnet-fixtures.json", import.meta.url);
   const fixtures: { name: string; address: string }[] = JSON.parse(readFileSync(file, "utf8")).fixtures;
-  const { sequence } = await server.getLatestLedger();
+  const sequence = await latestLedger(server);
   const results = [];
   let failed = 0;
   for (const name of Object.keys(EXPECTED)) {
