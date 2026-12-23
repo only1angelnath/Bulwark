@@ -28,6 +28,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 
+import { useSearchParams } from 'react-router-dom'
 import { getScanResult } from '../../lib/api'
 
 // ==========================================
@@ -43,7 +44,7 @@ type Severity = ScanResult['band']
 // ==========================================
 
 const EXAMPLE_ADDRESS =
-  'GEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMP'
+  'GBQ3ED7R4HHUEE6KSSDUKPJSGWA6P52OYFXJOL2OJEA7PEXDIEZ3JPRK'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -342,9 +343,13 @@ function InformationTile({
 function ReadinessScanner() {
   const reduceMotion = useReducedMotion()
 
-  const [address, setAddress] = useState('')
+  // Set when the landing page sends an address here.
+  const [searchParams] = useSearchParams()
+  const linked = searchParams.get('address')?.trim() ?? ''
+
+  const [address, setAddress] = useState(linked)
   const [result, setResult] = useState<ScanResult | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(linked))
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
 
@@ -360,6 +365,28 @@ function ReadinessScanner() {
       }
     }
   }, [])
+
+  useEffect(() => {
+    if (!linked) return
+
+    const controller = new AbortController()
+    requestRef.current = controller
+
+    getScanResult(linked, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setResult(data)
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : 'Unable to connect to the Bulwark API.')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [linked])
 
   async function handleScan(
     event: React.FormEvent<HTMLFormElement>,
@@ -499,7 +526,7 @@ function ReadinessScanner() {
                     setAddress(event.target.value)
                     setError('')
                   }}
-                  placeholder="Enter a G-address or C-address"
+                  placeholder="Enter a G-address"
                   disabled={loading}
                   autoComplete="off"
                   spellCheck={false}
@@ -526,7 +553,7 @@ function ReadinessScanner() {
                   <ScanSearch size={18} />
                 )}
 
-                {loading ? 'Loading results...' : 'Run demo scan'}
+                {loading ? 'Scanning...' : 'Scan account'}
 
                 {!loading && (
                   <ArrowRight
@@ -613,8 +640,8 @@ function ReadinessScanner() {
           </h2>
 
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--ink-3)]">
-            Retrieving the demo report. Please wait while the
-            assessment response is loaded.
+            Reading this account from Stellar testnet. This
+            takes a few seconds.
           </p>
 
           <div className="mt-5 flex items-center gap-2 text-xs font-medium text-[var(--pq)]">
@@ -1006,7 +1033,7 @@ function ReadinessScanner() {
 
           <div className="flex flex-wrap items-center justify-center gap-2 py-2 text-xs text-[var(--ink-3)]">
             <CheckCircle2 size={15} className="text-[var(--pq)]" />
-            Demo report loaded
+            Read from Stellar testnet
             <span className="text-[var(--ink-3)]/40">•</span>
             <LockKeyhole size={13} />
             Public address only

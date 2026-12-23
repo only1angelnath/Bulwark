@@ -6,6 +6,7 @@ import {
   useReducedMotion,
 } from 'motion/react'
 import { ChevronUp } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import Navbar from '../components/Navbar'
 import QuantumBackground from '../components/QuantumBackground'
@@ -22,6 +23,7 @@ const INTRO_SEEN_KEY = 'bulwark-how-it-works-seen'
 
 function LandingPage() {
   const reduceMotion = useReducedMotion()
+  const navigate = useNavigate()
 
   const [showScrollTop, setShowScrollTop] = useState(false)
 
@@ -91,7 +93,10 @@ function LandingPage() {
 
       {/* Main content */}
       <main className="relative z-10">
-        <Hero onHowItWorksClick={openHowItWorks} />
+        <Hero
+          onHowItWorksClick={openHowItWorks}
+          onScanClick={(address) => navigate(`/dashboard/scanner?address=${address}`)}
+        />
 
         <Problem />
 
