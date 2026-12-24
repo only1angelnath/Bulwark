@@ -1,630 +1,1178 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import {
-  AnimatePresence,
-  motion,
-  useScroll,
-  useMotionValueEvent,
-  useReducedMotion,
-} from 'motion/react'
-
-import {
-  Fingerprint,
-  LockKeyhole,
-  ScanSearch,
-  ShieldCheck,
+  ScanLine,
   ShieldAlert,
-  ArrowDown,
+  ShieldCheck,
+  KeyRound,
+  Vault,
+  ArrowUpRight,
+  Check,
+  Activity,
+  Fingerprint,
 } from 'lucide-react'
 
-const features = [
+const cards = [
   {
     number: '01',
-    title: 'Account Scanner',
-    label: 'Account analysis',
+    category: 'ACCOUNT ANALYSIS',
+    title: 'Readiness Scanner',
     description:
-      'Understand your Stellar account configuration and get a clear overview of its readiness.',
-    icon: ScanSearch,
-    visualIcon: Fingerprint,
-    tags: ['Account overview', 'Readiness report'],
+      'Inspect your Stellar account for post-quantum readiness.',
+    icon: ScanLine,
+    color: '#B7A8FF',
+    background: '#242034',
+    metric: '72',
+    unit: '/ 100',
+    status: 'Scan completed',
+    progress: 72,
+    light: false,
   },
   {
     number: '02',
+    category: 'AUTHORIZATION',
     title: 'Bypass Auditor',
-    label: 'Protection review',
     description:
-      'Review your protection configuration and understand whether your intended safeguards are in place.',
+      'Identify authorization paths that bypass protection.',
     icon: ShieldAlert,
-    visualIcon: ShieldCheck,
-    tags: ['Protection review', 'Audit results'],
+    color: '#B7A8FF',
+    background: '#302744',
+    metric: '40',
+    unit: 'risk pts',
+    status: 'Risk identified',
+    progress: 40,
+    light: false,
   },
   {
     number: '03',
-    title: 'Guard Vault',
-    label: 'Vault management',
+    category: 'POST-QUANTUM',
+    title: 'ML-DSA Keys',
     description:
-      'See your vault’s migration phase, signers and canary status.',
-    icon: LockKeyhole,
-    visualIcon: LockKeyhole,
-    tags: ['Vault overview', 'Recovery readiness'],
+      'Prepare post-quantum keys locally in your browser.',
+    icon: KeyRound,
+    color: '#B7A8FF',
+    background: '#211C33',
+    metric: 'ML-DSA',
+    unit: '',
+    status: 'Local key generation',
+    progress: 100,
+    light: false,
+  },
+  {
+    number: '04',
+    category: 'ACCOUNT PROTECTION',
+    title: 'Guard Vault',
+    description:
+      'Progress through canary-gated hybrid authorization.',
+    icon: Vault,
+    color: '#6D56D2',
+    background: '#EDE8FF',
+    metric: 'HYBRID',
+    unit: '',
+    status: 'Protection phase',
+    progress: 75,
+    light: true,
+  },
+  {
+    number: '05',
+    category: 'SECURITY EVIDENCE',
+    title: 'Protection Verification',
+    description:
+      'Verify that account authorization follows the intended policy.',
+    icon: ShieldCheck,
+    color: '#6D56D2',
+    background: '#F5F3ED',
+    metric: 'CANARY',
+    unit: '',
+    status: 'Verification stage',
+    progress: 100,
+    light: true,
   },
 ]
 
-const AUTO_SLIDE_DURATION = 4000
-
-// ==========================================
-// TYPEWRITER HEADING
-// ==========================================
-
-type TypewriterProps = {
-  text: string
-  speed?: number
-  delay?: number
-  reducedMotion?: boolean | null
-}
-
-function Typewriter({
-  text,
-  speed = 35,
-  delay = 150,
-  reducedMotion,
-}: TypewriterProps) {
-  const [displayedText, setDisplayedText] = useState('')
-  const [finished, setFinished] = useState(false)
+function AgentEvaluationDeck() {
+  const reducedMotion = useReducedMotion()
+  const [isHovered, setIsHovered] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(0)
 
   useEffect(() => {
-    if (reducedMotion) return
+    if (reducedMotion || isHovered) return
 
-    let character = 0
-    let interval: ReturnType<typeof setInterval> | undefined
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % cards.length)
+    }, 6000)
 
-    const timeout = setTimeout(() => {
-      setDisplayedText('')
-      setFinished(false)
-
-      interval = setInterval(() => {
-        character += 1
-        setDisplayedText(text.slice(0, character))
-
-        if (character >= text.length) {
-          clearInterval(interval)
-          setFinished(true)
-        }
-      }, speed)
-    }, delay)
-
-    return () => {
-      clearTimeout(timeout)
-
-      if (interval) {
-        clearInterval(interval)
-      }
-    }
-  }, [text, speed, delay, reducedMotion])
-
-  return (
-    <span className="relative inline-block">
-      <span aria-hidden="true" className="invisible">
-        {text}
-      </span>
-
-      <span
-        aria-hidden="true"
-        className="absolute inset-0"
-      >
-        {reducedMotion ? text : displayedText}
-
-        {!reducedMotion && !finished && (
-          <motion.span
-            animate={{
-              opacity: [1, 0, 1],
-            }}
-            transition={{
-              duration: 0.8,
-              repeat: Infinity,
-            }}
-            className="ml-1 inline-block h-[0.8em] w-[2px] bg-[var(--pq)]"
-          />
-        )}
-      </span>
-
-      <span className="sr-only">{text}</span>
-    </span>
-  )
-}
-
-// ==========================================
-// DRAWING ICON
-// ==========================================
-
-type DrawingIconProps = {
-  icon: typeof Fingerprint
-  reducedMotion?: boolean | null
-}
-
-function DrawingIcon({
-  icon: Icon,
-  reducedMotion,
-}: DrawingIconProps) {
-  return (
-    <motion.div
-      initial={
-        reducedMotion
-          ? false
-          : {
-              opacity: 0,
-              scale: 0.9,
-            }
-      }
-      animate={{
-        opacity: 1,
-        scale: 1,
-      }}
-      transition={{
-        duration: reducedMotion ? 0 : 0.3,
-      }}
-      className="relative z-10 text-[var(--pq)]"
-      style={{
-        filter: 'drop-shadow(0 0 20px color-mix(in srgb, var(--pq) 60%, transparent))',
-      }}
-    >
-      <Icon
-        className="drawing-icon h-12 w-12 sm:h-16 sm:w-16 lg:h-20 lg:w-20"
-        strokeWidth={1.2}
-        aria-hidden="true"
-      />
-
-      <style>{`
-        .drawing-icon path,
-        .drawing-icon circle,
-        .drawing-icon rect,
-        .drawing-icon line,
-        .drawing-icon polyline,
-        .drawing-icon polygon {
-          stroke-dasharray: 100;
-          stroke-dashoffset: 100;
-          animation: draw-icon 1.5s ease-in-out forwards;
-        }
-
-        @keyframes draw-icon {
-          from {
-            stroke-dashoffset: 100;
-          }
-
-          to {
-            stroke-dashoffset: 0;
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .drawing-icon * {
-            animation: none !important;
-            stroke-dashoffset: 0 !important;
-          }
-        }
-      `}</style>
-    </motion.div>
-  )
-}
-
-// ==========================================
-// FEATURES SECTION
-// ==========================================
-
-function Features() {
-  const sectionRef = useRef<HTMLElement>(null)
-
-  const [activeFeature, setActiveFeature] = useState(0)
-  const [isVisible, setIsVisible] = useState(false)
-  const [isScrolling, setIsScrolling] = useState(false)
-
-  const scrollTimeout = useRef<
-    ReturnType<typeof setTimeout> | null
-  >(null)
-
-  const reduceMotion = useReducedMotion()
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 80px', 'end end'],
-  })
-
-  // Detect when the section enters the viewport.
-  useEffect(() => {
-    const section = sectionRef.current
-
-    if (!section) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting)
-      },
-      {
-        threshold: 0.2,
-      },
-    )
-
-    observer.observe(section)
-
-    return () => observer.disconnect()
-  }, [])
-
-  // Scroll-driven feature switching.
-  useMotionValueEvent(scrollYProgress, 'change', (progress) => {
-    if (!isVisible || reduceMotion) return
-
-    const next = Math.min(
-      features.length - 1,
-      Math.max(0, Math.floor(progress * features.length)),
-    )
-
-    setActiveFeature(next)
-    setIsScrolling(true)
-
-    if (scrollTimeout.current) {
-      clearTimeout(scrollTimeout.current)
-    }
-
-    scrollTimeout.current = setTimeout(() => {
-      setIsScrolling(false)
-    }, 1200)
-  })
-
-  // Automatically switch features.
-  useEffect(() => {
-    if (!isVisible || isScrolling || reduceMotion) return
-
-    const interval = setInterval(() => {
-      setActiveFeature(
-        (current) => (current + 1) % features.length,
-      )
-    }, AUTO_SLIDE_DURATION)
-
-    return () => clearInterval(interval)
-  }, [isVisible, isScrolling, reduceMotion, activeFeature])
-
-  // Clean up pending scroll timeout.
-  useEffect(() => {
-    return () => {
-      if (scrollTimeout.current) {
-        clearTimeout(scrollTimeout.current)
-      }
-    }
-  }, [])
-
-  const feature = features[activeFeature]
-  const VisualIcon = feature.visualIcon
+    return () => window.clearInterval(timer)
+  }, [reducedMotion, isHovered])
 
   return (
     <section
-      ref={sectionRef}
-      id="features"
-      className="relative scroll-mt-20"
-      style={{
-        height: 'calc(100svh + 100svh)',
-      }}
+      className="bw-evaluation"
+      aria-labelledby="bw-evaluation-title"
     >
-      <div className="sticky top-20 px-5 pt-4 pb-8 sm:px-8 lg:px-12">
-        <div className="mx-auto w-full max-w-6xl">
+      <div className="bw-evaluation__inner">
+        {/* LEFT SIDE — BULWARK HEADER */}
 
-          {/* Section heading */}
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <div className="mb-3 flex items-center gap-2">
-                <motion.span
-                  initial={{ width: 0 }}
-                  animate={{
-                    width: isVisible ? 28 : 0,
-                  }}
-                  transition={{ duration: 0.6 }}
-                  className="h-px bg-[var(--pq)]"
-                />
+        <motion.div
+          className="bw-evaluation__header"
+          initial={
+            reducedMotion
+              ? false
+              : { opacity: 0, y: 24 }
+          }
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+        >
+          <div className="bw-evaluation__eyebrow">
+            <span className="bw-evaluation__eyebrow-icon">
+              <Fingerprint size={16} strokeWidth={1.8} />
+            </span>
 
-                <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[var(--pq)]">
-                  Platform
-                </span>
-              </div>
+            <span>THE BULWARK TOOLKIT</span>
+          </div>
 
-              <h2 className="font-[family-name:var(--font-display)] text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-5xl">
-                {isVisible && (
-                  <Typewriter
-                    text="Three tools. One platform."
-                    speed={45}
-                    delay={200}
-                    reducedMotion={reduceMotion}
-                  />
-                )}
-              </h2>
-            </div>
+          <h2
+            id="bw-evaluation-title"
+            className="bw-evaluation__title"
+          >
+            Don't just add a
+            <span>post-quantum key.</span>
+            Prove it protects you.
+          </h2>
 
-            <div className="hidden items-center gap-2 pb-1 text-[var(--ink-3)] md:flex">
-              <ArrowDown size={15} />
+          <p className="bw-evaluation__description">
+            Analyze your Stellar account, uncover authorization
+            bypasses, and prepare for post-quantum protection
+            with Bulwark's readiness tools and Guard Vault.
+          </p>
 
-              <span className="text-xs">
-                Scroll to explore
+          <div className="bw-evaluation__features">
+            <div className="bw-evaluation__feature">
+              <span className="bw-evaluation__feature-icon">
+                <ScanLine size={18} strokeWidth={1.8} />
               </span>
+
+              <span>Account readiness scanning</span>
+            </div>
+
+            <div className="bw-evaluation__feature">
+              <span className="bw-evaluation__feature-icon">
+                <ShieldAlert size={18} strokeWidth={1.8} />
+              </span>
+
+              <span>Authorization bypass auditing</span>
+            </div>
+
+            <div className="bw-evaluation__feature">
+              <span className="bw-evaluation__feature-icon">
+                <Vault size={18} strokeWidth={1.8} />
+              </span>
+
+              <span>Canary-gated hybrid protection</span>
             </div>
           </div>
 
-          {/* Section separator */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{
-              scaleX: isVisible ? 1 : 0,
-            }}
-            transition={{
-              duration: 0.8,
-              ease: 'easeOut',
-            }}
-            className="h-px w-full origin-left bg-gradient-to-r from-[var(--pq)]/50 via-[var(--pq)]/20 to-transparent"
-          />
+          <div className="bw-evaluation__signature">
+            <span className="bw-evaluation__signature-line" />
+            <span>Security beyond the quantum horizon.</span>
+          </div>
+        </motion.div>
 
-          {/* Feature navigation */}
-          <div className="mt-5 grid grid-cols-3 gap-4 sm:gap-8">
-            {features.map((item, index) => {
-              const Icon = item.icon
-              const isActive = index === activeFeature
+        {/* RIGHT SIDE — ROTATING BULWARK CARDS */}
 
-              return (
-                <button
-                  key={item.number}
-                  type="button"
-                  onClick={() => setActiveFeature(index)}
-                  aria-pressed={isActive}
-                  className="relative cursor-pointer pb-4 text-left"
-                >
-                  {/* Progress indicator */}
-                  <div className="mb-3 h-[2px] overflow-hidden bg-[var(--pq)]/20">
-                    {isActive && (
-                      <motion.div
-                        key={`progress-${feature.number}-${isScrolling}`}
-                        initial={{ width: '0%' }}
-                        animate={{
-                          width: '100%',
-                        }}
-                        transition={{
-                          duration:
-                            isScrolling || reduceMotion
-                              ? 0
-                              : AUTO_SLIDE_DURATION / 1000,
-                          ease: 'linear',
-                        }}
-                        className="h-full bg-[var(--pq)]"
-                      />
-                    )}
-                  </div>
+        <div
+          className={`bw-deck ${
+            isHovered ? 'bw-deck--paused' : ''
+          }`}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          <div className="bw-deck__ambient" />
+          <div className="bw-deck__glow" />
 
-                  <div
-                    className={`flex items-center gap-2.5 transition-colors duration-300 ${
-                      isActive
-                        ? 'text-[var(--pq)]'
-                        : 'text-[var(--ink-3)] hover:text-[var(--pq)]'
+          <div className="bw-deck__scene">
+            <div
+              className={`bw-deck__rotor ${
+                reducedMotion ? 'bw-deck__rotor--static' : ''
+              }`}
+            >
+              {cards.map((card, index) => {
+                const Icon = card.icon
+                const angle = index * (360 / cards.length)
+
+                return (
+                  <article
+                    key={card.number}
+                    className={`bw-card ${
+                      card.light ? 'bw-card--light' : ''
                     }`}
+                    style={
+                      {
+                        '--card-angle': `${angle}deg`,
+                        '--card-accent': card.color,
+                        '--card-background': card.background,
+                        '--card-index': index,
+                        '--progress': `${card.progress}%`,
+                      } as CSSProperties
+                    }
                   >
-                    <Icon
-                      size={18}
-                      strokeWidth={1.6}
-                      className="shrink-0"
-                    />
+                    <div className="bw-card__shine" />
+                    <div className="bw-card__scan" />
 
-                    <span className="hidden text-sm font-medium sm:block">
-                      {item.title}
-                    </span>
+                    {/* CARD HEADER */}
 
-                    <span className="font-[family-name:var(--font-mono)] text-xs sm:hidden">
-                      {item.number}
-                    </span>
-                  </div>
-                </button>
-              )
-            })}
+                    <div className="bw-card__header">
+                      <div className="bw-card__icon">
+                        <Icon size={25} strokeWidth={1.7} />
+                      </div>
+
+                      <span className="bw-card__number">
+                        {card.number} / 05
+                      </span>
+                    </div>
+
+                    {/* CARD CONTENT */}
+
+                    <div className="bw-card__content">
+                      <div className="bw-card__category">
+                        <span className="bw-card__dot" />
+                        {card.category}
+                      </div>
+
+                      <h3 className="bw-card__title">
+                        {card.title}
+                      </h3>
+
+                      <p className="bw-card__description">
+                        {card.description}
+                      </p>
+                    </div>
+
+                    {/* SECURITY METRIC */}
+
+                    <div className="bw-card__data">
+                      <div className="bw-card__metric">
+                        <span>{card.metric}</span>
+
+                        {card.unit && (
+                          <span className="bw-card__metric-unit">
+                            {card.unit}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="bw-card__progress">
+                        <div className="bw-card__progress-fill" />
+                      </div>
+                    </div>
+
+                    {/* CARD FOOTER */}
+
+                    <div className="bw-card__footer">
+                      <div className="bw-card__status">
+                        <span className="bw-card__check">
+                          <Check size={11} strokeWidth={3} />
+                        </span>
+
+                        {card.status}
+                      </div>
+
+                      <ArrowUpRight
+                        size={16}
+                        className="bw-card__arrow"
+                      />
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
           </div>
 
-          {/* Feature content */}
-          <div className="relative min-h-[350px] sm:min-h-[370px] lg:min-h-[390px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={feature.number}
-                initial={{
-                  opacity: 0,
-                  y: reduceMotion ? 0 : 14,
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                exit={{
-                  opacity: 0,
-                  y: reduceMotion ? 0 : -10,
-                }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.25,
-                }}
-                className="grid items-center gap-4 pt-4 lg:grid-cols-[1fr_0.9fr] lg:gap-12"
-              >
-                {/* Left content */}
-                <div className="relative">
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="font-[family-name:var(--font-mono)] text-xs tracking-[0.2em] text-[var(--pq)]">
-                      {feature.number} / 03
-                    </span>
+          {/* TOOLKIT INDICATOR */}
 
-                    <motion.span
-                      initial={{ width: 0 }}
-                      animate={{ width: 40 }}
-                      transition={{
-                        duration: reduceMotion ? 0 : 0.5,
-                      }}
-                      className="h-px bg-[var(--pq)]/50"
-                    />
+          <div className="bw-deck__caption">
+            <span className="bw-deck__live-dot" />
 
-                    <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
-                      {feature.label}
-                    </span>
-                  </div>
+            <Activity size={14} />
 
-                  {/* Typing feature title */}
-                  <h3 className="font-[family-name:var(--font-display)] text-4xl font-medium tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
-                    <Typewriter
-                      text={feature.title}
-                      speed={45}
-                      delay={100}
-                      reducedMotion={reduceMotion}
-                    />
-                  </h3>
-
-                  <motion.p
-                    initial={{
-                      opacity: 0,
-                      y: reduceMotion ? 0 : 8,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    transition={{
-                      duration: reduceMotion ? 0 : 0.4,
-                      delay: reduceMotion ? 0 : 0.3,
-                    }}
-                    className="mt-4 max-w-lg text-base leading-relaxed text-[var(--ink-2)] sm:text-lg sm:leading-8"
-                  >
-                    {feature.description}
-                  </motion.p>
-
-                  {/* Feature details */}
-                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-                    {feature.tags.map((tag, index) => (
-                      <motion.div
-                        key={tag}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{
-                          duration: reduceMotion ? 0 : 0.3,
-                          delay: reduceMotion
-                            ? 0
-                            : 0.4 + index * 0.15,
-                        }}
-                        className="flex items-center gap-2 text-sm text-[var(--pq)]"
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--pq)]" />
-
-                        {tag}
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Animated visualization */}
-                <div className="relative flex h-[180px] items-center justify-center sm:h-[220px] lg:h-[300px]">
-
-                  {/* Ambient glow */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.8 }}
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        'radial-gradient(ellipse at center, color-mix(in srgb, var(--pq) 22%, transparent), transparent 65%)',
-                    }}
-                  />
-
-                  {/* Outer orbit */}
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      scale: 0.8,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                      rotate: reduceMotion ? 0 : 360,
-                    }}
-                    transition={{
-                      opacity: { duration: 0.5 },
-                      scale: { duration: 0.5 },
-                      rotate: {
-                        duration: 40,
-                        repeat: reduceMotion ? 0 : Infinity,
-                        ease: 'linear',
-                      },
-                    }}
-                    className="absolute h-36 w-36 rounded-full border border-dashed border-[var(--pq)]/30 sm:h-48 sm:w-48 lg:h-60 lg:w-60"
-                  >
-                    <span className="absolute top-0 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--pq)] shadow-[0_0_14px_var(--pq)]" />
-
-                    <span className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-[var(--pq)]/70" />
-                  </motion.div>
-
-                  {/* Middle orbit */}
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      scale: 0.7,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                    }}
-                    transition={{
-                      duration: 0.6,
-                      delay: 0.15,
-                    }}
-                    className="absolute h-28 w-28 rounded-full border border-[var(--pq)]/25 sm:h-40 sm:w-40 lg:h-48 lg:w-48"
-                  />
-
-                  {/* Inner orbit */}
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      scale: 0.7,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                    }}
-                    transition={{
-                      duration: 0.6,
-                      delay: 0.25,
-                    }}
-                    className="absolute h-20 w-20 rounded-full border border-[var(--pq)]/20 sm:h-28 sm:w-28 lg:h-36 lg:w-36"
-                  />
-
-                  {/* Scanning pulse */}
-                  {!reduceMotion && (
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        scale: 0.7,
-                      }}
-                      animate={{
-                        opacity: [0, 0.45, 0],
-                        scale: [0.7, 1, 1.4],
-                      }}
-                      transition={{
-                        duration: 2.5,
-                        repeat: Infinity,
-                        ease: 'easeOut',
-                      }}
-                      className="pointer-events-none absolute h-24 w-24 rounded-full border border-[var(--pq)]/40 sm:h-32 sm:w-32"
-                    />
-                  )}
-
-                  {/* Draw active icon */}
-                  <DrawingIcon
-                    key={feature.number}
-                    icon={VisualIcon}
-                    reducedMotion={reduceMotion}
-                  />
-
-                </div>
-              </motion.div>
-            </AnimatePresence>
+            <span>Bulwark security preview</span>
           </div>
 
+          <div className="bw-deck__pagination" aria-hidden="true">
+            {cards.map((card, index) => (
+              <span
+                key={card.number}
+                className={`bw-deck__pagination-dot ${
+                  index === activeIndex
+                    ? 'bw-deck__pagination-dot--active'
+                    : ''
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
+
+      <style>{`
+        /* ========================================
+           MAIN SECTION
+        ======================================== */
+
+        .bw-evaluation {
+          position: relative;
+          width: 100%;
+          padding: 64px 24px;
+          overflow: hidden;
+          box-sizing: border-box;
+        }
+
+        .bw-evaluation__inner {
+          display: grid;
+          grid-template-columns: 1.05fr 0.95fr;
+          align-items: center;
+          gap: 32px;
+
+          width: 100%;
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+
+        /* ========================================
+           LEFT SECTION HEADER
+        ======================================== */
+
+        .bw-evaluation__header {
+          position: relative;
+          z-index: 2;
+
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+
+          max-width: 560px;
+          padding: 16px 0;
+        }
+
+        .bw-evaluation__eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+
+          padding: 8px 13px;
+          border: 1px solid rgba(91, 79, 214, 0.22);
+          border-radius: 100px;
+
+          background: rgba(91, 79, 214, 0.07);
+          color: #5B4FD6;
+
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          line-height: 1.2;
+        }
+
+        .bw-evaluation__eyebrow-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .bw-evaluation__title {
+          margin: 24px 0 0;
+
+          font-size: clamp(36px, 4.2vw, 60px);
+          font-weight: 700;
+          letter-spacing: -0.055em;
+          line-height: 1.08;
+
+          color: inherit;
+        }
+
+        .bw-evaluation__title span {
+          display: block;
+          color: #5B4FD6;
+        }
+
+        .bw-evaluation__description {
+          max-width: 470px;
+          margin: 20px 0 0;
+
+          color: inherit;
+          opacity: 0.74;
+
+          font-size: 16px;
+          font-weight: 400;
+          line-height: 1.75;
+        }
+
+        /* ========================================
+           FEATURE LIST
+        ======================================== */
+
+        .bw-evaluation__features {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+
+          margin-top: 26px;
+        }
+
+        .bw-evaluation__feature {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 1.4;
+        }
+
+        .bw-evaluation__feature-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          width: 36px;
+          height: 36px;
+          flex-shrink: 0;
+
+          border-radius: 10px;
+          color: #5B4FD6;
+
+          background: rgba(91, 79, 214, 0.08);
+          border: 1px solid rgba(91, 79, 214, 0.18);
+        }
+
+        .bw-evaluation__signature {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          margin-top: 26px;
+
+          color: #5B4FD6;
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.01em;
+        }
+
+        .bw-evaluation__signature-line {
+          width: 32px;
+          height: 2px;
+          flex-shrink: 0;
+
+          border-radius: 10px;
+          background: #5B4FD6;
+        }
+
+        /* ========================================
+           RIGHT SIDE — COMPACT CARD DECK
+        ======================================== */
+
+        .bw-deck {
+          --card-width: clamp(210px, 20vw, 265px);
+          --card-height: clamp(300px, 26vw, 350px);
+          --orbit-radius: clamp(150px, 15vw, 200px);
+
+          position: relative;
+          width: 100%;
+          min-width: 0;
+
+          isolation: isolate;
+          overflow: hidden;
+        }
+
+        .bw-deck__ambient {
+          position: absolute;
+          inset: 0;
+          z-index: -2;
+          pointer-events: none;
+
+          background: radial-gradient(
+            ellipse at 50% 48%,
+            rgba(91, 79, 214, 0.17),
+            transparent 68%
+          );
+        }
+
+        .bw-deck__glow {
+          position: absolute;
+          left: 50%;
+          bottom: 35px;
+
+          width: 65%;
+          height: 55px;
+
+          transform: translateX(-50%);
+          border-radius: 50%;
+
+          background: rgba(91, 79, 214, 0.25);
+          filter: blur(35px);
+
+          z-index: -1;
+          pointer-events: none;
+
+          animation: bw-deck-glow 5s ease-in-out infinite;
+        }
+
+        @keyframes bw-deck-glow {
+          0%, 100% {
+            opacity: 0.45;
+          }
+
+          50% {
+            opacity: 1;
+          }
+        }
+
+        /* ========================================
+           3D CAROUSEL
+        ======================================== */
+
+        .bw-deck__scene {
+          position: relative;
+          width: 100%;
+          height: calc(var(--card-height) + 100px);
+
+          perspective: 1400px;
+          perspective-origin: 50% 45%;
+        }
+
+        .bw-deck__rotor {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+
+          width: var(--card-width);
+          height: var(--card-height);
+
+          margin-left: calc(var(--card-width) / -2);
+          margin-top: calc(var(--card-height) / -2);
+
+          transform-style: preserve-3d;
+          animation: bw-carousel 30s linear infinite;
+
+          will-change: transform;
+        }
+
+        @keyframes bw-carousel {
+          from {
+            transform: rotateY(-12deg);
+          }
+
+          to {
+            transform: rotateY(-372deg);
+          }
+        }
+
+        .bw-deck__rotor--static {
+          animation: none;
+          transform: rotateY(0deg);
+        }
+
+        /* ========================================
+           PAUSE ON HOVER
+        ======================================== */
+
+        .bw-deck--paused .bw-deck__rotor,
+        .bw-deck--paused .bw-deck__glow,
+        .bw-deck--paused .bw-card__shine,
+        .bw-deck--paused .bw-card__scan,
+        .bw-deck--paused .bw-card__dot,
+        .bw-deck--paused .bw-deck__live-dot {
+          animation-play-state: paused;
+        }
+
+        /* ========================================
+           CARD DESIGN
+        ======================================== */
+
+        .bw-card {
+          position: absolute;
+          inset: 0;
+
+          display: flex;
+          flex-direction: column;
+
+          width: 100%;
+          height: 100%;
+          padding: 20px;
+
+          box-sizing: border-box;
+          overflow: hidden;
+
+          border-radius: 22px;
+          color: #F5F3ED;
+
+          background:
+            linear-gradient(
+              145deg,
+              rgba(255, 255, 255, 0.08),
+              transparent 55%
+            ),
+            var(--card-background);
+
+          border: 1px solid color-mix(
+            in srgb,
+            var(--card-accent) 55%,
+            transparent
+          );
+
+          box-shadow:
+            0 18px 45px rgba(17, 19, 26, 0.25),
+            0 0 20px color-mix(
+              in srgb,
+              var(--card-accent) 15%,
+              transparent
+            ),
+            inset 0 1px 0 rgba(255, 255, 255, 0.15);
+
+          transform:
+            rotateY(var(--card-angle))
+            translateZ(var(--orbit-radius));
+
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+        }
+
+        .bw-card--light {
+          color: #14181F;
+          border-color: rgba(91, 79, 214, 0.35);
+
+          box-shadow:
+            0 18px 45px rgba(32, 35, 43, 0.18),
+            0 0 20px rgba(91, 79, 214, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        /* ========================================
+           ANIMATED CARD LIGHTING
+        ======================================== */
+
+        .bw-card__shine {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+
+          background: radial-gradient(
+            ellipse at 0% 0%,
+            color-mix(
+              in srgb,
+              var(--card-accent) 22%,
+              transparent
+            ),
+            transparent 65%
+          );
+
+          animation: bw-card-shine 6s ease-in-out infinite;
+        }
+
+        @keyframes bw-card-shine {
+          0%, 100% {
+            opacity: 0.5;
+          }
+
+          50% {
+            opacity: 1;
+          }
+        }
+
+        .bw-card__scan {
+          position: absolute;
+          top: -30%;
+          left: 0;
+
+          width: 100%;
+          height: 25%;
+
+          pointer-events: none;
+
+          background: linear-gradient(
+            to bottom,
+            transparent,
+            color-mix(
+              in srgb,
+              var(--card-accent) 8%,
+              transparent
+            ),
+            color-mix(
+              in srgb,
+              var(--card-accent) 20%,
+              transparent
+            )
+          );
+
+          border-bottom: 1px solid color-mix(
+            in srgb,
+            var(--card-accent) 40%,
+            transparent
+          );
+
+          animation: bw-card-scan 5s linear infinite;
+          animation-delay: calc(var(--card-index) * -1s);
+        }
+
+        @keyframes bw-card-scan {
+          0% {
+            top: -30%;
+            opacity: 0;
+          }
+
+          10% {
+            opacity: 1;
+          }
+
+          85% {
+            opacity: 1;
+          }
+
+          100% {
+            top: 110%;
+            opacity: 0;
+          }
+        }
+
+        /* ========================================
+           CARD HEADER
+        ======================================== */
+
+        .bw-card__header,
+        .bw-card__content,
+        .bw-card__data,
+        .bw-card__footer {
+          position: relative;
+          z-index: 1;
+        }
+
+        .bw-card__header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .bw-card__icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          width: 46px;
+          height: 46px;
+          flex-shrink: 0;
+
+          border-radius: 13px;
+          color: var(--card-accent);
+
+          background: color-mix(
+            in srgb,
+            var(--card-accent) 15%,
+            transparent
+          );
+
+          border: 1px solid color-mix(
+            in srgb,
+            var(--card-accent) 35%,
+            transparent
+          );
+
+          box-shadow: 0 0 15px color-mix(
+            in srgb,
+            var(--card-accent) 15%,
+            transparent
+          );
+        }
+
+        .bw-card__number {
+          font-family: monospace;
+          font-size: 10px;
+          letter-spacing: 0.06em;
+          opacity: 0.65;
+        }
+
+        /* ========================================
+           CARD CONTENT
+        ======================================== */
+
+        .bw-card__content {
+          margin-top: 18px;
+        }
+
+        .bw-card__category {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+
+          color: var(--card-accent);
+
+          font-family: monospace;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 0.07em;
+        }
+
+        .bw-card__dot {
+          width: 6px;
+          height: 6px;
+          flex-shrink: 0;
+
+          border-radius: 50%;
+          background: var(--card-accent);
+          box-shadow: 0 0 8px var(--card-accent);
+
+          animation: bw-pulse 2s ease-in-out infinite;
+        }
+
+        .bw-card__title {
+          margin: 9px 0 0;
+
+          font-size: clamp(22px, 2vw, 27px);
+          font-weight: 650;
+          line-height: 1.1;
+          letter-spacing: -0.045em;
+
+          color: inherit;
+        }
+
+        .bw-card__description {
+          margin: 9px 0 0;
+
+          font-size: 13px;
+          line-height: 1.5;
+          opacity: 0.76;
+
+          color: inherit;
+        }
+
+        /* ========================================
+           SECURITY METRICS
+        ======================================== */
+
+        .bw-card__data {
+          margin-top: auto;
+          padding-top: 12px;
+        }
+
+        .bw-card__metric {
+          display: flex;
+          align-items: baseline;
+          gap: 5px;
+
+          color: var(--card-accent);
+
+          font-family: monospace;
+          font-size: 26px;
+          font-weight: 700;
+          letter-spacing: -0.05em;
+          line-height: 1.1;
+        }
+
+        .bw-card__metric-unit {
+          font-size: 13px;
+          opacity: 0.7;
+        }
+
+        .bw-card__progress {
+          position: relative;
+
+          width: 100%;
+          height: 4px;
+          margin-top: 9px;
+
+          overflow: hidden;
+          border-radius: 20px;
+
+          background: color-mix(
+            in srgb,
+            var(--card-accent) 18%,
+            transparent
+          );
+        }
+
+        .bw-card__progress-fill {
+          width: var(--progress);
+          height: 100%;
+
+          border-radius: inherit;
+          background: var(--card-accent);
+          box-shadow: 0 0 10px var(--card-accent);
+        }
+
+        /* ========================================
+           CARD FOOTER
+        ======================================== */
+
+        .bw-card__footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+
+          margin-top: 12px;
+          padding-top: 10px;
+
+          border-top: 1px solid color-mix(
+            in srgb,
+            var(--card-accent) 25%,
+            transparent
+          );
+        }
+
+        .bw-card__status {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+
+          font-size: 11px;
+          font-weight: 500;
+        }
+
+        .bw-card__check {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          width: 18px;
+          height: 18px;
+          flex-shrink: 0;
+
+          border-radius: 50%;
+          background: var(--card-accent);
+          color: #FFFFFF;
+        }
+
+        .bw-card__arrow {
+          color: var(--card-accent);
+        }
+
+        /* ========================================
+           TOOLKIT CAPTION
+        ======================================== */
+
+        .bw-deck__caption {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+
+          margin: 0 0 12px;
+
+          color: #5B4FD6;
+
+          font-family: monospace;
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+        }
+
+        .bw-deck__live-dot {
+          width: 7px;
+          height: 7px;
+
+          border-radius: 50%;
+          background: #5B4FD6;
+          box-shadow: 0 0 10px rgba(91, 79, 214, 0.5);
+
+          animation: bw-pulse 2s ease-in-out infinite;
+        }
+
+        .bw-deck__pagination {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+
+          margin-bottom: 16px;
+        }
+
+        .bw-deck__pagination-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 20px;
+
+          background: rgba(91, 79, 214, 0.25);
+          transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .bw-deck__pagination-dot--active {
+          width: 20px;
+          background: #5B4FD6;
+        }
+
+        @keyframes bw-pulse {
+          0%, 100% {
+            opacity: 1;
+            transform: scale(1);
+          }
+
+          50% {
+            opacity: 0.55;
+            transform: scale(1.2);
+          }
+        }
+
+        /* ========================================
+           TABLET
+        ======================================== */
+
+        @media (max-width: 900px) {
+          .bw-evaluation {
+            padding: 48px 20px;
+          }
+
+          .bw-evaluation__inner {
+            gap: 20px;
+          }
+
+          .bw-evaluation__title {
+            font-size: 38px;
+          }
+
+          .bw-evaluation__description {
+            font-size: 14px;
+          }
+
+          .bw-deck {
+            --card-width: 210px;
+            --card-height: 310px;
+            --orbit-radius: 150px;
+          }
+
+          .bw-card {
+            padding: 16px;
+          }
+
+          .bw-card__title {
+            font-size: 22px;
+          }
+        }
+
+        /* ========================================
+           MOBILE
+        ======================================== */
+
+        @media (max-width: 700px) {
+          .bw-evaluation {
+            padding: 36px 18px;
+          }
+
+          .bw-evaluation__inner {
+            grid-template-columns: 1fr;
+            gap: 18px;
+          }
+
+          .bw-evaluation__header {
+            max-width: 100%;
+            padding: 0;
+          }
+
+          .bw-evaluation__title {
+            font-size: clamp(34px, 8vw, 48px);
+            margin-top: 18px;
+          }
+
+          .bw-evaluation__description {
+            margin-top: 15px;
+            font-size: 14px;
+          }
+
+          .bw-evaluation__features {
+            margin-top: 20px;
+            gap: 9px;
+          }
+
+          .bw-evaluation__signature {
+            margin-top: 18px;
+          }
+
+          .bw-deck {
+            --card-width: 220px;
+            --card-height: 315px;
+            --orbit-radius: 160px;
+
+            max-width: 480px;
+            margin: 0 auto;
+          }
+
+          .bw-deck__scene {
+            height: calc(var(--card-height) + 70px);
+            perspective: 1200px;
+          }
+
+          .bw-card__icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+          }
+
+          .bw-card__content {
+            margin-top: 14px;
+          }
+
+          .bw-card__metric {
+            font-size: 24px;
+          }
+        }
+
+        @media (max-width: 380px) {
+          .bw-deck {
+            --card-width: 200px;
+            --card-height: 300px;
+            --orbit-radius: 140px;
+          }
+
+          .bw-card {
+            padding: 14px;
+          }
+
+          .bw-card__title {
+            font-size: 20px;
+          }
+
+          .bw-card__description {
+            font-size: 12px;
+          }
+
+          .bw-card__category {
+            font-size: 8px;
+          }
+
+          .bw-card__status {
+            font-size: 10px;
+          }
+        }
+
+        /* ========================================
+           REDUCED MOTION
+        ======================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+          .bw-deck__rotor,
+          .bw-deck__glow,
+          .bw-card__shine,
+          .bw-card__scan,
+          .bw-card__dot,
+          .bw-deck__live-dot {
+            animation: none;
+          }
+
+          .bw-deck__rotor {
+            transform: rotateY(0deg);
+          }
+
+          .bw-card__scan {
+            display: none;
+          }
+
+          .bw-deck__pagination-dot {
+            transition: none;
+          }
+        }
+      `}</style>
     </section>
   )
 }
 
-export default Features
+export default AgentEvaluationDeck
