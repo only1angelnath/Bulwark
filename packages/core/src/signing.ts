@@ -74,7 +74,12 @@ export async function signAuth(
       if (!found) throw new SigningRefused("The canary names a key you do not hold.");
       pq = found;
     }
-    return authorizeEntry(entry, async (preimage, payload) => {
+    // Browser wallets refuse to sign an address-bound (CAP-71) request for an address they do not hold,
+    // such as your vault. The classic format is also valid. The checks above still limit what is signed.
+    const toSign = "signPayload" in opts.signers.wallet && opts.lane !== "vault-pq" && e.credentials.addressV2
+      ? new xdr.SorobanAuthorizationEntry({ credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(e.credentials.addressV2), rootInvocation: e.rootInvocation })
+      : entry;
+    return authorizeEntry(toSign, async (preimage, payload) => {
       const wallet = opts.signers.wallet;
       let walletSig: Uint8Array | undefined;
       if ("signPayload" in wallet && opts.lane !== "vault-pq") {
