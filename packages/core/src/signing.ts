@@ -43,7 +43,7 @@ export function buildProof(payload: Uint8Array, lane: Lane, signers: VaultSigner
   return xdr.ScVal.scvMap([field("classical", xdr.ScVal.scvVec(classical)), field("pq", xdr.ScVal.scvVec(quantum))]);
 }
 
-export interface AllowedCall { contract: string; functions: string[] }
+export interface AllowedCall { args?: string[]; contract: string; functions: string[] }
 
 export async function signAuth(
   entries: xdr.SorobanAuthorizationEntry[],
@@ -61,6 +61,9 @@ export async function signAuth(
     if (!call || e.rootInvocation.subInvocations.length
       || Address.fromScAddress(call.contractAddress).toString() !== opts.allow.contract || !opts.allow.functions.includes(name)) {
       throw new SigningRefused(`Refusing to sign an unexpected vault authorization (${name || "not a contract call"}).`);
+    }
+    if (opts.allow.args && call.args.map((a: xdr.ScVal) => a.toXdr("base64")).join() !== opts.allow.args.join()) {
+      throw new SigningRefused("Refusing to sign a different amount or receiver.");
     }
     // A canary must be signed by the very key it names.
     let pq = opts.signers.main;
