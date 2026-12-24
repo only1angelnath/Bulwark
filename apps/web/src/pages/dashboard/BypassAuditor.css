@@ -4,6 +4,7 @@
   gap: 20px;
   width: 100%;
   color: var(--ink, #14181f);
+  background: transparent;
 }
 
 /* STATUS PANEL */
@@ -11,14 +12,10 @@
 .ba-status {
   position: relative;
   overflow: hidden;
-  border: 1px solid #d9d3f2;
+  border: 1px solid rgba(91, 79, 214, 0.22);
   border-radius: 20px;
-  background: linear-gradient(
-    125deg,
-    #ffffff 0%,
-    #f8f6ff 55%,
-    #eeebff 100%
-  );
+  background: transparent;
+  box-shadow: none;
 }
 
 .ba-status-glow {
@@ -30,7 +27,7 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(91, 79, 214, 0.15),
+    rgba(91, 79, 214, 0.12),
     transparent 70%
   );
   pointer-events: none;
@@ -39,12 +36,14 @@
 .ba-status-content {
   position: relative;
   padding: 28px;
+  background: transparent;
 }
 
 .ba-status-top {
   display: flex;
   align-items: flex-start;
   gap: 20px;
+  background: transparent;
 }
 
 .ba-status-icon {
@@ -54,10 +53,10 @@
   flex-shrink: 0;
   width: 64px;
   height: 64px;
-  border: 1px solid #d8d1ff;
+  border: 1px solid rgba(91, 79, 214, 0.25);
   border-radius: 19px;
   color: var(--pq, #5b4fd6);
-  background: #eeebff;
+  background: rgba(91, 79, 214, 0.1);
   box-shadow: 0 0 0 6px rgba(91, 79, 214, 0.05);
   animation: ba-shield-pulse 3s ease-in-out infinite;
 }
@@ -74,6 +73,7 @@
 
 .ba-status-copy {
   min-width: 0;
+  background: transparent;
 }
 
 .ba-eyebrow {
@@ -88,6 +88,7 @@
 
 .ba-status-title {
   margin: 8px 0 6px;
+  color: var(--ink, #14181f);
   font-size: clamp(25px, 3vw, 36px);
   font-weight: 650;
   line-height: 1.15;
@@ -111,6 +112,7 @@
   margin-top: 24px;
   padding-top: 18px;
   border-top: 1px solid rgba(91, 79, 214, 0.15);
+  background: transparent;
 }
 
 .ba-status-pill {
@@ -118,10 +120,10 @@
   align-items: center;
   gap: 8px;
   padding: 7px 12px;
-  border: 1px solid #d8d1ff;
+  border: 1px solid rgba(91, 79, 214, 0.25);
   border-radius: 999px;
-  background: #f0edff;
-  color: #5143bf;
+  background: rgba(91, 79, 214, 0.09);
+  color: var(--pq, #5b4fd6);
   font-size: 12px;
   font-weight: 600;
 }
@@ -156,26 +158,22 @@
 /* RISK STATE */
 
 .ba-status--risk {
-  border-color: #e9c4c4;
-  background: linear-gradient(
-    125deg,
-    #ffffff,
-    #fff5f5
-  );
+  border-color: rgba(180, 35, 50, 0.25);
+  background: transparent;
 }
 
 .ba-status--risk .ba-status-icon {
   color: #b42332;
-  background: #fff0f0;
-  border-color: #efc4c4;
+  background: rgba(180, 35, 50, 0.08);
+  border-color: rgba(180, 35, 50, 0.25);
   animation: none;
   box-shadow: none;
 }
 
 .ba-status--risk .ba-status-pill {
   color: #b42332;
-  background: #fff0f0;
-  border-color: #efc4c4;
+  background: rgba(180, 35, 50, 0.08);
+  border-color: rgba(180, 35, 50, 0.25);
 }
 
 .ba-status--risk .ba-eyebrow {
@@ -185,7 +183,7 @@
 .ba-status--risk .ba-status-glow {
   background: radial-gradient(
     circle,
-    rgba(180, 35, 50, 0.08),
+    rgba(180, 35, 50, 0.1),
     transparent 70%
   );
 }
@@ -196,6 +194,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
+  background: transparent;
 }
 
 .ba-metric {
@@ -205,12 +204,17 @@
   padding: 20px;
   border: 1px solid var(--border, #d9d5cb);
   border-radius: 16px;
-  background: var(--surface, #fff);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
 }
 
 .ba-metric:hover {
-  border-color: #b7aef0;
+  border-color: rgba(91, 79, 214, 0.4);
+  background: rgba(91, 79, 214, 0.035);
   box-shadow: 0 8px 24px rgba(45, 35, 100, 0.06);
 }
 
@@ -222,14 +226,15 @@
   flex-shrink: 0;
   width: 38px;
   height: 38px;
-  border: 1px solid #e3def9;
+  border: 1px solid rgba(91, 79, 214, 0.18);
   border-radius: 11px;
   color: var(--pq, #5b4fd6);
-  background: #f4f1ff;
+  background: rgba(91, 79, 214, 0.08);
 }
 
 .ba-metric-value {
   margin-top: 16px;
+  color: var(--ink, #14181f);
   font-size: clamp(21px, 2.5vw, 30px);
   font-weight: 650;
   letter-spacing: -0.045em;
@@ -260,7 +265,8 @@
 .ba-caveats {
   border: 1px solid var(--border, #d9d5cb);
   border-radius: 18px;
-  background: var(--surface, #fff);
+  background: transparent;
+  box-shadow: none;
 }
 
 .ba-findings {
@@ -272,10 +278,12 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
+  background: transparent;
 }
 
 .ba-heading {
   margin: 0;
+  color: var(--ink, #14181f);
   font-size: 19px;
   font-weight: 650;
   letter-spacing: -0.025em;
@@ -296,9 +304,9 @@
   height: 28px;
   margin-left: auto;
   padding: 0 8px;
-  border: 1px solid #e3def9;
+  border: 1px solid rgba(91, 79, 214, 0.18);
   border-radius: 999px;
-  background: #f4f1ff;
+  background: rgba(91, 79, 214, 0.08);
   color: var(--pq, #5b4fd6);
   font-size: 12px;
   font-weight: 700;
@@ -308,18 +316,23 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  background: transparent;
 }
 
 .ba-finding-card {
   padding: 20px;
   border: 1px solid var(--border, #d9d5cb);
   border-radius: 14px;
-  background: #faf9f7;
-  transition: border-color 0.2s;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
 
 .ba-finding-card:hover {
-  border-color: #b7aef0;
+  border-color: rgba(91, 79, 214, 0.4);
+  background: rgba(91, 79, 214, 0.035);
 }
 
 .ba-finding-top {
@@ -328,6 +341,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+  background: transparent;
 }
 
 .ba-finding-id {
@@ -343,8 +357,9 @@
   align-items: center;
   gap: 5px;
   padding: 5px 9px;
+  border: 1px solid rgba(230, 126, 34, 0.18);
   border-radius: 999px;
-  background: #fff0e5;
+  background: rgba(230, 126, 34, 0.1);
   color: #9b4b16;
   font-size: 11px;
   font-weight: 650;
@@ -353,6 +368,7 @@
 
 .ba-finding-title {
   margin: 12px 0 6px;
+  color: var(--ink, #14181f);
   font-size: 17px;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -369,8 +385,9 @@
   display: inline-flex;
   margin-top: 12px;
   padding: 5px 9px;
-  border: 1px solid #dedad2;
+  border: 1px solid var(--border, #d9d5cb);
   border-radius: 6px;
+  background: transparent;
   color: var(--ink-3, #686d78);
   font-size: 12px;
 }
@@ -381,9 +398,10 @@
   gap: 10px;
   margin-top: 16px;
   padding: 14px;
-  border: 1px solid #e3def9;
+  border: 1px solid rgba(91, 79, 214, 0.18);
   border-radius: 10px;
-  background: #f4f1ff;
+  background: rgba(91, 79, 214, 0.06);
+  color: var(--ink, #14181f);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -406,9 +424,9 @@
   align-items: center;
   gap: 14px;
   padding: 20px;
-  border: 1px dashed #d7d0f1;
+  border: 1px dashed rgba(91, 79, 214, 0.25);
   border-radius: 14px;
-  background: #faf8ff;
+  background: transparent;
 }
 
 .ba-empty-icon {
@@ -420,11 +438,12 @@
   height: 44px;
   border-radius: 50%;
   color: var(--pq, #5b4fd6);
-  background: #ece8ff;
+  background: rgba(91, 79, 214, 0.1);
 }
 
 .ba-empty h4 {
   margin: 0;
+  color: var(--ink, #14181f);
   font-size: 15px;
   font-weight: 650;
 }
@@ -450,10 +469,11 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .ba-caveat-trigger:hover {
-  background: rgba(91, 79, 214, 0.035);
+  background: rgba(91, 79, 214, 0.045);
 }
 
 .ba-caveat-trigger:focus-visible {
@@ -466,9 +486,11 @@
   flex: 1;
   flex-direction: column;
   gap: 3px;
+  background: transparent;
 }
 
 .ba-caveat-heading strong {
+  color: var(--ink, #14181f);
   font-size: 15px;
   font-weight: 650;
 }
@@ -485,12 +507,14 @@
   margin: 0 20px;
   padding: 16px 0 20px;
   border-top: 1px solid var(--border, #d9d5cb);
+  background: transparent;
 }
 
 .ba-caveat-item {
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  background: transparent;
 }
 
 .ba-caveat-marker {
@@ -519,6 +543,7 @@
   padding: 4px 0 12px;
   color: var(--ink-3, #686d78);
   font-size: 12px;
+  background: transparent;
 }
 
 /* RESPONSIVE */
@@ -562,6 +587,10 @@
     padding: 16px;
   }
 
+  .ba-finding-card {
+    padding: 16px;
+  }
+
   .ba-section-heading {
     align-items: flex-start;
   }
@@ -579,7 +608,8 @@
   }
 
   .ba-metric,
-  .ba-finding-card {
+  .ba-finding-card,
+  .ba-caveat-trigger {
     transition: none;
   }
 }
