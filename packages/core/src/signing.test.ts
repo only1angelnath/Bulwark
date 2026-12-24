@@ -86,7 +86,7 @@ describe("buildProof signatures", () => {
   it("verify against the payload, with the vault's context string", () => {
     const payload = new Uint8Array(32).fill(7);
     const [c, p] = (buildProof(payload, "vault-both", signers) as any).value.map((m: any) => m.val.value[0].value[1].val.value.value);
-    expect(signers.wallet.verify(Buffer.from(payload), Buffer.from(c))).toBe(true);
+    expect((signers.wallet as Keypair).verify(Buffer.from(payload), Buffer.from(c))).toBe(true);
     expect(ml_dsa65.verify(p, payload, signers.main.publicKey, { context: new TextEncoder().encode("bulwark/v1") })).toBe(true);
   });
 });

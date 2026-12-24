@@ -14,7 +14,15 @@ export interface PqKey { publicKey: Uint8Array; secretKey: Uint8Array }
 export const pqKeyFromSeed = (seed: Uint8Array): PqKey => ml_dsa65.keygen(seed);
 
 export type Lane = "vault-classical" | "vault-pq" | "vault-both";
-export interface VaultSigners { wallet: Keypair; main: PqKey; spare?: PqKey }
+/** A wallet that signs for the user, such as a browser extension. Its secret never reaches this code. */
+export interface ExternalWallet {
+  publicKey(): string;
+  rawPublicKey(): Uint8Array;
+  signPayload(preimageXdr: string, payload: Uint8Array): Promise<Uint8Array>;
+  signTransaction(txXdr: string): Promise<string>;
+}
+export type Wallet = Keypair | ExternalWallet;
+export interface VaultSigners { wallet: Wallet; main: PqKey; spare?: PqKey }
 
 export class SigningRefused extends Error {}
 /** The chain's own __check_auth (or the call itself) refused it during simulation. Nothing was sent. */
@@ -27,9 +35,9 @@ const field = (k: string, v: xdr.ScVal) => new xdr.ScMapEntry({ key: sym(k), val
 const sigEntry = (id: string, sig: Uint8Array) =>
   xdr.ScVal.scvMap([field("key_id", xdr.ScVal.scvBytes(Buffer.from(id, "hex"))), field("sig", xdr.ScVal.scvBytes(Buffer.from(sig)))]);
 
-export function buildProof(payload: Uint8Array, lane: Lane, signers: VaultSigners, pq: PqKey = signers.main): xdr.ScVal {
+export function buildProof(payload: Uint8Array, lane: Lane, signers: VaultSigners, pq: PqKey = signers.main, walletSig?: Uint8Array): xdr.ScVal {
   const classical = lane === "vault-pq" ? [] : [
-    sigEntry(signerId(0, Buffer.from(signers.wallet.rawPublicKey())), signers.wallet.sign(Buffer.from(payload))),
+    sigEntry(signerId(0, Buffer.from(signers.wallet.rawPublicKey())), walletSig ?? (signers.wallet as Keypair).sign(Buffer.from(payload))),
   ];
   const quantum = lane === "vault-classical" ? [] : [sigEntry(pqId(pq), ml_dsa65.sign(payload, pq.secretKey, { context: CTX }))];
   return xdr.ScVal.scvMap([field("classical", xdr.ScVal.scvVec(classical)), field("pq", xdr.ScVal.scvVec(quantum))]);
@@ -63,7 +71,17 @@ export async function signAuth(
       if (!found) throw new SigningRefused("The canary names a key you do not hold.");
       pq = found;
     }
-    return authorizeEntry(entry, async (_preimage, payload) => ({ signatureScVal: buildProof(payload, opts.lane, opts.signers, pq) }),
+    return authorizeEntry(entry, async (preimage, payload) => {
+      const wallet = opts.signers.wallet;
+      let walletSig: Uint8Array | undefined;
+      if ("signPayload" in wallet && opts.lane !== "vault-pq") {
+        walletSig = await wallet.signPayload(preimage.toXdr("base64"), payload);
+        if (!Keypair.fromPublicKey(wallet.publicKey()).verify(Buffer.from(payload), Buffer.from(walletSig))) {
+          throw new SigningRefused("The wallet signed with a different account or different data.");
+        }
+      }
+      return { signatureScVal: buildProof(payload, opts.lane, opts.signers, pq, walletSig) };
+    },
       opts.validUntil, Networks.TESTNET);
   }));
 }
@@ -71,7 +89,7 @@ export async function signAuth(
 export interface SendRequest {
   /** Unsigned transaction holding one host-function operation, as the planner builds it. */
   unsignedXdr: string;
-  wallet: Keypair;
+  wallet: Wallet;
   /** Present for vault calls; absent when only the wallet signs. */
   vault?: { id: string; allow: AllowedCall; lane: Lane; signers: VaultSigners };
 }
@@ -95,8 +113,18 @@ export async function signAndSend(server: rpc.Server, req: SendRequest): Promise
   const sim = await retryTransient(() => server.simulateTransaction(tx, undefined, req.vault ? "enforce" : undefined));
   if (!rpc.Api.isSimulationSuccess(sim)) throw new SimulationRejected(("error" in sim ? sim.error : "simulation failed").slice(0, 300));
   const ready = rpc.assembleTransaction(tx, sim).build();
-  ready.sign(req.wallet);
-  const sent = await server.sendTransaction(ready);
+  let signed = ready;
+  if ("signTransaction" in req.wallet) {
+    const back = TransactionBuilder.fromXDR(await req.wallet.signTransaction(ready.toXDR()), Networks.TESTNET) as typeof ready;
+    // Send only the exact transaction that was built here.
+    if (!back.signatures.length || Buffer.compare(Buffer.from(back.hash()), Buffer.from(ready.hash())) !== 0) {
+      throw new SigningRefused("The wallet returned a different or unsigned transaction.");
+    }
+    signed = back;
+  } else {
+    ready.sign(req.wallet);
+  }
+  const sent = await server.sendTransaction(signed);
   if (sent.status !== "PENDING") throw new Error(`Send failed (${sent.status}). Run again: finished steps are skipped.`);
   const done = await server.pollTransaction(sent.hash, { attempts: 40 });
   if (done.status !== "SUCCESS") throw new Error(`Transaction ${sent.hash} ended ${done.status}.`);

@@ -10,3 +10,4 @@ export * from "./retry.js";
 export * from "./planner.js";
 export * from "./signing.js";
 export * from "./executor.js";
+export * from "./recovery.js";
