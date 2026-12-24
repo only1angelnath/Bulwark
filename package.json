@@ -23,7 +23,8 @@
     "deploy-fixtures": "tsx scripts/deploy-fixtures.ts",
     "audit:testnet": "tsx scripts/audit-fixtures.ts",
     "prebulwark": "npm run build -w @bulwark/core",
-    "bulwark": "tsx packages/cli/src/main.ts"
+    "bulwark": "tsx packages/cli/src/main.ts",
+    "fix-demo": "npm run build -w @bulwark/core && tsx scripts/fix-demo.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
