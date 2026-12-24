@@ -1,6 +1,7 @@
 /** Runs a migration plan to the end: re-plans from chain state after every step, so it is safe to re-run. */
 import type { rpc } from "@stellar/stellar-sdk";
 import { planMigration, type PlanChain, type PlanRequest } from "./planner.js";
+import { retryTransient } from "./retry.js";
 import { signAndSend, type SendRequest, type VaultSigners } from "./signing.js";
 import type { MigrationPlan, MigrationStep } from "./types.js";
 
@@ -25,7 +26,8 @@ export async function executePlan(
   const executed: Executed[] = [];
   const sent = new Set<string>();
   for (let round = 0; round < 200; round++) {
-    const plan = await planMigration(chain, request);
+    // Planning only reads the chain, so a dropped connection is safe to retry. Sends are not retried.
+    const plan = await retryTransient(() => planMigration(chain, request), { attempts: 5, baseMs: 1000 });
     if (plan.blockers.length) throw new Error(plan.blockers.join(" "));
     const step = plan.steps.find((s) => !s.done);
     if (!step) return { plan, executed };
