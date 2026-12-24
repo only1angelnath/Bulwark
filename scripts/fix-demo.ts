@@ -77,9 +77,23 @@ async function pause(text: string) {
   rl.close();
 }
 
+/** Friendbot can answer before the RPC server has the new account. */
+async function waitForAccount() {
+  for (let i = 0; i < 30; i++) {
+    try {
+      await server.getAccount(owner.publicKey());
+      return;
+    } catch {
+      await new Promise((done) => setTimeout(done, 2000));
+    }
+  }
+  throw new Error("the funded account did not appear after a minute");
+}
+
 async function main() {
   console.log("1. funding a throwaway testnet key");
   if (!(await fetch(`https://friendbot.stellar.org?addr=${owner.publicKey()}`)).ok) throw new Error("friendbot failed, try again");
+  await waitForAccount();
 
   console.log("2. deploying an account whose only rule is classical");
   const id = String(scValToNative((await (async () => {
