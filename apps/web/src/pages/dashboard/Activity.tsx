@@ -24,14 +24,30 @@ import './Activity.css'
 
 type HistoryEntry = ReturnType<typeof readHistory>[number]
 
-function getActivityIcon(kind: string) {
+function ActivityKindIcon({
+  kind,
+  size = 20,
+  strokeWidth = 1.8,
+}: {
+  kind: string
+  size?: number
+  strokeWidth?: number
+}) {
   const value = kind.toLowerCase()
 
-  if (value.includes('scan')) return ScanLine
-  if (value.includes('audit')) return ShieldCheck
-  if (value.includes('vault')) return Vault
+  if (value.includes('scan')) {
+    return <ScanLine size={size} strokeWidth={strokeWidth} />
+  }
 
-  return FileSearch
+  if (value.includes('audit')) {
+    return <ShieldCheck size={size} strokeWidth={strokeWidth} />
+  }
+
+  if (value.includes('vault')) {
+    return <Vault size={size} strokeWidth={strokeWidth} />
+  }
+
+  return <FileSearch size={size} strokeWidth={strokeWidth} />
 }
 
 function getActivityLabel(kind: string) {
@@ -83,17 +99,17 @@ export default function Activity() {
     {
       label: 'Total lookups',
       value: entries.length,
-      icon: ActivityIcon,
+      icon: <ActivityIcon size={20} strokeWidth={1.8} />,
     },
     {
       label: 'Unique accounts',
       value: uniqueAddresses,
-      icon: Fingerprint,
+      icon: <Fingerprint size={20} strokeWidth={1.8} />,
     },
     {
       label: 'Activity types',
       value: uniqueTypes,
-      icon: Layers3,
+      icon: <Layers3 size={20} strokeWidth={1.8} />,
     },
   ]
 
@@ -175,43 +191,39 @@ export default function Activity() {
         {...entrance(0.08)}
         className="activity-metrics"
       >
-        {metrics.map((metric, index) => {
-          const Icon = metric.icon
+        {metrics.map((metric, index) => (
+          <motion.div
+            key={metric.label}
+            className="activity-metric"
+            whileHover={
+              reducedMotion
+                ? undefined
+                : { y: -4 }
+            }
+            transition={{ duration: 0.2 }}
+          >
+            <div className="activity-metric-top">
 
-          return (
-            <motion.div
-              key={metric.label}
-              className="activity-metric"
-              whileHover={
-                reducedMotion
-                  ? undefined
-                  : { y: -4 }
-              }
-              transition={{ duration: 0.2 }}
-            >
-              <div className="activity-metric-top">
-
-                <div className="activity-metric-icon">
-                  <Icon size={20} strokeWidth={1.8} />
-                </div>
-
-                <span className="activity-metric-index">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-
+              <div className="activity-metric-icon">
+                {metric.icon}
               </div>
 
-              <div className="activity-metric-value">
-                {metric.value}
-              </div>
+              <span className="activity-metric-index">
+                {String(index + 1).padStart(2, '0')}
+              </span>
 
-              <div className="activity-metric-label">
-                {metric.label}
-              </div>
+            </div>
 
-            </motion.div>
-          )
-        })}
+            <div className="activity-metric-value">
+              {metric.value}
+            </div>
+
+            <div className="activity-metric-label">
+              {metric.label}
+            </div>
+
+          </motion.div>
+        ))}
       </motion.div>
 
       {/* HISTORY PANEL */}
@@ -309,8 +321,6 @@ function ActivityEntry({
 
   const reducedMotion = useReducedMotion()
 
-  const Icon = getActivityIcon(entry.kind)
-
   const shortAddress =
     entry.address.length > 22
       ? `${entry.address.slice(0, 10)}...${entry.address.slice(-8)}`
@@ -327,6 +337,7 @@ function ActivityEntry({
         setCopied(false)
       }, 1800)
     } catch {
+      setCopied(false)
       setCopyError(true)
     }
   }
@@ -350,7 +361,11 @@ function ActivityEntry({
     >
 
       <div className="activity-timeline-marker">
-        <Icon size={19} strokeWidth={1.8} />
+        <ActivityKindIcon
+          kind={entry.kind}
+          size={19}
+          strokeWidth={1.8}
+        />
       </div>
 
       <div className="activity-entry-card">
@@ -358,7 +373,10 @@ function ActivityEntry({
         <div className="activity-entry-top">
 
           <span className="activity-entry-type">
-            <Icon size={13} />
+            <ActivityKindIcon
+              kind={entry.kind}
+              size={13}
+        />
             {getActivityLabel(entry.kind)}
           </span>
 
