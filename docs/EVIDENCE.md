@@ -38,3 +38,14 @@ Fee and CPU numbers come from the enforcing simulation of each transaction. Tx b
 - The lockout guard (refusing removals that would make the account unusable) is covered by unit tests, not yet by an on-chain transaction.
 - Fees: step 1 is the first `add_signer` on this Wasm, so it also pays one-time rent that extends the contract instance and the Wasm code (about 60 days); `npm run tx-fee -- <hash>` shows the breakdown. Estimated minimum resource fee: step 1 97.0017 XLM, step 7 2.0055 XLM (mostly rent for the new signer entry). Testnet fee settings can differ from mainnet.
 - Testnet fee settings can differ from mainnet. Only the account's own authorization is post-quantum; the transaction source and fee payer still sign with Ed25519.
+
+## Find, fix, re-audit (`npm run fix-demo`)
+
+Account `CCEHZKALAZXI4L6TT4BVXYWFMEFWMIJ6KHR7N54GKLR2DGY65FB3MFEC` (testnet, throwaway keys).
+Before: not protected, BYP-001 critical. After removing rule #0: protected, no findings.
+
+- [Deploy](https://stellar.expert/explorer/testnet/tx/439f9b34481a793403334c3c3f4ac37e59c80b8a4b5c0fa7f533e7516f248f2a)
+- [Add ML-DSA rule](https://stellar.expert/explorer/testnet/tx/89cde081bbd10f67c8aa75723dcb899db8a1f70e8bdc18b06fd43b0b95988a68)
+- [Remove classical rule](https://stellar.expert/explorer/testnet/tx/b5a70b0d34f08e258dad848d4c0a795da8edf158d544726f734e3c2fefa81283)
+
+The ML-DSA rule was not used to sign in this run.
