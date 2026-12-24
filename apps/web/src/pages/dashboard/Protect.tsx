@@ -29,6 +29,7 @@ export default function Protect() {
   const [plan, setPlan] = useState<MigrationPlan | null>(null)
   const [assets, setAssets] = useState<Asset[]>([])
   const [pass, setPass] = useState('')
+  const [saved, setSaved] = useState(false)
   const [understood, setUnderstood] = useState(false)
   const [log, setLog] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
@@ -59,6 +60,7 @@ export default function Protect() {
     link.click()
     URL.revokeObjectURL(link.href)
     setPass('')
+    setSaved(true)
   })
 
   const open = (file: File) => act(async () => {
@@ -94,19 +96,31 @@ export default function Protect() {
           : <button type="button" className={button} disabled={busy} onClick={connect}>Connect Freighter</button>}
       </Step>
 
-      {wallet && !keys && (
-        <Step title="2. Your recovery file">
-          <p className="text-sm text-[var(--ink-2)]">It holds your post-quantum keys, locked with your passphrase. Lose the file or forget the passphrase and the money in the vault is gone. Nobody can reset it.</p>
-          <input type="password" className={field} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Passphrase (12 characters or more)" autoComplete="new-password" />
-          <button type="button" className={button} disabled={busy || pass.length < 12} onClick={download}>Create and download a new file</button>
-          <label className="block text-sm">Then type the passphrase again and open the file, to prove it works:
-            <input type="file" accept="application/json" className="mt-2 block" disabled={busy || !pass} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f) }} />
+      {wallet && !keys && !saved && (
+        <Step title="2. Create your recovery file">
+          <p className="text-sm text-[var(--ink-2)]">It holds your post-quantum keys, locked with a passphrase you choose. Lose the file or forget the passphrase and the money in the vault is gone. Nobody can reset it.</p>
+          <input type="password" className={field} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Choose a passphrase (12 characters or more)" autoComplete="new-password" />
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="button" className={button} disabled={busy || pass.length < 12} onClick={download}>Create and download my file</button>
+            <button type="button" className="text-sm underline" onClick={() => { setPass(''); setSaved(true) }}>I already have a file</button>
+          </div>
+        </Step>
+      )}
+
+      {wallet && !keys && saved && (
+        <Step title="3. Open your file to check it works">
+          <p className="text-sm text-[var(--ink-2)]">Your file is in your Downloads folder, named bulwark-recovery-…json. Type your passphrase, then press the button and pick that file.</p>
+          <input type="password" className={field} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Type your passphrase again" autoComplete="current-password" />
+          <label className={`${button} inline-block ${busy || pass.length < 12 ? 'opacity-50' : 'cursor-pointer'}`}>
+            {busy ? 'Opening…' : 'Choose my recovery file'}
+            <input type="file" accept=".json,application/json" className="sr-only" disabled={busy || pass.length < 12} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f) }} />
           </label>
+          <button type="button" className="block text-sm underline" onClick={() => { setPass(''); setSaved(false) }}>Back</button>
         </Step>
       )}
 
       {plan && pending.length > 0 && (
-        <Step title="3. Check what will happen">
+        <Step title="4. Check what will happen">
           {plan.blockers.map((b) => <p key={b} className="text-sm text-red-500">{b}</p>)}
           <ol className="list-decimal space-y-1 pl-5 text-sm">{pending.map((s) => <li key={s.title}>{s.title}</li>)}</ol>
           <p className="text-sm text-[var(--ink-2)]">Freighter will ask you to approve several times. Keep this page open. If it stops, press the button again.</p>

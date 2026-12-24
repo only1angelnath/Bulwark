@@ -41,6 +41,11 @@ const pageDetails = {
     icon: ShieldCheck,
   },
 
+  '/dashboard/protect': {
+    title: 'Protect account',
+    icon: LockKeyhole,
+  },
+
   '/dashboard/vault': {
     title: 'Guard Vault',
     icon: LockKeyhole,
