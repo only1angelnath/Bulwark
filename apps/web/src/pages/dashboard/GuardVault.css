@@ -1,7 +1,7 @@
 .gv-dashboard {
   --gv-purple: var(--pq, #5b4fd6);
   --gv-border: var(--border, #d9d5cb);
-  --gv-surface: var(--surface, #ffffff);
+  --gv-surface: transparent;
   --gv-ink: var(--ink, #14181f);
   --gv-muted: var(--ink-3, #686d78);
   --gv-secondary: var(--ink-2, #5a6472);
@@ -13,29 +13,15 @@
   color: var(--gv-ink);
 }
 
-/* =========================================
-   VAULT HERO
-========================================= */
+/* VAULT HERO */
 
 .gv-hero {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid #d9d2f3;
+  border: 1px solid rgba(91, 79, 214, 0.22);
   border-radius: 22px;
-
-  background:
-    radial-gradient(
-      ellipse at 100% 0%,
-      rgba(91, 79, 214, 0.13),
-      transparent 55%
-    ),
-    linear-gradient(
-      120deg,
-      #ffffff 0%,
-      #faf8ff 60%,
-      #f0edff 100%
-    );
+  background: rgba(91, 79, 214, 0.045);
 }
 
 .gv-hero-decoration {
@@ -83,24 +69,15 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-
   width: 72px;
   height: 72px;
-
   color: var(--gv-purple);
-  border: 1px solid #d7cff9;
+  border: 1px solid rgba(91, 79, 214, 0.25);
   border-radius: 22px;
-
-  background: linear-gradient(
-    145deg,
-    #ffffff,
-    #e9e4ff
-  );
-
+  background: rgba(91, 79, 214, 0.1);
   box-shadow:
     0 8px 24px rgba(91, 79, 214, 0.1),
     0 0 0 6px rgba(91, 79, 214, 0.04);
-
   animation: gv-vault-pulse 3s ease-in-out infinite;
 }
 
@@ -127,7 +104,6 @@
   display: flex;
   align-items: center;
   gap: 7px;
-
   color: var(--gv-purple);
   font-size: 11px;
   font-weight: 700;
@@ -136,7 +112,6 @@
 
 .gv-hero-title {
   margin: 8px 0;
-
   font-size: clamp(28px, 3.5vw, 42px);
   font-weight: 650;
   line-height: 1.1;
@@ -146,7 +121,6 @@
 .gv-hero-description {
   max-width: 580px;
   margin: 0;
-
   color: var(--gv-secondary);
   font-size: 14px;
   line-height: 1.7;
@@ -158,7 +132,6 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-
   margin-top: 25px;
   padding-top: 19px;
   border-top: 1px solid rgba(91, 79, 214, 0.15);
@@ -168,14 +141,11 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-
   padding: 8px 14px;
-  border: 1px solid #d7cff9;
+  border: 1px solid rgba(91, 79, 214, 0.22);
   border-radius: 999px;
-
-  background: #eeebff;
-  color: #5143bf;
-
+  background: rgba(91, 79, 214, 0.09);
+  color: var(--gv-purple);
   font-size: 13px;
   font-weight: 650;
 }
@@ -185,7 +155,6 @@
   height: 8px;
   border-radius: 50%;
   background: currentColor;
-
   animation: gv-dot-pulse 2s ease-in-out infinite;
 }
 
@@ -206,22 +175,18 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-
   color: var(--gv-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-/* =========================================
-   SHARED PANELS
-========================================= */
+/* SHARED PANELS */
 
 .gv-panel {
   padding: 24px;
-
   border: 1px solid var(--gv-border);
   border-radius: 20px;
-  background: var(--gv-surface);
+  background: transparent;
 }
 
 .gv-section-header {
@@ -234,20 +199,16 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-
   width: 44px;
   height: 44px;
-
-  border: 1px solid #e0daf7;
+  border: 1px solid rgba(91, 79, 214, 0.18);
   border-radius: 13px;
-
   color: var(--gv-purple);
-  background: #f1eeff;
+  background: rgba(91, 79, 214, 0.08);
 }
 
 .gv-section-title {
   margin: 0;
-
   font-size: 20px;
   font-weight: 650;
   line-height: 1.3;
@@ -256,15 +217,12 @@
 
 .gv-section-description {
   margin: 4px 0 0;
-
   color: var(--gv-muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
-/* =========================================
-   MIGRATION TIMELINE
-========================================= */
+/* MIGRATION TIMELINE */
 
 .gv-timeline {
   display: grid;
@@ -293,29 +251,24 @@
   width: 100%;
   height: 2px;
   transform: translateY(-50%);
-  background: #e0ddd7;
+  background: rgba(104, 109, 120, 0.25);
 }
 
 .gv-step--completed .gv-step-line {
-  background: #a69bea;
+  background: rgba(91, 79, 214, 0.55);
 }
 
 .gv-step-node {
   position: relative;
   z-index: 1;
-
   display: grid;
   place-items: center;
-
   width: 36px;
   height: 36px;
-
-  border: 1px solid #d9d5cb;
+  border: 1px solid var(--gv-border);
   border-radius: 50%;
-
-  background: #f6f4ef;
-  color: #777d88;
-
+  background: var(--bg, #f6f4ef);
+  color: var(--gv-muted);
   font-size: 12px;
   font-weight: 650;
 }
@@ -324,21 +277,19 @@
   border-color: var(--gv-purple);
   background: var(--gv-purple);
   color: white;
-
   box-shadow:
     0 0 0 5px rgba(91, 79, 214, 0.1),
     0 5px 16px rgba(91, 79, 214, 0.2);
 }
 
 .gv-step--completed .gv-step-node {
-  border-color: #c9c0f4;
-  background: #ebe7ff;
+  border-color: rgba(91, 79, 214, 0.3);
+  background: rgba(91, 79, 214, 0.12);
   color: var(--gv-purple);
 }
 
 .gv-step-label {
   margin-top: 10px;
-
   color: var(--gv-secondary);
   font-size: 14px;
   font-weight: 600;
@@ -351,7 +302,6 @@
 
 .gv-step-caption {
   margin-top: 4px;
-
   color: var(--gv-muted);
   font-size: 11px;
 }
@@ -361,37 +311,26 @@
   font-weight: 600;
 }
 
-/* =========================================
-   NEXT ACTION
-========================================= */
+/* NEXT ACTION */
 
 .gv-next-action {
   display: flex;
   align-items: flex-start;
   gap: 13px;
-
   padding: 18px;
-
-  border: 1px solid #e0daf7;
+  border: 1px solid rgba(91, 79, 214, 0.2);
   border-radius: 14px;
-
-  background: linear-gradient(
-    110deg,
-    #f5f2ff,
-    #fbfaff
-  );
+  background: rgba(91, 79, 214, 0.06);
 }
 
 .gv-action-icon {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-
   width: 36px;
   height: 36px;
-
   border-radius: 10px;
-  background: #e9e4ff;
+  background: rgba(91, 79, 214, 0.1);
   color: var(--gv-purple);
 }
 
@@ -405,28 +344,22 @@
 
 .gv-action-text {
   margin: 5px 0 0;
-
   color: var(--gv-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
 
-/* =========================================
-   PENDING MIGRATION
-========================================= */
+/* PENDING MIGRATION */
 
 .gv-pending {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-
   margin-top: 14px;
   padding: 16px;
-
-  border: 1px solid #e6d4b4;
+  border: 1px solid rgba(180, 120, 35, 0.25);
   border-radius: 13px;
-
-  background: #fff8ed;
+  background: rgba(180, 120, 35, 0.07);
   color: #80551c;
 }
 
@@ -444,9 +377,7 @@
   line-height: 1.5;
 }
 
-/* =========================================
-   METRIC CARDS
-========================================= */
+/* METRIC CARDS */
 
 .gv-metrics {
   display: grid;
@@ -457,24 +388,21 @@
 .gv-metric-card {
   position: relative;
   overflow: hidden;
-
   min-width: 0;
   padding: 21px;
-
   border: 1px solid var(--gv-border);
   border-radius: 17px;
-  background: var(--gv-surface);
-
+  background: transparent;
   transition:
     border-color 0.2s ease,
+    background 0.2s ease,
     box-shadow 0.2s ease;
 }
 
 .gv-metric-card:hover {
-  border-color: #bcb2ee;
-
-  box-shadow:
-    0 10px 30px rgba(47, 35, 105, 0.07);
+  border-color: rgba(91, 79, 214, 0.4);
+  background: rgba(91, 79, 214, 0.035);
+  box-shadow: 0 10px 30px rgba(47, 35, 105, 0.07);
 }
 
 .gv-metric-top {
@@ -486,15 +414,12 @@
 .gv-metric-icon {
   display: grid;
   place-items: center;
-
   width: 40px;
   height: 40px;
-
-  border: 1px solid #e1dbf7;
+  border: 1px solid rgba(91, 79, 214, 0.18);
   border-radius: 12px;
-
   color: var(--gv-purple);
-  background: #f1eeff;
+  background: rgba(91, 79, 214, 0.08);
 }
 
 .gv-metric-index {
@@ -506,7 +431,6 @@
 
 .gv-metric-value {
   margin-top: 20px;
-
   font-size: clamp(30px, 3vw, 42px);
   font-weight: 650;
   line-height: 1;
@@ -516,22 +440,18 @@
 
 .gv-metric-label {
   margin-top: 8px;
-
   font-size: 14px;
   font-weight: 600;
 }
 
 .gv-metric-detail {
   margin-top: 5px;
-
   color: var(--gv-muted);
   font-size: 12px;
   line-height: 1.5;
 }
 
-/* =========================================
-   SIGNER REGISTRY
-========================================= */
+/* SIGNER REGISTRY */
 
 .gv-registry {
   padding: 0;
@@ -542,16 +462,13 @@
   display: flex;
   align-items: center;
   gap: 13px;
-
   width: 100%;
   padding: 22px 24px;
-
   border: 0;
   background: transparent;
   color: inherit;
   text-align: left;
   cursor: pointer;
-
   transition: background 0.2s ease;
 }
 
@@ -574,17 +491,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   min-width: 29px;
   height: 29px;
   padding: 0 8px;
-
-  border: 1px solid #ded7f7;
+  border: 1px solid rgba(91, 79, 214, 0.18);
   border-radius: 999px;
-
-  background: #f0edff;
+  background: rgba(91, 79, 214, 0.08);
   color: var(--gv-purple);
-
   font-size: 12px;
   font-weight: 700;
 }
@@ -593,7 +506,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-
   padding: 0 24px 24px;
 }
 
@@ -601,21 +513,19 @@
   display: flex;
   align-items: flex-start;
   gap: 13px;
-
   padding: 16px;
-
   border: 1px solid var(--gv-border);
   border-radius: 14px;
-
-  background: #faf9f6;
-
+  background: rgba(90, 100, 114, 0.035);
   transition:
     border-color 0.2s ease,
+    background 0.2s ease,
     transform 0.2s ease;
 }
 
 .gv-signer-card:hover {
-  border-color: #c4baf0;
+  border-color: rgba(91, 79, 214, 0.4);
+  background: rgba(91, 79, 214, 0.035);
   transform: translateY(-2px);
 }
 
@@ -623,14 +533,11 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-
   width: 38px;
   height: 38px;
-
-  border: 1px solid #ded7f7;
+  border: 1px solid rgba(91, 79, 214, 0.18);
   border-radius: 11px;
-
-  background: #efebff;
+  background: rgba(91, 79, 214, 0.08);
   color: var(--gv-purple);
 }
 
@@ -653,27 +560,21 @@
 
 .gv-algorithm {
   padding: 4px 8px;
-
-  border: 1px solid #dcd5f7;
+  border: 1px solid rgba(91, 79, 214, 0.18);
   border-radius: 6px;
-
-  background: #f1eeff;
+  background: rgba(91, 79, 214, 0.08);
   color: var(--gv-purple);
-
   font-size: 11px;
   font-weight: 650;
 }
 
 .gv-signer-id {
   margin: 7px 0 0;
-
   color: var(--gv-secondary);
-
   font-family:
     'SFMono-Regular',
     Consolas,
     monospace;
-
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -683,79 +584,66 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-
   width: 32px;
   height: 32px;
-
   border: 1px solid var(--gv-border);
   border-radius: 8px;
-
-  background: var(--gv-surface);
+  background: transparent;
   color: var(--gv-muted);
   cursor: pointer;
-
   transition:
     color 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .gv-copy-button:hover {
   color: var(--gv-purple);
   border-color: var(--gv-purple);
+  background: rgba(91, 79, 214, 0.06);
 }
 
 .gv-empty {
   padding: 18px;
-
   border: 1px dashed var(--gv-border);
   border-radius: 12px;
-
+  background: transparent;
   color: var(--gv-muted);
   font-size: 14px;
 }
 
-/* =========================================
-   CANARY STATUS
-========================================= */
+/* CANARY STATUS */
 
 .gv-canary {
   display: flex;
   align-items: center;
   gap: 14px;
-
   margin-top: 20px;
   padding: 18px;
-
-  border: 1px solid #ded7f7;
+  border: 1px solid rgba(91, 79, 214, 0.2);
   border-radius: 14px;
-
-  background: #f5f2ff;
+  background: rgba(91, 79, 214, 0.06);
 }
 
 .gv-canary-icon {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-
   width: 43px;
   height: 43px;
-
   border-radius: 12px;
-
   color: var(--gv-purple);
-  background: #e8e2ff;
+  background: rgba(91, 79, 214, 0.1);
 }
 
 .gv-canary h4 {
   margin: 0;
-
   font-size: 15px;
   font-weight: 650;
 }
 
 .gv-canary p {
   margin: 5px 0 0;
-
   color: var(--gv-secondary);
   font-size: 13px;
   line-height: 1.5;
@@ -763,33 +651,27 @@
 
 .gv-canary--empty {
   border-color: var(--gv-border);
-  background: #f6f4ef;
+  background: rgba(104, 109, 120, 0.035);
 }
 
 .gv-canary--empty .gv-canary-icon {
   color: var(--gv-muted);
-  background: #e9e6df;
+  background: rgba(104, 109, 120, 0.08);
 }
 
-/* =========================================
-   FOOTER
-========================================= */
+/* FOOTER */
 
 .gv-footer {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-
   padding: 4px 0 12px;
-
   color: var(--gv-muted);
   font-size: 12px;
 }
 
-/* =========================================
-   RESPONSIVE
-========================================= */
+/* RESPONSIVE */
 
 @media (max-width: 760px) {
   .gv-dashboard {
@@ -943,9 +825,7 @@
   }
 }
 
-/* =========================================
-   ACCESSIBILITY
-========================================= */
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
   .gv-dashboard *,
