@@ -9,7 +9,7 @@ const BypassAuditor = lazy(() => import('./pages/dashboard/BypassAuditor'))
 const GuardVault = lazy(() => import('./pages/dashboard/Vault'))
 const Activity = lazy(() => import('./pages/dashboard/Activity'))
 
-const SignTest = lazy(() => import('./pages/SignTest'))
+const Protect = lazy(() => import('./pages/dashboard/Protect'))
 
 function Scanner() {
   const { search } = useLocation()
@@ -24,7 +24,6 @@ function App() {
     <BrowserRouter>
       <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}>
       <Routes>
-        <Route path="/sign-test" element={<SignTest />} />
         {/* Landing page */}
         <Route path="/" element={<LandingPage />} />
 
@@ -34,6 +33,7 @@ function App() {
           <Route path="scanner" element={<Scanner />} />
           <Route path="auditor" element={<BypassAuditor />} />
           <Route path="vault" element={<GuardVault />} />
+          <Route path="protect" element={<Protect />} />
           <Route path="activity" element={<Activity />} />
         </Route>
       </Routes>

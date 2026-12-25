@@ -1,5 +1,7 @@
 # Bulwark
 
+> **No terminal needed:** open Dashboard, then Protect account, to move Testnet funds into a vault with your wallet and to send them back out.
+
 **Live demo (testnet):** https://bulwark-pq.vercel.app
 
 > **Don't just add a post-quantum key. Prove it protects you.**

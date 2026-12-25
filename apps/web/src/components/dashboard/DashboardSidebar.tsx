@@ -44,6 +44,11 @@ const navigation = [
     icon: ShieldCheck,
   },
   {
+    label: 'Protect account',
+    path: '/dashboard/protect',
+    icon: LockKeyhole,
+  },
+  {
     label: 'Guard Vault',
     path: '/dashboard/vault',
     icon: LockKeyhole,
