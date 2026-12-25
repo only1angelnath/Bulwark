@@ -27,7 +27,7 @@ function nextAction(phase: Phase, pending: VaultStatus["pending"], pq: number): 
     case "Hybrid": return pq < 2
       ? "Sensitive actions now need both signatures. Add a spare ML-DSA signer before tightening further."
       : "Sensitive actions now need both signatures. Strict (both signatures for every action) is the next step.";
-    case "Strict": return "Migration is complete: every action needs both signatures. The later PqOnly phase is not part of Bulwark's migration yet.";
+    case "Strict": return "Migration is complete: every action needs both signatures. This is the recommended setting. An optional last step (PqOnly) on the Protect page removes the wallet signature.";
     case "PqOnly": return "Only ML-DSA signatures authorize actions. There is no further phase.";
   }
 }

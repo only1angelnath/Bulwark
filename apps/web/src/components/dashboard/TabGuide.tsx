@@ -6,7 +6,7 @@ const guides: Record<string, { text: string; to?: string; action?: string }> = {
   '/dashboard/scanner': { text: 'Paste a Testnet account address (starts with G), or connect your wallet at the top. Checking is read-only.' },
   '/dashboard/auditor': { text: 'For smart accounts (address starts with C): finds any way in that skips the post-quantum key. No address? Press Use example.' },
   '/dashboard/protect': { text: 'Moves your Testnet funds into a vault and lets you send them back. Have your wallet set to Testnet.' },
-  '/dashboard/vault': { text: 'Shows how protected a vault is. “Strict” means every payment needs both keys.', to: '/dashboard/protect', action: 'Create or use my vault' },
+  '/dashboard/vault': { text: 'Shows how protected a vault is. “Strict” means every payment needs both keys.', to: '/dashboard/protect', action: 'Protect or send' },
   '/dashboard/activity': { text: 'Your recent lookups, saved only in this browser.' },
 }
 

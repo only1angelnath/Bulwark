@@ -1,7 +1,7 @@
 import '../../lib/polyfill'
 import { Buffer } from 'buffer'
 import { useState, type ReactNode } from 'react'
-import { createRecovery, executePlan, openRecovery, parsePlanRequest, planMigration, sendFromVault, testnetPlanChain, vaultAddress, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
+import { createRecovery, executePlan, openRecovery, parsePlanRequest, planMigration, sendFromVault, testnetPlanChain, vaultAddress, GUARD_VAULT_WASM_HASH, OLD_VAULT_WASM_HASHES, moveToPqOnly, pqOnlyChain, upgradeVault, type VaultStatus, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
 import { rpc } from '@stellar/stellar-sdk'
 import { useSearchParams } from 'react-router-dom'
 import { card } from '../../components/dashboard/ContractLookup'
@@ -39,6 +39,22 @@ export default function Protect() {
   const [error, setError] = useState('')
   const [send, setSend] = useState({ to: '', amount: '', asset: '' })
 
+  const [code, setCode] = useState<string | null>(null)
+  const [status, setStatus] = useState<VaultStatus | null>(null)
+  const [dropWallet, setDropWallet] = useState(false)
+
+  async function readVault(owner: string) {
+    const id = vaultAddress(owner)
+    const hash = await chain.wasmHash(id)
+    const current = hash ? await chain.vaultStatus(id) : null
+    setCode(hash)
+    setStatus(current)
+    return current
+  }
+  const old = !!code && OLD_VAULT_WASM_HASHES.includes(code)
+  const foreign = !!code && !old && code !== GUARD_VAULT_WASM_HASH
+  const hasKeys = !!status && status.counts.pq > 0
+
   const add = (line: string) => setLog((lines) => [...lines, line])
   async function act(work: () => Promise<void>) {
     setBusy(true)
@@ -55,7 +71,25 @@ export default function Protect() {
     const account = await (await fetch(`${HORIZON}/accounts/${connected.publicKey()}`)).json()
     setAssets((account.balances ?? []).filter((b: { asset_code?: string }) => b.asset_code).map((b: { asset_code: string; asset_issuer: string }) => ({ code: b.asset_code, issuer: b.asset_issuer })))
     setSend((s) => ({ ...s, to: connected.publicKey() }))
+    if ((await readVault(connected.publicKey()))?.counts.pq) setSaved(true)
     setWallet(connected)
+  })
+
+  const refresh = async () => {
+    await readVault(wallet!.publicKey())
+    setPlan(await planMigration(chain, request(wallet!, keys!)))
+  }
+
+  const update = () => act(async () => {
+    await upgradeVault(server, vaultAddress(wallet!.publicKey()), { wallet: wallet!, ...keys! })
+    add('Your vault now runs the fixed code.')
+    await refresh()
+  })
+
+  const pqOnly = () => act(async () => {
+    const id = vaultAddress(wallet!.publicKey())
+    await moveToPqOnly(pqOnlyChain(server, id, { wallet: wallet!, ...keys! }, () => chain.vaultStatus(id)), add)
+    await refresh()
   })
 
   const download = () => act(async () => {
@@ -80,6 +114,7 @@ export default function Protect() {
     const result = await executePlan(server, chain, request(wallet!, keys!), { wallet: wallet!, ...keys! }, { log: add })
     setPlan(result.plan)
     add('Done. Your funds are in your vault.')
+    await readVault(wallet!.publicKey())
   })
 
   const transfer = () => act(async () => {
@@ -121,9 +156,18 @@ export default function Protect() {
             {busy ? 'Opening…' : 'Choose my recovery file'}
             <input type="file" accept=".json,application/json" className="sr-only" disabled={busy || pass.length < 12} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f) }} />
           </label>
-          <button type="button" className="block text-sm underline" onClick={() => { setPass(''); setSaved(false) }}>Back</button>
+          {!hasKeys && <button type="button" className="block text-sm underline" onClick={() => { setPass(''); setSaved(false) }}>Back</button>}
+          {hasKeys && <p className="text-sm text-[var(--ink-2)]">This account already has a vault, so use the file you made for it. A new file would not work.</p>}
         </Step>
       )}
+
+      {keys && old && (
+        <Step title="Update your vault (security fix)">
+          <p className="text-sm">Your vault runs older code, where the recovery file alone could move funds. Updating needs your approval and keeps your money where it is.</p>
+          <button type="button" className={button} disabled={busy} onClick={update}>{busy ? 'Working…' : 'Update my vault'}</button>
+        </Step>
+      )}
+      {keys && foreign && <p role="alert" className="text-sm text-red-500">The contract at your vault address is not Bulwark code. Do not send funds to it.</p>}
 
       {plan && pending.length > 0 && (
         <Step title="4. Check what will happen">
@@ -135,7 +179,7 @@ export default function Protect() {
         </Step>
       )}
 
-      {keys && plan && pending.length === 0 && (
+      {keys && plan && !foreign && pending.length === 0 && (
         <Step title="Send from your vault">
           <p className="break-all font-mono text-xs">{vaultAddress(wallet!.publicKey())}</p>
           <select className={field} value={send.asset} onChange={(e) => setSend({ ...send, asset: e.target.value })}>
@@ -146,6 +190,17 @@ export default function Protect() {
           <input className={field} value={send.to} onChange={(e) => setSend({ ...send, to: e.target.value })} placeholder="Send to (G-address). Starts as your own wallet" />
           <button type="button" className={button} disabled={busy || !send.amount || !send.to} onClick={transfer}>{busy ? 'Working…' : 'Send'}</button>
         </Step>
+      )}
+
+      {keys && status?.phase === 'Strict' && code === GUARD_VAULT_WASM_HASH && (
+        <details className={card}>
+          <summary className="cursor-pointer font-semibold">Advanced: switch to PqOnly (optional, most people should not)</summary>
+          <div className="mt-3 space-y-3 text-sm">
+            <p>Today a payment needs your wallet and your post-quantum key. In PqOnly the post-quantum key alone is enough, so <strong>anyone who gets your recovery file and passphrase can take the money</strong>. It helps only if you expect to lose your wallet. It cannot be undone.</p>
+            <label className="flex gap-2"><input type="checkbox" checked={dropWallet} onChange={(e) => setDropWallet(e.target.checked)} />I understand my wallet will no longer protect this vault.</label>
+            <button type="button" className={button} disabled={busy || !dropWallet} onClick={pqOnly}>{busy ? 'Working…' : 'Switch to PqOnly'}</button>
+          </div>
+        </details>
       )}
 
       {error && <p role="alert" className="text-sm text-red-500">{error}</p>}

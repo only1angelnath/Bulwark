@@ -28,6 +28,7 @@ export default function WalletButton() {
     if (access.error || !access.address) return setNote('Wallet connection was not approved.')
     localStorage.removeItem('bulwark-signed-out')
     setAddress(access.address)
+    window.dispatchEvent(new CustomEvent('bulwark-wallet', { detail: access.address }))
 
     const details = await getNetworkDetails()
     if (details.network !== 'TESTNET') setNote('Freighter is not on Testnet. Bulwark reads Testnet only.')

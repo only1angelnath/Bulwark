@@ -20,6 +20,8 @@ import {
   AlertCircle,
 } from 'lucide-react'
 
+import { useSearchParams } from 'react-router-dom'
+import MyVault from '../../components/dashboard/MyVault'
 import ContractLookup from '../../components/dashboard/ContractLookup'
 import { getVaultStatus } from '../../lib/api'
 
@@ -51,15 +53,24 @@ const PHASES = [
     label: 'Strict',
     description: 'Strict phase',
   },
+  {
+    id: 'PqOnly',
+    label: 'PQ only (optional)',
+    description: 'ML-DSA only',
+  },
 ]
 
 type VaultResult = Awaited<ReturnType<typeof getVaultStatus>>
 
 export default function GuardVault() {
+  const [params] = useSearchParams()
   return (
+    <>
+    <MyVault />
     <ContractLookup
+      key={params.get('id') ?? ''}
       title="Guard Vault"
-      intro="Live phase and signers of a deployed vault. Migration is signed from the Bulwark CLI."
+      intro="Live phase and signers of a deployed vault. Your own vault loads by itself; you can also look up any other."
       action="Read vault"
       example="CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ"
       load={getVaultStatus}
@@ -68,6 +79,7 @@ export default function GuardVault() {
         <VaultDashboard audit={vault} />
       )}
     </ContractLookup>
+    </>
   )
 }
 
