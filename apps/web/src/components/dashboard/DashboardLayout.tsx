@@ -8,6 +8,7 @@ import {
 
 import DashboardSidebar from './DashboardSidebar'
 import DashboardNavbar from './DashboardNavbar'
+import TabGuide from './TabGuide'
 
 function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -91,6 +92,7 @@ function DashboardLayout() {
             xl:px-8
           "
         >
+          <TabGuide />
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

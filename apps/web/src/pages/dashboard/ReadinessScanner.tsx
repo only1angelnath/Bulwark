@@ -28,7 +28,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { getScanResult } from '../../lib/api'
 
 // ==========================================
@@ -848,6 +848,11 @@ function ReadinessScanner() {
                         <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">
                           {factor.fix}
                         </p>
+                        {factor.fix?.includes('Guard Vault') && (
+                          <Link to={`/dashboard/protect?account=${result.address}`} className="mt-3 inline-block rounded-xl bg-[var(--pq)] px-5 py-3 text-sm font-semibold text-white">
+                            Protect this account →
+                          </Link>
+                        )}
                       </div>
                     )}
                   </div>

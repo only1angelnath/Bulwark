@@ -3,6 +3,7 @@ import { Buffer } from 'buffer'
 import { useState, type ReactNode } from 'react'
 import { createRecovery, executePlan, openRecovery, parsePlanRequest, planMigration, sendFromVault, testnetPlanChain, vaultAddress, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
 import { rpc } from '@stellar/stellar-sdk'
+import { useSearchParams } from 'react-router-dom'
 import { card } from '../../components/dashboard/ContractLookup'
 import { connectFreighter } from '../../lib/freighter'
 
@@ -24,6 +25,8 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function Protect() {
+  const [params] = useSearchParams()
+  const wanted = params.get('account')
   const [wallet, setWallet] = useState<ExternalWallet | null>(null)
   const [keys, setKeys] = useState<RecoveryKeys | null>(null)
   const [plan, setPlan] = useState<MigrationPlan | null>(null)
@@ -46,6 +49,9 @@ export default function Protect() {
 
   const connect = () => act(async () => {
     const connected = await connectFreighter()
+    if (wanted && wanted !== connected.publicKey()) {
+      throw new Error(`You scanned ${wanted.slice(0, 4)}…${wanted.slice(-4)}. Switch your wallet to that account, then connect again.`)
+    }
     const account = await (await fetch(`${HORIZON}/accounts/${connected.publicKey()}`)).json()
     setAssets((account.balances ?? []).filter((b: { asset_code?: string }) => b.asset_code).map((b: { asset_code: string; asset_issuer: string }) => ({ code: b.asset_code, issuer: b.asset_issuer })))
     setSend((s) => ({ ...s, to: connected.publicKey() }))
