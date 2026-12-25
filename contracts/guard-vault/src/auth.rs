@@ -57,6 +57,11 @@ pub fn check(
     let mut need = Req::Classical;
     let mut canary_id: Option<BytesN<32>> = None;
 
+    // A canary only proves a key, and asks for ML-DSA alone. It must never cover another call.
+    if contexts.len() > 1 && contexts.iter().any(|c| classify(env, &c) == Class::Canary) {
+        return Err(Error::BadCanaryArgs);
+    }
+
     for ctx in contexts.iter() {
         let class = classify(env, &ctx);
         need = policy::strongest(need, policy::required(phase, class));

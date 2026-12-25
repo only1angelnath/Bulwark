@@ -10,4 +10,4 @@ export const TESTNET_AUDIT_CONFIG: AuditConfig = {
 };
 
 /** Wasm of the deployed Guard Vault (deployments/testnet.json); a test keeps them equal. */
-export const GUARD_VAULT_WASM_HASH = "82f64890a306a2af35e1460c09307629ee3957fd4ac46fe9e0dd90ff3f98faa1";
+export const GUARD_VAULT_WASM_HASH = "f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e";

@@ -49,3 +49,5 @@ Before: not protected, BYP-001 critical. After removing rule #0: protected, no f
 - [Remove classical rule](https://stellar.expert/explorer/testnet/tx/b5a70b0d34f08e258dad848d4c0a795da8edf158d544726f734e3c2fefa81283)
 
 The ML-DSA rule was not used to sign in this run.
+
+> **Security fix, Dec 25:** a `record_canary` call could cover other calls with the ML-DSA signature alone. New vaults use the fixed code (`f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e`). The contract and runs listed here use the earlier code.

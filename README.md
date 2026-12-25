@@ -69,6 +69,8 @@ cargo test -p guard-vault
 
 ## Deployed on testnet
 
+> **Security fix, Dec 25:** a `record_canary` call could cover other calls with the ML-DSA signature alone. New vaults use the fixed code (`f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e`). The contract and runs listed here use the earlier code.
+
 | Item | ID / hash |
 |---|---|
 | Guard Vault contract | [`CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ`](https://lab.stellar.org/r/testnet/contract/CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ) |

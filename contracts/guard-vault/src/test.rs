@@ -400,3 +400,14 @@ fn signer_ids_unchanged_when_removal_is_refused() {
     assert!(f.client().try_remove_signer(&f.pq_id).is_err());
     assert_eq!(f.client().signer_ids(), vec![&f.env, f.ed_id.clone(), f.pq_id.clone()]);
 }
+
+#[test]
+fn canary_cannot_carry_other_calls() {
+    let f = base();
+    f.to_hybrid();
+    let p = f.payload();
+    let mut ctxs = canary_call(&f.env, &f.vault, &f.pq_id);
+    ctxs.append(&call(&f.env, &f.vault, "remove_signer"));
+    let pr = proof(&f.env, None, Some(f.pq_entry(&p)));
+    assert!(!f.check(&p, pr, &ctxs));
+}
