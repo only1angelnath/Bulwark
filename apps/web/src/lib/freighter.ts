@@ -7,6 +7,7 @@ export async function connectFreighter(): Promise<ExternalWallet> {
   if (access.error || !access.address) throw new Error('Freighter did not connect. Install it from freighter.app and approve the request.')
   if ((await getNetworkDetails()).network !== 'TESTNET') throw new Error('Switch Freighter to Testnet, then try again.')
   const address = access.address
+  window.dispatchEvent(new CustomEvent('bulwark-wallet', { detail: address }))
   const options = { networkPassphrase: Networks.TESTNET, address }
   return {
     publicKey: () => address,

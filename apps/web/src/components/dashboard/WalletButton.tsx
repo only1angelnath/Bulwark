@@ -12,6 +12,9 @@ export default function WalletButton() {
   useEffect(() => {
     // Empty unless this site was already allowed in Freighter.
     getAddress().then((reply) => setAddress(reply.address || '')).catch(() => {})
+    const connected = (event: Event) => setAddress((event as CustomEvent<string>).detail)
+    window.addEventListener('bulwark-wallet', connected)
+    return () => window.removeEventListener('bulwark-wallet', connected)
   }, [])
 
   async function onClick() {
