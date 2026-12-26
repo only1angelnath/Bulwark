@@ -11,6 +11,8 @@ const Activity = lazy(() => import('./pages/dashboard/Activity'))
 
 const Protect = lazy(() => import('./pages/dashboard/Protect'))
 
+const Docs = lazy(() => import('./pages/Docs'))
+
 function Scanner() {
   const { search } = useLocation()
   const address = new URLSearchParams(search).get('address')?.trim() ?? ''
@@ -26,6 +28,8 @@ function App() {
       <Routes>
         {/* Landing page */}
         <Route path="/" element={<LandingPage />} />
+
+        <Route path="/docs" element={<Docs />} />
 
         {/* Dashboard layout */}
         <Route path="/dashboard" element={<DashboardLayout />}>

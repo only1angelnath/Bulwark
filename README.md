@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://bulwark-pq.vercel.app"><img src="https://img.shields.io/badge/Live_App-5B4BD6?style=for-the-badge" alt="Live app" /></a>
+  <a href="https://bulwark-pq.vercel.app/docs"><img src="https://img.shields.io/badge/Documentation-20232B?style=for-the-badge" alt="Documentation" /></a>
 </p>
 
 <p align="center">
@@ -17,6 +18,23 @@
 Built for **Stellar Hacks: Full Orbit** (Dec 14-29, 2026). All code was written during the submission period.
 
 > Unaudited, testnet only. Bulwark never claims an account is quantum-proof.
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="./docs/screenshots/landing.png" alt="Landing page" /><br /><sub>Landing page</sub></td>
+<td width="50%"><img src="./docs/screenshots/overview.png" alt="Security overview" /><br /><sub>Security overview</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="./docs/screenshots/scanner.png" alt="Readiness Scanner" /><br /><sub>Readiness Scanner</sub></td>
+<td width="50%"><img src="./docs/screenshots/auditor.png" alt="Bypass Auditor" /><br /><sub>Bypass Auditor</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="./docs/screenshots/protect.png" alt="Protect account" /><br /><sub>Protect account</sub></td>
+<td width="50%"><img src="./docs/screenshots/vault.png" alt="Guard Vault in Strict" /><br /><sub>Guard Vault in Strict</sub></td>
+</tr>
+</table>
 
 ## What it does
 

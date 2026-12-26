@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   LockKeyhole,
   History,
+  BookOpen,
   Globe,
   ArrowLeft,
   X,
@@ -57,6 +58,11 @@ const navigation = [
     label: 'Activity',
     path: '/dashboard/activity',
     icon: History,
+  },
+  {
+    label: 'Documentation',
+    path: '/docs',
+    icon: BookOpen,
   },
 ]
 
