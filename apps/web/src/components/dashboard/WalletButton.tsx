@@ -7,7 +7,26 @@ import { useNavigate } from 'react-router-dom'
 export default function WalletButton() {
   const navigate = useNavigate()
   const [address, setAddress] = useState('')
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState(() => (sessionStorage.getItem('bulwark-switched') ? 'Your wallet account changed, so the page was reloaded.' : ''))
+
+  // The wallet sends no event, so ask which account is active every two seconds.
+  useEffect(() => {
+    sessionStorage.removeItem('bulwark-switched')
+    if (!address) return
+    let changes = 0
+    const timer = setInterval(() => {
+      getAddress().then((reply) => {
+        if (reply.error) return
+        changes = reply.address === address ? 0 : changes + 1
+        if (changes !== 2) return
+        clearInterval(timer)
+        sessionStorage.setItem('bulwark-switched', '1')
+        // A full load wipes unlocked keys and everything shown for the old account.
+        window.location.assign(window.location.pathname)
+      }).catch(() => {})
+    }, 2000)
+    return () => clearInterval(timer)
+  }, [address])
 
   useEffect(() => {
     // Empty unless this site was already allowed in Freighter.

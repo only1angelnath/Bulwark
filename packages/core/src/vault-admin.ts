@@ -102,3 +102,6 @@ export async function replaceKeys(chain: ReplaceChain, next: { main: PqKey; spar
   }
   throw new Error("This is taking too long. Press the button again to continue.");
 }
+
+/** Drops a phase change that was started and not finished. */
+export const cancelTighten = (server: rpc.Server, vault: string, signers: VaultSigners) => selfCall(server, vault, "cancel_tighten", [], signers);

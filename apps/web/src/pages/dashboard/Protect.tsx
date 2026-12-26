@@ -1,7 +1,7 @@
 import '../../lib/polyfill'
 import { Buffer } from 'buffer'
 import { useEffect, useState, type ReactNode } from 'react'
-import { createRecovery, depositToVault, executePlan, moveToPqOnly, openRecovery, parsePlanRequest, planMigration, pqOnlyChain, sendFromVault, signerId, toStroops, upgradeVault, replaceChain, replaceKeys, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
+import { createRecovery, depositToVault, executePlan, moveToPqOnly, openRecovery, parsePlanRequest, planMigration, pqOnlyChain, sendFromVault, signerId, toStroops, upgradeVault, cancelTighten, replaceChain, replaceKeys, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
 import { getAddress } from '@stellar/freighter-api'
 import { useSearchParams } from 'react-router-dom'
 import { card } from '../../components/dashboard/ContractLookup'
@@ -142,7 +142,16 @@ export default function Protect() {
   })
 
   const pqOnly = () => act(async () => {
-    await moveToPqOnly(pqOnlyChain(server, view!.id, fresh(), () => chain.vaultStatus(view!.id)), add)
+    try {
+      await moveToPqOnly(pqOnlyChain(server, view!.id, fresh(), () => chain.vaultStatus(view!.id)), add)
+    } finally {
+      reload()
+    }
+  })
+
+  const cancel = () => act(async () => {
+    await cancelTighten(server, view!.id, fresh())
+    add('The pending change was cancelled.')
     reload()
   })
 
@@ -220,6 +229,15 @@ export default function Protect() {
         <Step title="Update your vault (security fix)">
           <p className="text-sm">Your vault runs older code, where the recovery file alone could move money. Updating keeps your money where it is.</p>
           <button type="button" className={button} disabled={busy} onClick={update}>{busy ? 'Working…' : 'Update my vault'}</button>
+        </Step>
+      )}
+
+      {view?.protected && view.status?.pending && (
+        <Step title="A change is waiting on your vault">
+          <p className="text-sm">A switch to {view.status.pending.target} was started and not finished. Cancel it if you did not mean to.</p>
+          {keys
+            ? <button type="button" className={button} disabled={busy} onClick={cancel}>{busy ? 'Working…' : 'Cancel the change'}</button>
+            : <p className="text-sm text-[var(--ink-3)]">To cancel it, choose Take out below and unlock first.</p>}
         </Step>
       )}
 
