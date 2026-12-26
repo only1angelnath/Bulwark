@@ -19,6 +19,8 @@ Built for **Stellar Hacks: Full Orbit** (Dec 14-29, 2026). All code was written 
 
 > Unaudited, testnet only. Bulwark never claims an account is quantum-proof.
 
+**Demo video:** https://youtu.be/jem8CuFikAA
+
 ## Screenshots
 
 <table>
