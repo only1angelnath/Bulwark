@@ -88,7 +88,9 @@ function VaultDashboard({ audit: vault }: { audit: VaultResult }) {
 
   const [showSigners, setShowSigners] = useState(true)
 
-  const currentPhaseIndex = PHASES.findIndex(
+  // PqOnly is no longer offered, so it only shows for a vault that is already there.
+  const steps = PHASES.filter((phase) => phase.id !== 'PqOnly' || vault.phase === 'PqOnly')
+  const currentPhaseIndex = steps.findIndex(
     (phase) => phase.id === vault.phase,
   )
 
@@ -221,7 +223,7 @@ function VaultDashboard({ audit: vault }: { audit: VaultResult }) {
 
         <div className="gv-timeline">
 
-          {PHASES.map((phase, index) => {
+          {steps.map((phase, index) => {
 
             const active = phase.id === vault.phase
 
@@ -242,7 +244,7 @@ function VaultDashboard({ audit: vault }: { audit: VaultResult }) {
 
                 <div className="gv-step-track">
 
-                  {index < PHASES.length - 1 && (
+                  {index < steps.length - 1 && (
                     <div className="gv-step-line" />
                   )}
 

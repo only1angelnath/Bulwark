@@ -13,3 +13,4 @@ export * from "./executor.js";
 export * from "./recovery.js";
 export * from "./vault-send.js";
 export * from "./vault-admin.js";
+export * from "./fix-tx.js";

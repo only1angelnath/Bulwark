@@ -58,6 +58,11 @@ export function auditAccount(input: AuditInput): Omit<AuditResult, "scannedAtLed
   const pqExists = input.rules.some((r) => r.signers.some(isPq));
   let bypassSeen = false;
 
+  // Removing a rule is only offered when a lasting ML-DSA rule for any action stays behind.
+  const usable = (r: AuditRule) => r.type.kind === "Default" && r.validUntil === null && r.signers.some(isPq) &&
+    satisfy(r).mode === "needs-pq" && r.policies.every((p) => (p.threshold ?? Infinity) <= r.signers.length);
+  const removable = (rule: AuditRule) => (input.complete && input.rules.some((o) => o.id !== rule.id && usable(o)) ? { removeRuleId: rule.id } : {});
+
   for (const r of input.rules) {
     const live = active(r, input.currentLedger);
     const sat = satisfy(r);
@@ -71,7 +76,7 @@ export function auditAccount(input: AuditInput): Omit<AuditResult, "scannedAtLed
           id: "BYP-001", severity: "critical", ruleId: r.id,
           title: `Rule #${r.id} "${r.name}" authorizes ${scope(r)} without ML-DSA`,
           why: `This rule can be satisfied by classical signers alone. A quantum computer powerful enough to break Ed25519 could use it to act on the account, whatever other rules require. The client chooses which rule an action uses, so the strongest rule does not protect the weakest one.`,
-          fix: { description: `Remove rule #${r.id}, or add an ML-DSA signer to it. Before removing it, make sure an ML-DSA-protected administrative rule exists.` },
+          fix: { description: `Remove rule #${r.id}, or add an ML-DSA signer to it. Before removing it, make sure an ML-DSA-protected administrative rule exists.`, ...removable(r) },
         });
       } else if (sat.mode === "bypass" && hasPq) {
         bypassSeen = true;
@@ -79,7 +84,7 @@ export function auditAccount(input: AuditInput): Omit<AuditResult, "scannedAtLed
           id: "BYP-002", severity: "high", ruleId: r.id,
           title: `Rule #${r.id} "${r.name}" has an ML-DSA signer that is not required`,
           why: `The rule's threshold policy needs ${thr} signer(s), and it has at least that many classical signers. Those alone can approve ${scope(r)}, so the ML-DSA signer adds nothing. This is the 2-of-2 that quietly became 2-of-3.`,
-          fix: { description: `Raise the threshold so every satisfying set includes the ML-DSA signer, or move the ML-DSA signer into a rule without a threshold policy.` },
+          fix: { description: `Raise the threshold so every satisfying set includes the ML-DSA signer, or move the ML-DSA signer into a rule without a threshold policy.`, ...removable(r) },
         });
       } else if (sat.mode === "unanalysed") {
         bypassSeen = true; // conservative: we cannot show it is protected

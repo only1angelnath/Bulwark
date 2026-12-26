@@ -1,7 +1,7 @@
 import '../../lib/polyfill'
 import { Buffer } from 'buffer'
 import { useEffect, useState, type ReactNode } from 'react'
-import { createRecovery, depositToVault, executePlan, moveToPqOnly, openRecovery, parsePlanRequest, planMigration, pqOnlyChain, sendFromVault, signerId, toStroops, upgradeVault, cancelTighten, replaceChain, replaceKeys, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
+import { createRecovery, depositToVault, executePlan, openRecovery, parsePlanRequest, planMigration, sendFromVault, signerId, toStroops, upgradeVault, cancelTighten, replaceChain, replaceKeys, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
 import { getAddress } from '@stellar/freighter-api'
 import { useSearchParams } from 'react-router-dom'
 import { card } from '../../components/dashboard/ContractLookup'
@@ -34,7 +34,6 @@ export default function Protect() {
   const [pass, setPass] = useState('')
   const [again, setAgain] = useState('')
   const [understood, setUnderstood] = useState(false)
-  const [dropWallet, setDropWallet] = useState(false)
   const [direction, setDirection] = useState<'in' | 'out'>('in')
   const [chosen, setChosen] = useState('XLM')
   const [amount, setAmount] = useState('')
@@ -139,14 +138,6 @@ export default function Protect() {
     await upgradeVault(server, view!.id, fresh())
     add('Your vault now runs the fixed code.')
     reload()
-  })
-
-  const pqOnly = () => act(async () => {
-    try {
-      await moveToPqOnly(pqOnlyChain(server, view!.id, fresh(), () => chain.vaultStatus(view!.id)), add)
-    } finally {
-      reload()
-    }
   })
 
   const cancel = () => act(async () => {
@@ -274,17 +265,6 @@ export default function Protect() {
 
       {keys && view?.protected && (
         <ReplaceKeys key={keys.main.publicKey.join()} owner={owner} busy={busy} current={keys} unfinished={(view.status?.counts.pq ?? 0) > 2} act={act} onReplace={replace} />
-      )}
-
-      {keys && view?.protected && view.status?.phase === 'Strict' && (
-        <details className={card}>
-          <summary className="cursor-pointer font-semibold">Advanced: switch to PqOnly (optional, most people should not)</summary>
-          <div className="mt-3 space-y-3 text-sm">
-            <p>In PqOnly the post-quantum key alone is enough, so <strong>anyone who gets your recovery file and passphrase can take the money</strong>. It cannot be undone.</p>
-            <label className="flex gap-2"><input type="checkbox" checked={dropWallet} onChange={(e) => setDropWallet(e.target.checked)} />I understand my wallet will no longer protect this vault.</label>
-            <button type="button" className={button} disabled={busy || !dropWallet} onClick={pqOnly}>{busy ? 'Working…' : 'Switch to PqOnly'}</button>
-          </div>
-        </details>
       )}
 
       {keys && <button type="button" className="text-sm underline" onClick={() => { lock(); setKeys(null); setPlan(null) }}>Lock my keys now</button>}

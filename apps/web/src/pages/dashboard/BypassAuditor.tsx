@@ -16,6 +16,7 @@ import {
   Info,
 } from 'lucide-react'
 
+import FixTx from '../../components/dashboard/FixTx'
 import ContractLookup from '../../components/dashboard/ContractLookup'
 import { getAudit } from '../../lib/api'
 
@@ -264,6 +265,7 @@ function AuditResults({ audit }: { audit: AuditResult }) {
                       <p>
                         {finding.fix.description}
                       </p>
+                      {finding.fix.removeRuleId !== undefined && <FixTx contract={audit.contractId} ruleId={finding.fix.removeRuleId} />}
                     </div>
                   </div>
                 )}

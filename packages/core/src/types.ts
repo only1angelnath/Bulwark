@@ -49,7 +49,7 @@ export interface AuditFinding {
   ruleId: number | null; // context rule involved
   title: string;
   why: string;
-  fix?: { description: string; unsignedXdr?: string };
+  fix?: { description: string; unsignedXdr?: string; removeRuleId?: number };
 }
 
 export interface RuleNode {

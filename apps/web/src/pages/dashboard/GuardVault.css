@@ -226,8 +226,12 @@
 
 .gv-timeline {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 30px 0 26px;
+}
+
+.gv-timeline:where(:has(> :nth-child(6))) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .gv-step {
