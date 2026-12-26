@@ -53,6 +53,10 @@ export default function Protect() {
   let value = 0n
   try { value = toStroops(amount) } catch { /* not a valid amount yet */ }
 
+  // Two issuers can use the same asset code, so show which is which.
+  const label = (h: { code: string; issuer?: string }) =>
+    h.issuer && view!.holdings.filter((o) => o.code === h.code).length > 1 ? `${h.code} (${h.issuer.slice(0, 4)}…${h.issuer.slice(-4)})` : h.code
+
   const add = (line: string) => setLog((lines) => [...lines, line])
   async function act(work: () => Promise<void>) {
     setBusy(true)
@@ -164,7 +168,7 @@ export default function Protect() {
         <Step title="Your money">
           <table className="w-full text-left text-sm">
             <thead><tr className="text-[var(--ink-3)]"><th className="py-1">Asset</th><th>In wallet</th><th>In vault</th></tr></thead>
-            <tbody>{view.holdings.map((h) => <tr key={h.code + h.issuer}><td className="py-1 font-semibold">{h.code}</td><td>{show(h.wallet)}</td><td>{show(h.vault)}</td></tr>)}</tbody>
+            <tbody>{view.holdings.map((h) => <tr key={h.code + h.issuer}><td className="py-1 font-semibold">{label(h)}</td><td>{show(h.wallet)}</td><td>{show(h.vault)}</td></tr>)}</tbody>
           </table>
           <p className="break-all font-mono text-xs text-[var(--ink-3)]">Vault {view.id}</p>
         </Step>
@@ -173,16 +177,16 @@ export default function Protect() {
       {setup && !hasKeys && !keys && (
         <Step title="1. Create your recovery file">
           <p className="text-sm text-[var(--ink-2)]">It holds your post-quantum keys. Lose the file or forget the passphrase and the money in the vault is gone. Already have one? Skip to unlocking.</p>
+          <p className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm"><strong>Keep this file safe.</strong> You need it and your passphrase to get money out of your vault. Save a second copy somewhere private, never share it, and remember that nobody can recover it for you.</p>
           <input type="password" className={field} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Choose a passphrase (12 characters or more)" autoComplete="new-password" />
           <input type="password" className={field} value={again} onChange={(e) => setAgain(e.target.value)} placeholder="Repeat the passphrase" autoComplete="new-password" />
           <button type="button" className={button} disabled={busy || pass.length < 12} onClick={download}>Create and download my file</button>
         </Step>
       )}
 
-      {wallet && view && view.code !== 'foreign' && !keys && (setup || old || out) && (
-        <Step title={setup ? '2. Unlock your recovery file' : 'Unlock to take money out'}>
+      {wallet && view && view.code !== 'foreign' && !keys && (setup || old) && (
+        <Step title={setup ? '2. Unlock your recovery file' : 'Unlock to update your vault'}>
           <Unlock key={owner} owner={owner} busy={busy} onOpen={open} />
-          {view.protected && <button type="button" className="text-sm underline" onClick={() => setDirection('in')}>Back to moving money in</button>}
         </Step>
       )}
 
@@ -208,7 +212,7 @@ export default function Protect() {
         </Step>
       )}
 
-      {view && holding && (view.protected || old) && (
+      {view && holding && (view.protected || (old && keys)) && (
         <Step title={out ? 'Take money out of the vault' : 'Move money into the vault'}>
           {!old && (
             <div className="flex gap-2">
@@ -217,8 +221,15 @@ export default function Protect() {
               ))}
             </div>
           )}
+          {out && !keys && (
+            <>
+              <p className="text-sm">Unlock once with your recovery file to take money out.</p>
+              <Unlock key={owner} owner={owner} busy={busy} onOpen={open} />
+            </>
+          )}
+          {(!out || keys) && (<>
           <select className={field} value={chosen} onChange={(e) => { setChosen(e.target.value); setAmount('') }}>
-            {view.holdings.map((h) => <option key={h.code + h.issuer} value={h.code + (h.issuer ?? '')}>{h.code}</option>)}
+            {view.holdings.map((h) => <option key={h.code + h.issuer} value={h.code + (h.issuer ?? '')}>{label(h)}</option>)}
           </select>
           <div className="flex gap-2">
             <input className={field} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount" inputMode="decimal" />
@@ -227,7 +238,8 @@ export default function Protect() {
           <p className="text-xs text-[var(--ink-3)]">Available: {show(max)} {holding.code}{value > max && <span className="text-red-500"> (that is more than you have)</span>}</p>
           {out && <input className={field} value={to} onChange={(e) => setTo(e.target.value)} placeholder="Send to: leave empty for your own wallet" />}
           {!out && <p className="text-xs text-[var(--ink-3)]">Only move money in if you still have your recovery file and passphrase: you need both to take it out.</p>}
-          {(!out || keys) && <button type="button" className={button} disabled={busy || value <= 0n || value > max} onClick={move}>{busy ? 'Working…' : out ? 'Take out' : 'Move in'}</button>}
+          <button type="button" className={button} disabled={busy || value <= 0n || value > max} onClick={move}>{busy ? 'Working…' : out ? 'Take out' : 'Move in'}</button>
+          </>)}
         </Step>
       )}
 

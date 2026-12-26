@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Upload } from 'lucide-react'
 import { forgetFile, savedFile } from '../../lib/vault'
 
 const field = 'w-full rounded-xl border border-[var(--ink-3)]/20 bg-[var(--surface-2)] px-4 py-3 text-sm'
@@ -10,13 +11,26 @@ export default function Unlock({ owner, busy, onOpen }: Props) {
   const [file, setFile] = useState('')
   const [pass, setPass] = useState('')
   const [keep, setKeep] = useState(false)
+  const [name, setName] = useState('')
+  const pick = (chosen?: File) => {
+    if (!chosen) return
+    setName(chosen.name)
+    void chosen.text().then(setFile)
+  }
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void onOpen(stored || file, pass, keep).then(() => setPass('')) }}>
       {stored ? (
         <p className="text-sm">Recovery file saved in this browser. <button type="button" className="underline" onClick={() => { forgetFile(owner); setStored('') }}>Forget it</button></p>
       ) : (
-        <label className="block text-sm">Your recovery file (in Downloads, bulwark-recovery-…json)
-          <input type="file" accept=".json,application/json" className="mt-2 block" onChange={(e) => void e.target.files?.[0]?.text().then(setFile)} />
+        <label
+          className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[var(--pq)]/40 bg-[var(--surface-2)] p-6 text-center text-sm focus-within:border-[var(--pq)]"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}
+        >
+          <Upload size={24} className="text-[var(--pq)]" />
+          <span className="break-all font-semibold">{name || 'Click to upload your recovery file'}</span>
+          <span className="text-[var(--ink-3)]">{name ? 'Click to choose a different one' : 'or drag it here'}</span>
+          <input type="file" className="sr-only" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
         </label>
       )}
       <input type="password" className={field} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Passphrase" autoComplete="current-password" />
