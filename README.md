@@ -1,29 +1,71 @@
-# Bulwark
+<p align="center"><img src="./docs/assets/banner.svg" alt="Bulwark" width="100%" /></p>
 
-> **No terminal needed:** open Dashboard, then Protect account, to move Testnet funds into a vault with your wallet and to send them back out.
+<p align="center">
+  <a href="https://bulwark-pq.vercel.app"><img src="https://img.shields.io/badge/Live_App-5B4BD6?style=for-the-badge" alt="Live app" /></a>
+</p>
 
-**Live demo (testnet):** https://bulwark-pq.vercel.app
+<p align="center">
+  <img src="https://img.shields.io/badge/Stellar-Testnet-5B4BD6?style=flat-square" alt="Stellar testnet" />
+  <img src="https://img.shields.io/badge/Soroban-Rust-20232B?style=flat-square" alt="Rust" />
+  <img src="https://img.shields.io/badge/React-TypeScript-5B4BD6?style=flat-square" alt="React and TypeScript" />
+  <img src="https://img.shields.io/badge/ML--DSA-post--quantum-20232B?style=flat-square" alt="ML-DSA" />
+  <img src="https://img.shields.io/badge/Hackathon-Full_Orbit-E47745?style=flat-square" alt="Stellar Hacks Full Orbit" />
+</p>
 
-> **Don't just add a post-quantum key. Prove it protects you.**
+**Adding a post-quantum key does not protect an account if another path still works without it.** Bulwark finds those paths and helps you close them, on Stellar testnet.
 
-Quantum-readiness checks and a lockout-proof vault for Stellar. Built for [Stellar Hacks: Full Orbit](https://dorahacks.io) (Dec 14-29, 2026). All code in this repository was written during the submission period.
+Built for **Stellar Hacks: Full Orbit** (Dec 14-29, 2026). All code was written during the submission period.
 
-## The problem
+> Unaudited, testnet only. Bulwark never claims an account is quantum-proof.
 
-Stellar Protocol 30 lets contracts verify ML-DSA (post-quantum) signatures. Many projects are building ML-DSA *signers*. But adding a signer does not protect an account if another path still authorizes actions without it, and a mistake while migrating can lock you out forever. The Stellar docs list these traps; nothing checks for them.
+## What it does
 
-## What Bulwark does
-
-| | |
+| Tool | What you get |
 |---|---|
-| **Scanner** | Paste a G address (contract accounts are checked by the Auditor). Get an explainable quantum-risk score: signers, thresholds, assets held (clawback / auth-required flags), migration feasibility. |
-| **Bypass Auditor** | Reads an OpenZeppelin smart account's rules and flags every path that authorizes an action *without* an ML-DSA signature, plus threshold dilution and last-admin-rule traps, with suggested fixes. |
-| **Guard Vault** | A contract account that requires an ML-DSA-only **canary** to succeed on chain, then a timelock, before it will tighten. The contract itself refuses any change that would lock you out. |
-| **Migration** | A guided, simulated, step-by-step move from a classic account into a vault. Your ML-DSA seed never leaves your device. |
+| **Scanner** | Paste a G address: an explained quantum-risk score from its signers, thresholds, assets and migration options |
+| **Bypass Auditor** | Paste a smart account: every rule that authorizes an action without ML-DSA, with a suggested fix and, where removal leaves an ML-DSA rule behind, an unsigned fix transaction |
+| **Guard Vault** | A contract account that only tightens after an ML-DSA key has signed on chain and a timelock has passed |
+| **Protect account** | Move testnet funds into a vault and send from it, with your wallet, no terminal |
 
-**Who it is for:** holders and treasuries preparing for Stellar's post-quantum roadmap, and developers who want a reference for safe ML-DSA account design and its real costs.
+## Architecture
 
-## Honest status
+```mermaid
+flowchart LR
+  U[You] --> W[Web app]
+  U --> C[CLI]
+  W --> A[HTTP API<br/>read only, never signs]
+  W --> K[Core library]
+  C --> K
+  A --> K
+  K --> S[(Stellar testnet)]
+  S --> V[Guard Vault contract]
+```
+
+Your ML-DSA seed is created and used on your device and is never sent to the API.
+
+## How the vault tightens
+
+```mermaid
+flowchart LR
+  L[Legacy<br/>wallet key] -->|add ML-DSA signer| P[PqAdded]
+  P -->|canary: ML-DSA signs on chain| C[CanaryOk]
+  C -->|timelock| H[Hybrid<br/>both keys for admin changes]
+  H -->|timelock| S[Strict<br/>both keys for everything]
+```
+
+The phase only moves forward. In `Hybrid`, a transfer still needs only the wallet key, so funds are protected from `Strict` on.
+
+## Bypass Auditor rules
+
+| Rule | Severity | Finds |
+|---|---|---|
+| BYP-001 | Critical | A rule that needs no ML-DSA signer |
+| BYP-002 | High | A threshold that can be met without the ML-DSA signer |
+| BYP-003 | Critical | No lasting administrative rule with ML-DSA |
+| BYP-004 | Moderate | The ML-DSA rule expires |
+| BYP-005 | High | An unrecognised ML-DSA verifier |
+
+## Status
 
 Updated only with what is verified. Anything not "Working on testnet" is not claimed. Details and transaction links: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
@@ -41,15 +83,17 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Web UI | Live on testnet: scan, audit, move funds into a vault and send from it | https://bulwark-pq.vercel.app |
 | CLI | `scan`, `audit`, `status`, `plan`, `keygen`, `migrate` on testnet | `packages/cli`, `npm run bulwark -- --help` |
 
-## Limits (please read)
+## Deployed on testnet
 
-- Only the account's own authorization becomes post-quantum. A transaction's source account and fee payer still sign with Ed25519 until SDF ships post-quantum signers for classic accounts (Stage 2, target Q1 2027). For classic accounts, the vault is an interim bridge; the Auditor and canary approach stay useful afterwards.
-- In the `Hybrid` phase, signer changes and upgrades need both signatures, but a token transfer still needs only Ed25519. Funds are protected from `Strict` on, so the migration plan ends there by default.
-- Bulwark cannot help if an account key is already compromised.
-- The Auditor's fix transaction is unsigned. Bulwark never signs or sends it, and signing and submitting the one built in the web app has not been tested.
-- `npm audit` reports 4 moderate advisories, from `axios` (via `@stellar/stellar-sdk`) and `semver` (via `@stellar/freighter-api`).
-- Testnet only. Unaudited. Community ML-DSA verifiers and smart-account kits are unaudited too.
-- Scores are risk indicators, not predictions of when quantum attacks arrive. We never claim "quantum-proof".
+> **Security fix, Dec 25:** a `record_canary` call could cover other calls with the ML-DSA signature alone. New vaults use the fixed code (`f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e`). The contract and runs listed here use the earlier code.
+
+| Item | ID / hash |
+|---|---|
+| Guard Vault contract | [`CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ`](https://lab.stellar.org/r/testnet/contract/CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ) |
+| Wasm sha256 | `82f64890a306a2af35e1460c09307629ee3957fd4ac46fe9e0dd90ff3f98faa1` |
+| Canary tx (ML-DSA alone) | [`26586e0d8f…`](https://stellar.expert/explorer/testnet/tx/26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea) |
+| Finalize to Hybrid tx | [`d4ce0e85db…`](https://stellar.expert/explorer/testnet/tx/d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5) |
+| Hybrid-signed tx (both signatures) | [`54f738da3f…`](https://stellar.expert/explorer/testnet/tx/54f738da3f1101d6e91a598e6e518de59ee448079488c5e58cd76410d1046291) |
 
 ## Quick start
 
@@ -69,45 +113,33 @@ cargo test -p guard-vault
 
 > `npm run demo` starts the API and web app together; Ctrl+C stops both.
 
-## Deployed on testnet
+## Tests
 
-> **Security fix, Dec 25:** a `record_canary` call could cover other calls with the ML-DSA signature alone. New vaults use the fixed code (`f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e`). The contract and runs listed here use the earlier code.
-
-| Item | ID / hash |
-|---|---|
-| Guard Vault contract | [`CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ`](https://lab.stellar.org/r/testnet/contract/CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ) |
-| Wasm sha256 | `82f64890a306a2af35e1460c09307629ee3957fd4ac46fe9e0dd90ff3f98faa1` |
-| Canary tx (ML-DSA alone) | [`26586e0d8f…`](https://stellar.expert/explorer/testnet/tx/26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea) |
-| Finalize to Hybrid tx | [`d4ce0e85db…`](https://stellar.expert/explorer/testnet/tx/d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5) |
-| Hybrid-signed tx (both signatures) | [`54f738da3f…`](https://stellar.expert/explorer/testnet/tx/54f738da3f1101d6e91a598e6e518de59ee448079488c5e58cd76410d1046291) |
-
-## Repository map
-
-```
-contracts/guard-vault/   Soroban contract (Rust)
-packages/core/           scanner, auditor, planner, shared types
-packages/api/            HTTP API (never signs, never sees seeds)
-packages/cli/            `bulwark` CLI (also the fallback demo)
-apps/web/                frontend
-docs/                    technical specs, costs, fixtures, demo script
+```bash
+cargo test -p guard-vault   # contract
+npm run build -w @bulwark/core && npm test   # TypeScript
 ```
 
-## Documentation
+## Limits (please read)
 
-Root: `CLAUDE.md` / `AGENTS.md` (AI assistants and judges), `CONTRIBUTING.md` (how we work), `SECURITY.md`, `NOTICE.md`.
+- Only the account's own authorization becomes post-quantum. A transaction's source account and fee payer still sign with Ed25519 until SDF ships post-quantum signers for classic accounts (Stage 2, target Q1 2027). For classic accounts, the vault is an interim bridge; the Auditor and canary approach stay useful afterwards.
+- In the `Hybrid` phase, signer changes and upgrades need both signatures, but a token transfer still needs only Ed25519. Funds are protected from `Strict` on, so the migration plan ends there by default.
+- Bulwark cannot help if an account key is already compromised.
+- The Auditor's fix transaction is unsigned. Bulwark never signs or sends it, and signing and submitting the one built in the web app has not been tested.
+- `npm audit` reports 4 moderate advisories, from `axios` (via `@stellar/stellar-sdk`) and `semver` (via `@stellar/freighter-api`).
+- Testnet only. Unaudited. Community ML-DSA verifiers and smart-account kits are unaudited too.
+- Scores are risk indicators, not predictions of when quantum attacks arrive. We never claim "quantum-proof".
+- The vault's lockout guard counts signers; it cannot tell whether you still hold a key or whether it can sign. Prove a new key with a canary before removing an old one.
+- Vault storage lifetime is extended for about 60 days by signer changes and similar admin calls. A vault left idle longer may need its entries restored before use.
 
-| In `docs/` | What it covers |
-|---|---|
-| `PRD.md` | Problem, users, requirements, scope and cut order, roadmap |
-| `ARCHITECTURE.md` | System design, module boundaries, migration design, glossary |
-| `API.md` | HTTP API and the shared types contract with the frontend |
-| `DESIGN.md` | UI system, tokens, components, branding and voice |
-| `PLAN.md` | Tickets and timeline, day-1 spikes, daily status log |
+## Docs
+
+[Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Evidence](docs/EVIDENCE.md) · [Design](docs/DESIGN.md) · [Security](SECURITY.md) · [Attribution](NOTICE.md)
 
 ## Team
 
-Backend and contracts: Angelnath ([@only1angelnath](https://github.com/only1angelnath), payee). Frontend: John. 
+Backend and contracts: Angelnath ([@only1angelnath](https://github.com/only1angelnath), payee). Frontend: John.
 
-## Attribution and license
+## License
 
-See `NOTICE.md`. License: TBD (choose before submission; Apache-2.0 is compatible with the examples we reference).
+License: TBD.

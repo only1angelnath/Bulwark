@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Bulwark: prove your post-quantum key protects you">
+  <rect width="1200" height="320" rx="24" fill="#12111C"/>
+  <path d="M150 70l80 30v60c0 52-34 82-80 98-46-16-80-46-80-98v-60z" fill="#5B4BD6"/>
+  <path d="M118 160l24 24 44-48" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="290" y="145" font-size="84" font-weight="700" fill="#fff">Bulwark</text>
+    <text x="292" y="200" font-size="30" fill="#C9C5F2">Don't just add a post-quantum key. Prove it protects you.</text>
+    <text x="292" y="248" font-size="22" fill="#8F8BB0">Scanner · Bypass Auditor · Guard Vault — Stellar testnet</text>
+  </g>
+</svg>

@@ -702,7 +702,7 @@ function Security() {
                   }}
                 >
                   <span className="mt-3 block font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--pq)]">
-                    Safe migration
+                    Guided migration
                   </span>
 
                   <h3 className="mt-1 font-serif text-xl font-medium text-[var(--ink)]">
