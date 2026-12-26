@@ -4,10 +4,10 @@ import { forgetFile, savedFile } from '../../lib/vault'
 
 const field = 'w-full rounded-xl border border-[var(--ink-3)]/20 bg-[var(--surface-2)] px-4 py-3 text-sm'
 
-type Props = { owner: string; busy: boolean; onOpen: (file: string, passphrase: string, remember: boolean) => Promise<void> }
+type Props = { owner: string; busy: boolean; onOpen: (file: string, passphrase: string, remember: boolean) => Promise<void>; ignoreSaved?: boolean }
 
-export default function Unlock({ owner, busy, onOpen }: Props) {
-  const [stored, setStored] = useState(() => savedFile(owner))
+export default function Unlock({ owner, busy, onOpen, ignoreSaved }: Props) {
+  const [stored, setStored] = useState(() => (ignoreSaved ? '' : savedFile(owner)))
   const [file, setFile] = useState('')
   const [pass, setPass] = useState('')
   const [keep, setKeep] = useState(false)

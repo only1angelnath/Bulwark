@@ -1,13 +1,14 @@
 import '../../lib/polyfill'
 import { Buffer } from 'buffer'
 import { useEffect, useState, type ReactNode } from 'react'
-import { createRecovery, depositToVault, executePlan, moveToPqOnly, openRecovery, parsePlanRequest, planMigration, pqOnlyChain, sendFromVault, signerId, toStroops, upgradeVault, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
+import { createRecovery, depositToVault, executePlan, moveToPqOnly, openRecovery, parsePlanRequest, planMigration, pqOnlyChain, sendFromVault, signerId, toStroops, upgradeVault, replaceChain, replaceKeys, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
 import { getAddress } from '@stellar/freighter-api'
 import { useSearchParams } from 'react-router-dom'
 import { card } from '../../components/dashboard/ContractLookup'
+import ReplaceKeys from '../../components/dashboard/ReplaceKeys'
 import Unlock from '../../components/dashboard/Unlock'
 import { connectFreighter } from '../../lib/freighter'
-import { chain, keepUnlocked, lock, rememberFile, server, show, unlockedKeys, useVault } from '../../lib/vault'
+import { chain, forgetFile, keepUnlocked, lock, rememberFile, server, show, unlockedKeys, useVault } from '../../lib/vault'
 
 const button = 'rounded-xl bg-[var(--pq)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50'
 const field = 'w-full rounded-xl border border-[var(--ink-3)]/20 bg-[var(--surface-2)] px-4 py-3 text-sm'
@@ -145,6 +146,16 @@ export default function Protect() {
     reload()
   })
 
+  const replace = async (next: RecoveryKeys, remember: string) => {
+    const signers = fresh()
+    await replaceKeys(replaceChain(server, view!.id, signers.wallet, () => chain.vaultStatus(view!.id)), next, signers.main, add)
+    forgetFile(owner)
+    if (remember) rememberFile(owner, remember)
+    keepUnlocked(owner, next)
+    setKeys(next)
+    reload()
+  }
+
   const todo = plan?.steps.filter((s) => !s.done) ?? []
 
   return (
@@ -241,6 +252,10 @@ export default function Protect() {
           <button type="button" className={button} disabled={busy || value <= 0n || value > max} onClick={move}>{busy ? 'Working…' : out ? 'Take out' : 'Move in'}</button>
           </>)}
         </Step>
+      )}
+
+      {keys && view?.protected && (
+        <ReplaceKeys key={keys.main.publicKey.join()} owner={owner} busy={busy} current={keys} unfinished={(view.status?.counts.pq ?? 0) > 2} act={act} onReplace={replace} />
       )}
 
       {keys && view?.protected && view.status?.phase === 'Strict' && (
