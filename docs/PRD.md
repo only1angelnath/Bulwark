@@ -85,7 +85,7 @@ Mapped to the judging rubric (100 points):
 | OZ rule views differ from assumptions | A1 slows | Spike 4; raw-storage fallback |
 | Wallet cannot sign Soroban auth entries as needed | Browser demo blocked | CLI path; labelled in-browser classical key for demo |
 | Interim-bridge framing seems weak once Stage 2 lands | Market fit | State it upfront; position Auditor and canary as lasting value |
-| Time (14 days, holidays, two people) | Scope | `docs/PRD.md` cut order; feature freeze Dec 26 |
+| Time (14 days, holidays, two people) | Scope | `docs/PRD.md` cut order; feature freeze Dec 27 |
 | Existing similar projects | Innovation | Differentiate on the safety layer, not the signer |
 
 ## 8. Open questions
@@ -140,7 +140,7 @@ Mainnet deployment; token, oracle or swap features; ZK/privacy features (the Noi
 ### Freeze dates
 
 - **Contract interface:** not frozen (the Dec 22 freeze was dropped on Dec 23); changes need both owners.
-- **Dec 26 evening:** feature freeze. After this only bug fixes, docs, demo.
+- **Dec 27 evening:** feature freeze (moved from Dec 26). After this only bug fixes, docs, demo.
 - **Dec 29 12:00:** submit. Deadline is 21:00 UTC+1 on the DoraHacks clock; the morning is buffer.
 
 ### Scope change process

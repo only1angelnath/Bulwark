@@ -1,6 +1,6 @@
 # Plan, spikes and status
 
-Today is Dec 15 (Day 2 of 16). Deadline: Dec 29, 21:00 UTC+1. Target submit: Dec 29, 12:00. Feature freeze: Dec 26 evening. Owners: **BE** (backend owner), **FE** (John), **SH** (shared).
+Today is Dec 15 (Day 2 of 16). Deadline: Dec 29, 21:00 UTC+1. Target submit: Dec 29, 12:00. Feature freeze: Dec 27 evening (moved from Dec 26). Owners: **BE** (backend owner), **FE** (John), **SH** (shared).
 
 Ticket ids are used in branch names and commits (`feat/BE-05-...`). Track state in `docs/PLAN.md` and GitHub issues.
 
@@ -56,7 +56,7 @@ Gate: if spike 1 fails after a day, switch to the fallback in `docs/PLAN.md` and
 | FE-08 | Real API integration, all states, a11y pass, mobile check at 390px | FE |
 | FE-09 | Cost panel from `internal/TESTING.md` | FE |
 | BE-17 | Fill `internal/TESTING.md` with measured numbers | BE |
-| **Dec 26 eve** | **Feature freeze** | both |
+| **Dec 27 eve** | **Feature freeze** | both |
 
 ## Phase 4: Harden and ship (Dec 27-29)
 

@@ -8,7 +8,7 @@
   "scripts": {
     "pretest": "npm run build -w @bulwark/core",
     "build": "tsc -p .",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --dir src --passWithNoTests"
   },
   "dependencies": {
     "@bulwark/core": "*",
@@ -16,6 +16,6 @@
   },
   "devDependencies": {
     "typescript": "^5.6.0",
-    "vitest": "^2.0.0"
+    "vitest": "5.1.2"
   }
 }
