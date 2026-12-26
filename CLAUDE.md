@@ -4,7 +4,7 @@ Guidance for Claude Code (and any AI assistant) working in this repo. Read this 
 
 ## What this project is
 
-Bulwark is a quantum-readiness toolkit for Stellar, built for Stellar Hacks: Full Orbit (Dec 14-29, 2026). Three parts: **Scanner** (explainable risk score), **Bypass Auditor** (finds ways around an ML-DSA signer in OpenZeppelin smart accounts), **Guard Vault** (Soroban contract account with canary-gated tightening). Two humans: the backend owner (contract, core, API, CLI) and John (frontend). Full intent in `docs/PRD.md`; boundaries in `docs/PRD.md`.
+Bulwark is a quantum-readiness toolkit for Stellar, built for Stellar Hacks: Full Orbit (Dec 14-29, 2026). Three parts: **Scanner** (explainable risk score), **Bypass Auditor** (finds ways around an ML-DSA signer in OpenZeppelin smart accounts), **Guard Vault** (Soroban contract account with canary-gated tightening). Full intent in `docs/PRD.md`; boundaries in `docs/PRD.md`.
 
 ## Setup
 
@@ -47,7 +47,7 @@ Toolchain targets Protocol 30: Stellar CLI 30.0.1, soroban-sdk 30.0.0, JS SDK 17
 
 - Plan in a few lines before large edits; keep diffs small and focused; one concern per commit (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 - Run the relevant tests before saying something works; show the command and result.
-- When a task touches both sides (backend and John's frontend), stop at the interface (`types.ts`, `docs/API.md`) and flag it.
+- When a task touches both backend and frontend, stop at the interface (`types.ts`, `docs/API.md`) and flag it.
 - Ask the human when a decision changes scope, security properties or the public interface.
 
 ## Where to look
@@ -58,8 +58,7 @@ Toolchain targets Protocol 30: Stellar CLI 30.0.1, soroban-sdk 30.0.0, JS SDK 17
 | System shape, migration flow, terms | `docs/ARCHITECTURE.md` |
 | API shapes | `docs/API.md`, `packages/core/src/types.ts` |
 | UI, branding, voice | `docs/DESIGN.md` |
-| Tickets, spikes, status | `docs/PLAN.md` |
 | Collaboration, git | `CONTRIBUTING.md` |
 | Security | `SECURITY.md` |
 
-Contract internals, auditor rules, testing detail and decision log are kept by the backend owner locally. If you need something from them, ask.
+Contract internals, auditor rules, testing detail and decision log are kept locally by the maintainers. If you need something from them, ask.

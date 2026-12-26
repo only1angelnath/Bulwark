@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd /home/angelnath/Bulwark
+cd "$(dirname "$0")/.."
 
 retry() { for i in 1 2 3 4 5; do "$@" && return 0; echo "retry $i: $*"; sleep 5; done; return 1; }
 
@@ -13,7 +13,7 @@ echo "=== fix smoke script: CLI needs JSON-quoted hex"
 sed -i 's/"--hash", hex(h), "--key_data", hex(kd), "--sig_data", hex(sd)/"--hash", JSON.stringify(hex(h)), "--key_data", JSON.stringify(hex(kd)), "--sig_data", JSON.stringify(hex(sd))/' scripts/verifier-smoke.ts
 grep -q 'JSON.stringify(hex(sd))' scripts/verifier-smoke.ts || { echo "smoke script patch did not apply"; exit 1; }
 
-W=/home/angelnath/Bulwark/target/wasm32v1-none/release/mldsa_verifier.wasm
+W="$PWD"/target/wasm32v1-none/release/mldsa_verifier.wasm
 WH=$(sha256sum "$W" | cut -d' ' -f1)
 echo "wasm sha256: $WH"
 

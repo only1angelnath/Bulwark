@@ -1,5 +1,5 @@
 /**
- * Shared contract between backend and frontend. Change here first, tell John.
+ * Shared contract between backend and frontend. Change here first, update docs/API.md too.
  * Mirrors docs/API.md. Fixtures in ../fixtures match these types exactly.
  */
 

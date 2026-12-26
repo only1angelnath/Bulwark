@@ -2,7 +2,7 @@
 
 ```
             +-----------------------------+
-            |  apps/web (John)            |
+            |  apps/web                   |
             |  wallet connect, UI,        |
             |  browser ML-DSA keygen+sign |
             +--------------+--------------+

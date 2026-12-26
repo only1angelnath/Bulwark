@@ -2,8 +2,8 @@
 # Deploys the unmodified OpenZeppelin v0.8.0 example contracts the Auditor fixtures need.
 # OpenZeppelin stellar-contracts is MIT licensed (credited in NOTICE.md).
 set -euo pipefail
-OZ=/home/angelnath/oz-stellar
-cd /home/angelnath/Bulwark
+OZ="${OZ:-$HOME/oz-stellar}"
+cd "$(dirname "$0")/.."
 retry() { for i in 1 2 3 4 5; do "$@" && return 0; echo "retry $i: $*"; sleep 5; done; return 1; }
 
 echo "=== push pending commits"

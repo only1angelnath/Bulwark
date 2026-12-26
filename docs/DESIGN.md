@@ -1,6 +1,6 @@
 # Design system, branding and voice
 
-Owner: John (frontend). Identity, voice and naming are in section 12 below. Tokens live in `apps/web/src/styles/tokens.css` and win over this document if they ever disagree. Update both together.
+Identity, voice and naming are in section 12 below. Tokens live in `apps/web/src/styles/tokens.css` and win over this document if they ever disagree. Update both together.
 
 ## 1. Product feel
 
@@ -44,7 +44,7 @@ Fonts load from Google Fonts with real fallback stacks (already in tokens).
 
 ## 4. Layout and spacing
 
-- 4px base (`--s-1`..`--s-8`). Content max width 1120px, 12-column grid on desktop, single column under 720px. Design mobile first; John should check at 390px.
+- 4px base (`--s-1`..`--s-8`). Content max width 1120px, 12-column grid on desktop, single column under 720px. Design mobile first; check at 390px.
 - Cards: `--surface`, 1px `--border`, `--r-md`, `--shadow-1`. Nested insets use `--surface-2`.
 - Wide content (XDR, rule tables) scrolls inside its own `overflow-x: auto` container. The page never scrolls sideways.
 

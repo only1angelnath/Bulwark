@@ -1,6 +1,6 @@
 # PRD, Scope and Roadmap
 
-Status: draft v1, Dec 15, 2026. Owners: backend owner, John.
+Status: draft v1, Dec 15, 2026.
 
 ## 1. Problem
 
