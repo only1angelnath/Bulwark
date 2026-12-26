@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import {
   AnimatePresence,
@@ -12,6 +12,14 @@ import TabGuide from './TabGuide'
 
 function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // Changes when the person follows a wallet account switch, which rebuilds the page.
+  const [account, setAccount] = useState(0)
+  useEffect(() => {
+    const switched = () => setAccount((n) => n + 1)
+    window.addEventListener('bulwark-switch', switched)
+    return () => window.removeEventListener('bulwark-switch', switched)
+  }, [])
 
   const location = useLocation()
   const reduceMotion = useReducedMotion()
@@ -95,7 +103,7 @@ function DashboardLayout() {
           <TabGuide />
           <AnimatePresence mode="wait">
             <motion.div
-              key={location.pathname}
+              key={`${location.pathname}:${account}`}
               initial={
                 reduceMotion
                   ? false
