@@ -38,7 +38,7 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | HTTP API | `/audit`, `/scan` and `/vault/:id/status` live on testnet | `packages/api` |
 | Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
 | Migration planner | Plans from chain state, builds the next unsigned step; full migration to Strict run on testnet, one-signature transfers rejected in simulation | `scripts/migrate-full.ts`, `deployments/testnet-migration.json` |
-| Web UI | In progress (scan screen calls the live `/scan` API) | `apps/web` |
+| Web UI | Live on testnet: scan, audit, move funds into a vault and send from it | https://bulwark-pq.vercel.app |
 | CLI | `scan`, `audit`, `status`, `plan`, `keygen`, `migrate` on testnet | `packages/cli`, `npm run bulwark -- --help` |
 
 ## Limits (please read)
@@ -46,6 +46,8 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 - Only the account's own authorization becomes post-quantum. A transaction's source account and fee payer still sign with Ed25519 until SDF ships post-quantum signers for classic accounts (Stage 2, target Q1 2027). For classic accounts, the vault is an interim bridge; the Auditor and canary approach stay useful afterwards.
 - In the `Hybrid` phase, signer changes and upgrades need both signatures, but a token transfer still needs only Ed25519. Funds are protected from `Strict` on, so the migration plan ends there by default.
 - Bulwark cannot help if an account key is already compromised.
+- The Auditor's fix transaction is unsigned. Bulwark never signs or sends it, and signing and submitting the one built in the web app has not been tested.
+- `npm audit` reports 4 moderate advisories, from `axios` (via `@stellar/stellar-sdk`) and `semver` (via `@stellar/freighter-api`).
 - Testnet only. Unaudited. Community ML-DSA verifiers and smart-account kits are unaudited too.
 - Scores are risk indicators, not predictions of when quantum attacks arrive. We never claim "quantum-proof".
 
