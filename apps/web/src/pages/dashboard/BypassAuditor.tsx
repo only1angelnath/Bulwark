@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 
 import FixTx from '../../components/dashboard/FixTx'
+import RuleMap from '../../components/dashboard/RuleMap'
 import ContractLookup from '../../components/dashboard/ContractLookup'
 import { getAudit } from '../../lib/api'
 
@@ -172,6 +173,8 @@ function AuditResults({ audit }: { audit: AuditResult }) {
           )
         })}
       </motion.div>
+
+      <RuleMap rules={audit.rules} />
 
       {/* FINDINGS */}
 

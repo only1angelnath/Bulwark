@@ -109,7 +109,7 @@ How Bulwark looks, sounds and is described. Visual tokens and components are in 
 ### One-liners
 
 - **Tagline:** *Don't just add a post-quantum key. Prove it protects you.*
-- **Short:** Quantum-readiness checks and a lockout-proof vault for Stellar.
+- **Short:** Quantum-readiness checks and a vault with on-chain lockout checks for Stellar.
 - **Pitch (20s):** Stellar can now verify ML-DSA signatures. Everyone is building signers. Bulwark checks whether an account can still be bypassed, and gives you a vault that refuses to tighten until the post-quantum path has been proven on chain.
 
 ### Positioning
