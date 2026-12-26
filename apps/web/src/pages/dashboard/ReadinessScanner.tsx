@@ -1,3 +1,4 @@
+import { NextStep, VaultBanner } from '../../components/dashboard/VaultBanner'
 
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
@@ -28,7 +29,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getScanResult } from '../../lib/api'
 
 // ==========================================
@@ -655,6 +656,8 @@ function ReadinessScanner() {
 
       {/* SCAN RESULTS */}
 
+      {result && result.kind === 'classic' && <VaultBanner key={result.address} address={result.address} />}
+
       {result && (
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
@@ -848,11 +851,7 @@ function ReadinessScanner() {
                         <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">
                           {factor.fix}
                         </p>
-                        {factor.fix?.includes('Guard Vault') && (
-                          <Link to={`/dashboard/protect?account=${result.address}`} className="mt-3 inline-block rounded-xl bg-[var(--pq)] px-5 py-3 text-sm font-semibold text-white">
-                            Protect this account →
-                          </Link>
-                        )}
+                        {factor.fix?.includes('Guard Vault') && <NextStep address={result.address} />}
                       </div>
                     )}
                   </div>

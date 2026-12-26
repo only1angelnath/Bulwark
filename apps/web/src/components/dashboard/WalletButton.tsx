@@ -53,7 +53,7 @@ export default function WalletButton() {
           aria-label="Sign out"
           title="Sign out"
           // A full reload also wipes any unlocked keys from memory.
-          onClick={() => { localStorage.setItem('bulwark-signed-out', '1'); window.location.assign('/dashboard') }}
+          onClick={() => { localStorage.setItem('bulwark-signed-out', '1'); Object.keys(localStorage).filter((k) => k.startsWith('bulwark-recovery:')).forEach((k) => localStorage.removeItem(k)); window.location.assign('/dashboard') }}
           className="flex h-11 items-center gap-2 rounded-xl border border-[var(--ink-3)]/20 px-3 text-sm font-medium text-[var(--ink-2)]"
         >
           <LogOut size={18} />

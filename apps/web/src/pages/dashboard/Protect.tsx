@@ -1,23 +1,23 @@
 import '../../lib/polyfill'
 import { Buffer } from 'buffer'
-import { useState, type ReactNode } from 'react'
-import { createRecovery, executePlan, openRecovery, parsePlanRequest, planMigration, sendFromVault, testnetPlanChain, vaultAddress, GUARD_VAULT_WASM_HASH, OLD_VAULT_WASM_HASHES, moveToPqOnly, pqOnlyChain, upgradeVault, type VaultStatus, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
-import { rpc } from '@stellar/stellar-sdk'
+import { useEffect, useState, type ReactNode } from 'react'
+import { createRecovery, depositToVault, executePlan, moveToPqOnly, openRecovery, parsePlanRequest, planMigration, pqOnlyChain, sendFromVault, signerId, toStroops, upgradeVault, type ExternalWallet, type MigrationPlan, type RecoveryKeys } from '@bulwark/core'
+import { getAddress } from '@stellar/freighter-api'
 import { useSearchParams } from 'react-router-dom'
 import { card } from '../../components/dashboard/ContractLookup'
+import Unlock from '../../components/dashboard/Unlock'
 import { connectFreighter } from '../../lib/freighter'
+import { chain, keepUnlocked, lock, rememberFile, server, show, unlockedKeys, useVault } from '../../lib/vault'
 
-const HORIZON = 'https://horizon-testnet.stellar.org'
-const server = new rpc.Server('https://soroban-testnet.stellar.org')
-const chain = testnetPlanChain(server, HORIZON)
 const button = 'rounded-xl bg-[var(--pq)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50'
 const field = 'w-full rounded-xl border border-[var(--ink-3)]/20 bg-[var(--surface-2)] px-4 py-3 text-sm'
-type Asset = { code: string; issuer: string }
 
-const request = (wallet: ExternalWallet, keys: RecoveryKeys) => parsePlanRequest({
-  from: wallet.publicKey(),
+// assets: [] sets the vault up without moving money. The owner chooses the amounts afterwards.
+const request = (from: string, keys: RecoveryKeys) => parsePlanRequest({
+  from,
   pqPublicKey: Buffer.from(keys.main.publicKey).toString('hex'),
   sparePqPublicKey: Buffer.from(keys.spare.publicKey).toString('hex'),
+  assets: [],
 })
 
 function Step({ title, children }: { title: string; children: ReactNode }) {
@@ -30,30 +30,28 @@ export default function Protect() {
   const [wallet, setWallet] = useState<ExternalWallet | null>(null)
   const [keys, setKeys] = useState<RecoveryKeys | null>(null)
   const [plan, setPlan] = useState<MigrationPlan | null>(null)
-  const [assets, setAssets] = useState<Asset[]>([])
   const [pass, setPass] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [again, setAgain] = useState('')
   const [understood, setUnderstood] = useState(false)
+  const [dropWallet, setDropWallet] = useState(false)
+  const [direction, setDirection] = useState<'in' | 'out'>('in')
+  const [chosen, setChosen] = useState('XLM')
+  const [amount, setAmount] = useState('')
+  const [to, setTo] = useState('')
   const [log, setLog] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [send, setSend] = useState({ to: '', amount: '', asset: '' })
 
-  const [code, setCode] = useState<string | null>(null)
-  const [status, setStatus] = useState<VaultStatus | null>(null)
-  const [dropWallet, setDropWallet] = useState(false)
-
-  async function readVault(owner: string) {
-    const id = vaultAddress(owner)
-    const hash = await chain.wasmHash(id)
-    const current = hash ? await chain.vaultStatus(id) : null
-    setCode(hash)
-    setStatus(current)
-    return current
-  }
-  const old = !!code && OLD_VAULT_WASM_HASHES.includes(code)
-  const foreign = !!code && !old && code !== GUARD_VAULT_WASM_HASH
-  const hasKeys = !!status && status.counts.pq > 0
+  const owner = wallet?.publicKey() ?? ''
+  const { view, error: readError, reload } = useVault(owner)
+  const hasKeys = (view?.status?.counts.pq ?? 0) > 0
+  const old = view?.code === 'old'
+  const setup = !!view && !view.protected && (view.code === 'none' || view.code === 'current')
+  const out = old || direction === 'out'
+  const holding = view?.holdings.find((h) => h.code + (h.issuer ?? '') === chosen) ?? view?.holdings[0]
+  const max = holding ? (out ? holding.vault : holding.spendable) : 0n
+  let value = 0n
+  try { value = toStroops(amount) } catch { /* not a valid amount yet */ }
 
   const add = (line: string) => setLog((lines) => [...lines, line])
   async function act(work: () => Promise<void>) {
@@ -63,146 +61,188 @@ export default function Protect() {
     setBusy(false)
   }
 
-  const connect = () => act(async () => {
+  async function connectNow() {
     const connected = await connectFreighter()
     if (wanted && wanted !== connected.publicKey()) {
       throw new Error(`You scanned ${wanted.slice(0, 4)}…${wanted.slice(-4)}. Switch your wallet to that account, then connect again.`)
     }
-    const account = await (await fetch(`${HORIZON}/accounts/${connected.publicKey()}`)).json()
-    setAssets((account.balances ?? []).filter((b: { asset_code?: string }) => b.asset_code).map((b: { asset_code: string; asset_issuer: string }) => ({ code: b.asset_code, issuer: b.asset_issuer })))
-    setSend((s) => ({ ...s, to: connected.publicKey() }))
-    if ((await readVault(connected.publicKey()))?.counts.pq) setSaved(true)
     setWallet(connected)
-  })
-
-  const refresh = async () => {
-    await readVault(wallet!.publicKey())
-    setPlan(await planMigration(chain, request(wallet!, keys!)))
+    setKeys(unlockedKeys(connected.publicKey()))
   }
 
-  const update = () => act(async () => {
-    await upgradeVault(server, vaultAddress(wallet!.publicKey()), { wallet: wallet!, ...keys! })
-    add('Your vault now runs the fixed code.')
-    await refresh()
+  // Connect by itself if this site was already allowed in the wallet.
+  useEffect(() => {
+    if (localStorage.getItem('bulwark-signed-out')) return
+    getAddress().then((reply) => (reply.address ? connectNow() : undefined)).catch((e) => setError(e instanceof Error ? e.message : 'Could not connect.'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function fresh() {
+    const current = unlockedKeys(owner)
+    if (!current) {
+      setKeys(null)
+      throw new Error('Locked after 15 minutes. Unlock again.')
+    }
+    return { wallet: wallet!, ...current }
+  }
+
+  const open = (file: string, passphrase: string, remember: boolean) => act(async () => {
+    const opened = await openRecovery(file, passphrase, owner)
+    const id = signerId(2, Buffer.from(opened.main.publicKey))
+    if (hasKeys && !view?.status?.signers.some((s) => s.id === id)) throw new Error('This file does not belong to this vault.')
+    if (setup) setPlan(await planMigration(chain, request(owner, opened)))
+    if (remember) rememberFile(owner, file)
+    keepUnlocked(owner, opened)
+    setKeys(opened)
   })
 
-  const pqOnly = () => act(async () => {
-    const id = vaultAddress(wallet!.publicKey())
-    await moveToPqOnly(pqOnlyChain(server, id, { wallet: wallet!, ...keys! }, () => chain.vaultStatus(id)), add)
-    await refresh()
-  })
+  // Unlocked earlier in this visit: the setup list still needs loading.
+  const check = () => act(async () => setPlan(await planMigration(chain, request(owner, fresh()))))
 
   const download = () => act(async () => {
-    const file = await createRecovery(wallet!.publicKey(), pass)
+    if (pass !== again) throw new Error('The two passphrases are not the same.')
+    const file = await createRecovery(owner, pass)
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([file], { type: 'application/json' }))
-    link.download = `bulwark-recovery-${wallet!.publicKey().slice(0, 6)}.json`
+    link.download = `bulwark-recovery-${owner.slice(0, 6)}.json`
     link.click()
     URL.revokeObjectURL(link.href)
     setPass('')
-    setSaved(true)
+    setAgain('')
+    add('Recovery file downloaded. Now unlock it below to prove it works.')
   })
 
-  const open = (file: File) => act(async () => {
-    const opened = await openRecovery(await file.text(), pass, wallet!.publicKey())
-    setPass('')
-    setKeys(opened)
-    setPlan(await planMigration(chain, request(wallet!, opened)))
-  })
-
-  const run = () => act(async () => {
-    const result = await executePlan(server, chain, request(wallet!, keys!), { wallet: wallet!, ...keys! }, { log: add })
+  const protect = () => act(async () => {
+    const signers = fresh()
+    const result = await executePlan(server, chain, request(owner, signers), signers, { log: add })
     setPlan(result.plan)
-    add('Done. Your funds are in your vault.')
-    await readVault(wallet!.publicKey())
+    add('Your vault is ready. Now choose how much to move in.')
+    reload()
   })
 
-  const transfer = () => act(async () => {
-    const asset = assets.find((a) => `${a.code}:${a.issuer}` === send.asset)
-    const { hash } = await sendFromVault(server, { vault: vaultAddress(wallet!.publicKey()), to: send.to.trim(), amount: send.amount, asset }, { wallet: wallet!, ...keys! })
-    add(`Sent. Transaction ${hash}`)
+  const move = () => act(async () => {
+    const asset = holding!.issuer ? { code: holding!.code, issuer: holding!.issuer } : undefined
+    const { hash } = out
+      ? await sendFromVault(server, { vault: view!.id, to: to.trim() || owner, amount, asset }, fresh())
+      : await depositToVault(server, { vault: view!.id, amount, asset }, wallet!)
+    add(`${out ? 'Taken out' : 'Moved in'}: ${amount} ${holding!.code}. Transaction ${hash}`)
+    setAmount('')
+    reload()
   })
 
-  const pending = plan?.steps.filter((s) => !s.done) ?? []
+  const update = () => act(async () => {
+    await upgradeVault(server, view!.id, fresh())
+    add('Your vault now runs the fixed code.')
+    reload()
+  })
+
+  const pqOnly = () => act(async () => {
+    await moveToPqOnly(pqOnlyChain(server, view!.id, fresh(), () => chain.vaultStatus(view!.id)), add)
+    reload()
+  })
+
+  const todo = plan?.steps.filter((s) => !s.done) ?? []
 
   return (
     <div className="space-y-5 text-[var(--ink)]">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">Protect my account</h1>
-        <p className="mt-2 text-sm text-[var(--ink-2)]">Move your Testnet funds into a vault that needs your wallet and a post-quantum key. Testnet only. Not independently audited.</p>
+        <p className="mt-2 text-sm text-[var(--ink-2)]">Keep as much as you like in a vault that needs your wallet and a post-quantum key. Testnet only. Not independently audited.</p>
       </header>
 
-      <Step title="1. Connect your wallet">
-        {wallet ? <p className="break-all font-mono text-xs">{wallet.publicKey()}</p>
-          : <button type="button" className={button} disabled={busy} onClick={connect}>Connect Freighter</button>}
-      </Step>
+      {!wallet && (
+        <Step title="Connect your wallet">
+          <p className="text-sm">You need the wallet extension, set to Testnet.</p>
+          <button type="button" className={button} disabled={busy} onClick={() => void act(connectNow)}>Connect Freighter</button>
+        </Step>
+      )}
+      {wallet && !view && !readError && <p className="text-sm">Reading your account…</p>}
+      {readError && <p role="alert" className="text-sm text-red-500">{readError} <button type="button" className="underline" onClick={reload}>Refresh</button></p>}
+      {view?.code === 'foreign' && <p role="alert" className="text-sm text-red-500">The contract at your vault address is not Bulwark code. Do not send money to it.</p>}
 
-      {wallet && !keys && !saved && (
-        <Step title="2. Create your recovery file">
-          <p className="text-sm text-[var(--ink-2)]">It holds your post-quantum keys, locked with a passphrase you choose. Lose the file or forget the passphrase and the money in the vault is gone. Nobody can reset it.</p>
-          <input type="password" className={field} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Choose a passphrase (12 characters or more)" autoComplete="new-password" />
-          <div className="flex flex-wrap items-center gap-4">
-            <button type="button" className={button} disabled={busy || pass.length < 12} onClick={download}>Create and download my file</button>
-            <button type="button" className="text-sm underline" onClick={() => { setPass(''); setSaved(true) }}>I already have a file</button>
-          </div>
+      {view && view.code !== 'none' && view.code !== 'foreign' && (
+        <Step title="Your money">
+          <table className="w-full text-left text-sm">
+            <thead><tr className="text-[var(--ink-3)]"><th className="py-1">Asset</th><th>In wallet</th><th>In vault</th></tr></thead>
+            <tbody>{view.holdings.map((h) => <tr key={h.code + h.issuer}><td className="py-1 font-semibold">{h.code}</td><td>{show(h.wallet)}</td><td>{show(h.vault)}</td></tr>)}</tbody>
+          </table>
+          <p className="break-all font-mono text-xs text-[var(--ink-3)]">Vault {view.id}</p>
         </Step>
       )}
 
-      {wallet && !keys && saved && (
-        <Step title="3. Open your file to check it works">
-          <p className="text-sm text-[var(--ink-2)]">Your file is in your Downloads folder, named bulwark-recovery-…json. Type your passphrase, then press the button and pick that file.</p>
-          <input type="password" className={field} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Type your passphrase again" autoComplete="current-password" />
-          <label className={`${button} inline-block ${busy || pass.length < 12 ? 'opacity-50' : 'cursor-pointer'}`}>
-            {busy ? 'Opening…' : 'Choose my recovery file'}
-            <input type="file" accept=".json,application/json" className="sr-only" disabled={busy || pass.length < 12} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f) }} />
-          </label>
-          {!hasKeys && <button type="button" className="block text-sm underline" onClick={() => { setPass(''); setSaved(false) }}>Back</button>}
-          {hasKeys && <p className="text-sm text-[var(--ink-2)]">This account already has a vault, so use the file you made for it. A new file would not work.</p>}
+      {setup && !hasKeys && !keys && (
+        <Step title="1. Create your recovery file">
+          <p className="text-sm text-[var(--ink-2)]">It holds your post-quantum keys. Lose the file or forget the passphrase and the money in the vault is gone. Already have one? Skip to unlocking.</p>
+          <input type="password" className={field} value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Choose a passphrase (12 characters or more)" autoComplete="new-password" />
+          <input type="password" className={field} value={again} onChange={(e) => setAgain(e.target.value)} placeholder="Repeat the passphrase" autoComplete="new-password" />
+          <button type="button" className={button} disabled={busy || pass.length < 12} onClick={download}>Create and download my file</button>
+        </Step>
+      )}
+
+      {wallet && view && view.code !== 'foreign' && !keys && (setup || old || out) && (
+        <Step title={setup ? '2. Unlock your recovery file' : 'Unlock to take money out'}>
+          <Unlock key={owner} owner={owner} busy={busy} onOpen={open} />
+          {view.protected && <button type="button" className="text-sm underline" onClick={() => setDirection('in')}>Back to moving money in</button>}
+        </Step>
+      )}
+
+      {setup && keys && (
+        <Step title="3. Set up your vault">
+          {!plan && <button type="button" className={button} disabled={busy} onClick={check}>Show what will happen</button>}
+          {plan?.blockers.map((b) => <p key={b} className="text-sm text-red-500">{b}</p>)}
+          {plan && (
+            <>
+              <ol className="list-decimal space-y-1 pl-5 text-sm">{todo.map((s) => <li key={s.title}>{s.title}</li>)}</ol>
+              <p className="text-sm text-[var(--ink-2)]">No money moves yet. Your wallet will ask you to approve several times. If it stops, press the button again.</p>
+              <label className="flex gap-2 text-sm"><input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />I saved my recovery file and passphrase. I know some steps cannot be undone.</label>
+              <button type="button" className={button} disabled={busy || !understood || plan.blockers.length > 0} onClick={protect}>{busy ? 'Working…' : 'Set up my vault'}</button>
+            </>
+          )}
         </Step>
       )}
 
       {keys && old && (
         <Step title="Update your vault (security fix)">
-          <p className="text-sm">Your vault runs older code, where the recovery file alone could move funds. Updating needs your approval and keeps your money where it is.</p>
+          <p className="text-sm">Your vault runs older code, where the recovery file alone could move money. Updating keeps your money where it is.</p>
           <button type="button" className={button} disabled={busy} onClick={update}>{busy ? 'Working…' : 'Update my vault'}</button>
         </Step>
       )}
-      {keys && foreign && <p role="alert" className="text-sm text-red-500">The contract at your vault address is not Bulwark code. Do not send funds to it.</p>}
 
-      {plan && pending.length > 0 && (
-        <Step title="4. Check what will happen">
-          {plan.blockers.map((b) => <p key={b} className="text-sm text-red-500">{b}</p>)}
-          <ol className="list-decimal space-y-1 pl-5 text-sm">{pending.map((s) => <li key={s.title}>{s.title}</li>)}</ol>
-          <p className="text-sm text-[var(--ink-2)]">Freighter will ask you to approve several times. Keep this page open. If it stops, press the button again.</p>
-          <label className="flex gap-2 text-sm"><input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />I saved my recovery file and passphrase. I know some steps cannot be undone.</label>
-          <button type="button" className={button} disabled={busy || !understood || plan.blockers.length > 0} onClick={run}>{busy ? 'Working…' : 'Protect my account'}</button>
-        </Step>
-      )}
-
-      {keys && plan && !foreign && pending.length === 0 && (
-        <Step title="Send from your vault">
-          <p className="break-all font-mono text-xs">{vaultAddress(wallet!.publicKey())}</p>
-          <select className={field} value={send.asset} onChange={(e) => setSend({ ...send, asset: e.target.value })}>
-            <option value="">XLM</option>
-            {assets.map((a) => <option key={`${a.code}:${a.issuer}`} value={`${a.code}:${a.issuer}`}>{a.code}</option>)}
+      {view && holding && (view.protected || old) && (
+        <Step title={out ? 'Take money out of the vault' : 'Move money into the vault'}>
+          {!old && (
+            <div className="flex gap-2">
+              {(['in', 'out'] as const).map((d) => (
+                <button key={d} type="button" aria-pressed={direction === d} onClick={() => { setDirection(d); setAmount('') }} className={`rounded-xl px-4 py-2 text-sm font-semibold ${direction === d ? 'bg-[var(--pq)] text-white' : 'bg-[var(--surface-2)]'}`}>{d === 'in' ? 'Move in' : 'Take out'}</button>
+              ))}
+            </div>
+          )}
+          <select className={field} value={chosen} onChange={(e) => { setChosen(e.target.value); setAmount('') }}>
+            {view.holdings.map((h) => <option key={h.code + h.issuer} value={h.code + (h.issuer ?? '')}>{h.code}</option>)}
           </select>
-          <input className={field} value={send.amount} onChange={(e) => setSend({ ...send, amount: e.target.value })} placeholder="Amount" inputMode="decimal" />
-          <input className={field} value={send.to} onChange={(e) => setSend({ ...send, to: e.target.value })} placeholder="Send to (G-address). Starts as your own wallet" />
-          <button type="button" className={button} disabled={busy || !send.amount || !send.to} onClick={transfer}>{busy ? 'Working…' : 'Send'}</button>
+          <div className="flex gap-2">
+            <input className={field} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount" inputMode="decimal" />
+            <button type="button" className="rounded-xl bg-[var(--surface-2)] px-4 text-sm font-semibold" onClick={() => setAmount(show(max))}>Max</button>
+          </div>
+          <p className="text-xs text-[var(--ink-3)]">Available: {show(max)} {holding.code}{value > max && <span className="text-red-500"> (that is more than you have)</span>}</p>
+          {out && <input className={field} value={to} onChange={(e) => setTo(e.target.value)} placeholder="Send to: leave empty for your own wallet" />}
+          {!out && <p className="text-xs text-[var(--ink-3)]">Only move money in if you still have your recovery file and passphrase: you need both to take it out.</p>}
+          {(!out || keys) && <button type="button" className={button} disabled={busy || value <= 0n || value > max} onClick={move}>{busy ? 'Working…' : out ? 'Take out' : 'Move in'}</button>}
         </Step>
       )}
 
-      {keys && status?.phase === 'Strict' && code === GUARD_VAULT_WASM_HASH && (
+      {keys && view?.protected && view.status?.phase === 'Strict' && (
         <details className={card}>
           <summary className="cursor-pointer font-semibold">Advanced: switch to PqOnly (optional, most people should not)</summary>
           <div className="mt-3 space-y-3 text-sm">
-            <p>Today a payment needs your wallet and your post-quantum key. In PqOnly the post-quantum key alone is enough, so <strong>anyone who gets your recovery file and passphrase can take the money</strong>. It helps only if you expect to lose your wallet. It cannot be undone.</p>
+            <p>In PqOnly the post-quantum key alone is enough, so <strong>anyone who gets your recovery file and passphrase can take the money</strong>. It cannot be undone.</p>
             <label className="flex gap-2"><input type="checkbox" checked={dropWallet} onChange={(e) => setDropWallet(e.target.checked)} />I understand my wallet will no longer protect this vault.</label>
             <button type="button" className={button} disabled={busy || !dropWallet} onClick={pqOnly}>{busy ? 'Working…' : 'Switch to PqOnly'}</button>
           </div>
         </details>
       )}
 
+      {keys && <button type="button" className="text-sm underline" onClick={() => { lock(); setKeys(null); setPlan(null) }}>Lock my keys now</button>}
       {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
       {log.length > 0 && <ul className={`${card} space-y-1 break-all font-mono text-xs`}>{log.map((l, i) => <li key={i}>{l}</li>)}</ul>}
     </div>

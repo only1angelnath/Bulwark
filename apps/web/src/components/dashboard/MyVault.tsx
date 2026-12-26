@@ -73,7 +73,7 @@ export default function MyVault() {
           <ul className="flex flex-wrap gap-4 text-lg font-semibold">{balances.map((b) => <li key={b}>{b}</li>)}</ul>
         </>
       )}
-      {owner && exists !== null && <Link to="/dashboard/protect" className="inline-block rounded-xl bg-[var(--pq)] px-5 py-3 text-sm font-semibold text-white">{exists ? 'Send from my vault' : 'Create my vault'}</Link>}
+      {owner && exists !== null && <Link to="/dashboard/protect" className="inline-block rounded-xl bg-[var(--pq)] px-5 py-3 text-sm font-semibold text-white">{exists ? 'Add or take out' : 'Create my vault'}</Link>}
       {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
     </section>
   )

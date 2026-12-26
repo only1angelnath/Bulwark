@@ -1,6 +1,6 @@
 /** Sends a token out of a vault. Both the wallet and the ML-DSA key sign exactly this transfer. */
 import { Address, Asset, Networks, Operation, StrKey, TransactionBuilder, nativeToScVal, rpc, xdr } from "@stellar/stellar-sdk";
-import { signAndSend, type VaultSigners } from "./signing.js";
+import { signAndSend, type VaultSigners, type Wallet } from "./signing.js";
 
 export function toStroops(amount: string): bigint {
   const m = /^(\d{1,12})(?:\.(\d{1,7}))?$/.exec(amount.trim());
@@ -26,4 +26,27 @@ export async function sendFromVault(server: rpc.Server, req: VaultSend, signers:
     unsignedXdr: (await build(sim.result.auth)).toXDR(), wallet: signers.wallet,
     vault: { id: req.vault, allow, lane: "vault-both", signers },
   });
+}
+
+/** Wallet to vault. Only the wallet signs, so no recovery file is needed. */
+export async function depositToVault(server: rpc.Server, req: Omit<VaultSend, "to">, wallet: Wallet): Promise<{ hash: string }> {
+  if (!StrKey.isValidContract(req.vault)) throw new Error("That is not a vault address.");
+  const asset = req.asset ? new Asset(req.asset.code, req.asset.issuer) : Asset.native();
+  const token = asset.contractId(Networks.TESTNET);
+  const value = toStroops(req.amount);
+  const build = async (op: xdr.Operation) =>
+    new TransactionBuilder(await server.getAccount(wallet.publicKey()), { fee: "100000", networkPassphrase: Networks.TESTNET })
+      .addOperation(op).setTimeout(300).build();
+  try {
+    await server.getContractInstance(token);
+  } catch (e) {
+    if ((e as { code?: number }).code !== 404) throw e;
+    // First use of this asset in a contract: create its token contract.
+    await signAndSend(server, { unsignedXdr: (await build(Operation.createStellarAssetContract({ asset }))).toXDR(), wallet });
+  }
+  const args = [new Address(wallet.publicKey()).toScVal(), new Address(req.vault).toScVal(), nativeToScVal(value, { type: "i128" })];
+  const call = (auth?: xdr.SorobanAuthorizationEntry[]) => Operation.invokeContractFunction({ contract: token, function: "transfer", args, ...(auth ? { auth } : {}) });
+  const sim = await server.simulateTransaction(await build(call()));
+  if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) throw new Error("The transfer was rejected. Check your balance.");
+  return signAndSend(server, { unsignedXdr: (await build(call(sim.result.auth))).toXDR(), wallet });
 }
