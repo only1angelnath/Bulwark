@@ -72,7 +72,7 @@ export default function GuardVault() {
       title="Guard Vault"
       intro="Live phase and signers of a deployed vault. Your own vault loads by itself; you can also look up any other."
       action="Read vault"
-      example="CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ"
+      example="CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU"
       load={getVaultStatus}
     >
       {(vault) => (
