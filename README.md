@@ -38,12 +38,12 @@ Built for **Stellar Hacks: Full Orbit** (Dec 14-29, 2026). All code was written 
 
 ## What it does
 
-| Tool | What you get |
-|---|---|
-| **Scanner** | Paste a G address: an explained quantum-risk score from its signers, thresholds, assets and migration options |
-| **Bypass Auditor** | Paste a smart account: every rule that authorizes an action without ML-DSA, with a suggested fix and, where removal leaves an ML-DSA rule behind, an unsigned fix transaction |
-| **Guard Vault** | A contract account that only tightens after an ML-DSA key has signed on chain and a timelock has passed |
-| **Protect account** | Move testnet funds into a vault and send from it, with your wallet, no terminal |
+| Tool                      | What you get                                                                                                                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scanner**         | Paste a G address: an explained quantum-risk score from its signers, thresholds, assets and migration options                                                                 |
+| **Bypass Auditor**  | Paste a smart account: every rule that authorizes an action without ML-DSA, with a suggested fix and, where removal leaves an ML-DSA rule behind, an unsigned fix transaction |
+| **Guard Vault**     | A contract account that only tightens after an ML-DSA key has signed on chain and a timelock has passed                                                                       |
+| **Protect account** | Move testnet funds into a vault and send from it, with your wallet, no terminal                                                                                               |
 
 ## Architecture
 
@@ -75,43 +75,43 @@ The phase only moves forward. In `Hybrid`, a transfer still needs only the walle
 
 ## Bypass Auditor rules
 
-| Rule | Severity | Finds |
-|---|---|---|
-| BYP-001 | Critical | A rule that needs no ML-DSA signer |
-| BYP-002 | High | A threshold that can be met without the ML-DSA signer |
-| BYP-003 | Critical | No lasting administrative rule with ML-DSA |
-| BYP-004 | Moderate | The ML-DSA rule expires |
-| BYP-005 | High | An unrecognised ML-DSA verifier |
+| Rule    | Severity | Finds                                                 |
+| ------- | -------- | ----------------------------------------------------- |
+| BYP-001 | Critical | A rule that needs no ML-DSA signer                    |
+| BYP-002 | High     | A threshold that can be met without the ML-DSA signer |
+| BYP-003 | Critical | No lasting administrative rule with ML-DSA            |
+| BYP-004 | Moderate | The ML-DSA rule expires                               |
+| BYP-005 | High     | An unrecognised ML-DSA verifier                       |
 
 ## Status
 
 Updated only with what is verified. Anything not "Working on testnet" is not claimed. Details and transaction links: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
-| Component | Status | Evidence |
-|---|---|---|
-| Guard Vault contract | Working on testnet | [CAFEQFQG…](https://lab.stellar.org/r/testnet/contract/CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU) |
-| Hybrid verify (Ed25519 + ML-DSA-65) | Working on testnet | [`3f1cc9f9e2…`](https://stellar.expert/explorer/testnet/tx/3f1cc9f9e23ee8a71592ff9d77bd494d069f9aafd9f29b9ad606c96ad0d77c17) |
-| Canary + timelock flow | Working on testnet | canary [`7b6066181e…`](https://stellar.expert/explorer/testnet/tx/7b6066181e013a6287df8286b9f46df2e5c16ef0cbfaa0cf683856280d514461), finalize [`9db034800e…`](https://stellar.expert/explorer/testnet/tx/9db034800efaec617ab3235fcc15e55cad9b7a6be22694adff5e416afd5c2a03) |
-| Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
-| Lockout guard | Unit tests only | `cargo test -p guard-vault` |
-| Scanner | Working for classic (G) accounts on testnet (unit-tested; 7 testnet fixture accounts) | `scripts/scanner-fixtures.ts`, `deployments/testnet-scanner.json` |
-| HTTP API | `/audit`, `/scan` and `/vault/:id/status` live on testnet | `packages/api` |
-| Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
-| Migration planner | Plans from chain state, builds the next unsigned step; full migration to Strict run on testnet, one-signature transfers rejected in simulation | `scripts/migrate-full.ts`, `deployments/testnet-migration.json` |
-| Web UI | Live on testnet: scan, audit, move funds into a vault and send from it | https://bulwark-pq.vercel.app |
-| CLI | `scan`, `audit`, `status`, `plan`, `keygen`, `migrate` on testnet | `packages/cli`, `npm run bulwark -- --help` |
+| Component                                  | Status                                                                                                                                         | Evidence                                                                                                                                                                                                                                                                       |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Guard Vault contract                       | Working on testnet                                                                                                                             | [CAFEQFQG…](https://lab.stellar.org/r/testnet/contract/CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU)                                                                                                                                                               |
+| Hybrid verify (Ed25519 + ML-DSA-65)        | Working on testnet                                                                                                                             | [`3f1cc9f9e2…`](https://stellar.expert/explorer/testnet/tx/3f1cc9f9e23ee8a71592ff9d77bd494d069f9aafd9f29b9ad606c96ad0d77c17)                                                                                                                                                 |
+| Canary + timelock flow                     | Working on testnet                                                                                                                             | canary [`7b6066181e…`](https://stellar.expert/explorer/testnet/tx/7b6066181e013a6287df8286b9f46df2e5c16ef0cbfaa0cf683856280d514461), finalize [`9db034800e…`](https://stellar.expert/explorer/testnet/tx/9db034800efaec617ab3235fcc15e55cad9b7a6be22694adff5e416afd5c2a03) |
+| Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs)                                                                                            | `docs/EVIDENCE.md`, unit tests                                                                                                                                                                                                                                               |
+| Lockout guard                              | Unit tests only                                                                                                                                | `cargo test -p guard-vault`                                                                                                                                                                                                                                                  |
+| Scanner                                    | Working for classic (G) accounts on testnet (unit-tested; 7 testnet fixture accounts)                                                          | `scripts/scanner-fixtures.ts`, `deployments/testnet-scanner.json`                                                                                                                                                                                                          |
+| HTTP API                                   | `/audit`, `/scan` and `/vault/:id/status` live on testnet                                                                                | `packages/api`                                                                                                                                                                                                                                                               |
+| Bypass Auditor                             | Working on testnet (4 fixture accounts, read-only)                                                                                             | `deployments/testnet-audit.json`, `npm run audit:testnet`                                                                                                                                                                                                                  |
+| Migration planner                          | Plans from chain state, builds the next unsigned step; full migration to Strict run on testnet, one-signature transfers rejected in simulation | `scripts/migrate-full.ts`, `deployments/testnet-migration.json`                                                                                                                                                                                                            |
+| Web UI                                     | Live on testnet: scan, audit, move funds into a vault and send from it                                                                         | https://bulwark-pq.vercel.app                                                                                                                                                                                                                                                  |
+| CLI                                        | `scan`, `audit`, `status`, `plan`, `keygen`, `migrate` on testnet                                                                  | `packages/cli`, `npm run bulwark -- --help`                                                                                                                                                                                                                                |
 
 ## Deployed on testnet
 
 > **Security fix, Dec 25:** a `record_canary` call could cover other calls with the ML-DSA signature alone. The contract and runs below use the fixed code.
 
-| Item | ID / hash |
-|---|---|
-| Guard Vault contract | [`CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU`](https://lab.stellar.org/r/testnet/contract/CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU) |
-| Wasm sha256 | `f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e` |
-| Canary tx (ML-DSA alone) | [`7b6066181e…`](https://stellar.expert/explorer/testnet/tx/7b6066181e013a6287df8286b9f46df2e5c16ef0cbfaa0cf683856280d514461) |
-| Finalize to Hybrid tx | [`9db034800e…`](https://stellar.expert/explorer/testnet/tx/9db034800efaec617ab3235fcc15e55cad9b7a6be22694adff5e416afd5c2a03) |
-| Hybrid-signed tx (both signatures) | [`3f1cc9f9e2…`](https://stellar.expert/explorer/testnet/tx/3f1cc9f9e23ee8a71592ff9d77bd494d069f9aafd9f29b9ad606c96ad0d77c17) |
+| Item                               | ID / hash                                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Guard Vault contract               | [`CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU`](https://lab.stellar.org/r/testnet/contract/CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU) |
+| Wasm sha256                        | `f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e`                                                                                               |
+| Canary tx (ML-DSA alone)           | [`7b6066181e…`](https://stellar.expert/explorer/testnet/tx/7b6066181e013a6287df8286b9f46df2e5c16ef0cbfaa0cf683856280d514461)                                     |
+| Finalize to Hybrid tx              | [`9db034800e…`](https://stellar.expert/explorer/testnet/tx/9db034800efaec617ab3235fcc15e55cad9b7a6be22694adff5e416afd5c2a03)                                     |
+| Hybrid-signed tx (both signatures) | [`3f1cc9f9e2…`](https://stellar.expert/explorer/testnet/tx/3f1cc9f9e23ee8a71592ff9d77bd494d069f9aafd9f29b9ad606c96ad0d77c17)                                     |
 
 ## Quick start
 
@@ -153,10 +153,6 @@ npm run build -w @bulwark/core && npm test   # TypeScript
 ## Docs
 
 [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Evidence](docs/EVIDENCE.md) · [Design](docs/DESIGN.md) · [Security](SECURITY.md) · [Attribution](NOTICE.md)
-
-## Team
-
-Backend and contracts: Angelnath ([@only1angelnath](https://github.com/only1angelnath), payee). Frontend: John.
 
 ## License
 
