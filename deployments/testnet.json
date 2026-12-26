@@ -1,12 +1,12 @@
 {
   "network": "testnet",
-  "contractId": "CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ",
-  "alias": "bulwark-vault-2",
+  "contractId": "CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU",
+  "alias": "bulwark-vault-fixed",
   "wasmSha256": "f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e",
   "wasmBytes": 17482,
   "ownerAddress": "GB6FJMRNSBQY6OOTILLK53AVUQF6DTQFIDNOISO3TMH366BB3XZ576IG",
   "ctx": "bulwark/v1",
   "timelockLedgers": 20,
-  "deployedAt": "2026-12-21T22:05:09Z",
+  "deployedAt": "2026-12-26T12:55:58Z",
   "exampleContractWasmSha256": "82f64890a306a2af35e1460c09307629ee3957fd4ac46fe9e0dd90ff3f98faa1"
 }

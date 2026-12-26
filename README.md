@@ -89,9 +89,9 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 
 | Component | Status | Evidence |
 |---|---|---|
-| Guard Vault contract | Working on testnet | [CAZEAHXX…](https://lab.stellar.org/r/testnet/contract/CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ) |
-| Hybrid verify (Ed25519 + ML-DSA-65) | Working on testnet | [`54f738da3f…`](https://stellar.expert/explorer/testnet/tx/54f738da3f1101d6e91a598e6e518de59ee448079488c5e58cd76410d1046291) |
-| Canary + timelock flow | Working on testnet | canary [`26586e0d8f…`](https://stellar.expert/explorer/testnet/tx/26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea), finalize [`d4ce0e85db…`](https://stellar.expert/explorer/testnet/tx/d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5) |
+| Guard Vault contract | Working on testnet | [CAFEQFQG…](https://lab.stellar.org/r/testnet/contract/CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU) |
+| Hybrid verify (Ed25519 + ML-DSA-65) | Working on testnet | [`3f1cc9f9e2…`](https://stellar.expert/explorer/testnet/tx/3f1cc9f9e23ee8a71592ff9d77bd494d069f9aafd9f29b9ad606c96ad0d77c17) |
+| Canary + timelock flow | Working on testnet | canary [`7b6066181e…`](https://stellar.expert/explorer/testnet/tx/7b6066181e013a6287df8286b9f46df2e5c16ef0cbfaa0cf683856280d514461), finalize [`9db034800e…`](https://stellar.expert/explorer/testnet/tx/9db034800efaec617ab3235fcc15e55cad9b7a6be22694adff5e416afd5c2a03) |
 | Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
 | Lockout guard | Unit tests only | `cargo test -p guard-vault` |
 | Scanner | Working for classic (G) accounts on testnet (unit-tested; 7 testnet fixture accounts) | `scripts/scanner-fixtures.ts`, `deployments/testnet-scanner.json` |
@@ -103,15 +103,15 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 
 ## Deployed on testnet
 
-> **Security fix, Dec 25:** a `record_canary` call could cover other calls with the ML-DSA signature alone. New vaults use the fixed code (`f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e`). The contract and runs listed here use the earlier code.
+> **Security fix, Dec 25:** a `record_canary` call could cover other calls with the ML-DSA signature alone. The contract and runs below use the fixed code.
 
 | Item | ID / hash |
 |---|---|
-| Guard Vault contract | [`CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ`](https://lab.stellar.org/r/testnet/contract/CAZEAHXXLJHEAM2JK5MNPUIW4ZNPBZF64LUY2YOXK7FSMMEKCSAEXCJZ) |
-| Wasm sha256 | `82f64890a306a2af35e1460c09307629ee3957fd4ac46fe9e0dd90ff3f98faa1` |
-| Canary tx (ML-DSA alone) | [`26586e0d8f…`](https://stellar.expert/explorer/testnet/tx/26586e0d8f189f4f3ccf6604b77e32f1d7978d72aaa660e26f9bb2e3c04e75ea) |
-| Finalize to Hybrid tx | [`d4ce0e85db…`](https://stellar.expert/explorer/testnet/tx/d4ce0e85dbf412dec95d29f7f033355c999911ad8a50d765fac0017b03197ad5) |
-| Hybrid-signed tx (both signatures) | [`54f738da3f…`](https://stellar.expert/explorer/testnet/tx/54f738da3f1101d6e91a598e6e518de59ee448079488c5e58cd76410d1046291) |
+| Guard Vault contract | [`CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU`](https://lab.stellar.org/r/testnet/contract/CAFEQFQGKVA5FSCLVRUJX5UUEYEKWHYJYVYCWCFFDFULG63Z6VWWZHHU) |
+| Wasm sha256 | `f66153f1323a7c3b2e2a5b3d41e64d6cc9dd365a1ea6ab973d04244d2d8c0d7e` |
+| Canary tx (ML-DSA alone) | [`7b6066181e…`](https://stellar.expert/explorer/testnet/tx/7b6066181e013a6287df8286b9f46df2e5c16ef0cbfaa0cf683856280d514461) |
+| Finalize to Hybrid tx | [`9db034800e…`](https://stellar.expert/explorer/testnet/tx/9db034800efaec617ab3235fcc15e55cad9b7a6be22694adff5e416afd5c2a03) |
+| Hybrid-signed tx (both signatures) | [`3f1cc9f9e2…`](https://stellar.expert/explorer/testnet/tx/3f1cc9f9e23ee8a71592ff9d77bd494d069f9aafd9f29b9ad606c96ad0d77c17) |
 
 ## Quick start
 

@@ -27,7 +27,7 @@ export interface ClassicAccount {
 const POINTS = { single: 35, weakMultisig: 20, clawback: 5, authRequired: 5, noMigration: 10 };
 const MAX_ISSUERS = 20;
 // Measured testnet minimum resource fees in stroops (docs/EVIDENCE.md): add_signer, canary, begin_tighten, finalize_tighten.
-export const MEASURED_STEP_FEES_STROOPS = [20055118, 1141119, 1061234, 12467];
+export const MEASURED_STEP_FEES_STROOPS = [2158783, 139152, 123899, 12266];
 const estimatedFeeXlm = () => (MEASURED_STEP_FEES_STROOPS.reduce((a, b) => a + b, 0) / 1e7).toFixed(2);
 
 const short = (s: string) => (s.length > 14 ? `${s.slice(0, 6)}...${s.slice(-6)}` : s);

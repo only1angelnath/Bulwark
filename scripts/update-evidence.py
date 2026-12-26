@@ -60,47 +60,22 @@ Fee and CPU numbers come from the enforcing simulation of each transaction. Tx b
 
 - Steps 5 and 6 were rejected by the real `__check_auth` in **enforcing simulation**; there is no failed transaction on chain for them. The host reports both as the generic `Error(Auth, InvalidAction)`, so the error text alone does not say why each was refused; the control above and the unit tests do. The unit tests in `contracts/guard-vault/src/test.rs` cover the same cases.
 - The lockout guard (refusing removals that would make the account unusable) is covered by unit tests, not yet by an on-chain transaction.
-- Fees: step 1 is the first `add_signer` on this Wasm, so it also pays one-time rent that extends the contract instance and the Wasm code (about 60 days); `npm run tx-fee -- <hash>` shows the breakdown. Estimated minimum resource fee: step 1 {xlm(rows[1].get('minResourceFee'))} XLM, step 7 {xlm(rows[7].get('minResourceFee'))} XLM (mostly rent for the new signer entry). Testnet fee settings can differ from mainnet.
+- Fees: `npm run tx-fee -- <hash>` shows the breakdown. Estimated minimum resource fee: step 1 {xlm(rows[1].get('minResourceFee'))} XLM, step 7 {xlm(rows[7].get('minResourceFee'))} XLM (mostly rent for the new signer entry). Testnet fee settings can differ from mainnet.
 - Testnet fee settings can differ from mainnet. Only the account's own authorization is post-quantum; the transaction source and fee payer still sign with Ed25519.
 """
 (root / "docs/EVIDENCE.md").write_text(doc)
 
 # ---- README tables ----
+# new README layout: swap the old contract, wasm and transaction ids for the new ones
 r = root / "README.md"; s = r.read_text()
-status = f"""## Honest status
-
-Updated only with what is verified. Anything not "Working on testnet" is not claimed. Details and transaction links: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
-
-| Component | Status | Evidence |
-|---|---|---|
-| Guard Vault contract | Working on testnet | [{dep['contractId'][:8]}…]({lab}) |
-| Hybrid verify (Ed25519 + ML-DSA-65) | Working on testnet | {tx(rows[7]['txHash'])} |
-| Canary + timelock flow | Working on testnet | canary {tx(rows[2]['txHash'])}, finalize {tx(rows[4]['txHash'])} |
-| Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs) | `docs/EVIDENCE.md`, unit tests |
-| Lockout guard | Unit tests only | `cargo test -p guard-vault` |
-| Scanner | Working for classic (G) accounts on testnet (unit-tested; 7 testnet fixture accounts) | `scripts/scanner-fixtures.ts`, `deployments/testnet-scanner.json` |
-| HTTP API | `/audit`, `/scan` and `/vault/:id/status` live on testnet | `packages/api` |
-| Bypass Auditor | Working on testnet (4 fixture accounts, read-only) | `deployments/testnet-audit.json`, `npm run audit:testnet` |
-| Migration planner | Plans from chain state, builds the next unsigned step; full migration to Strict run on testnet, one-signature transfers rejected in simulation | `scripts/migrate-full.ts`, `deployments/testnet-migration.json` |
-| Web UI | In progress (scan screen calls the live `/scan` API) | `apps/web` |
-| CLI | `scan`, `audit`, `status`, `plan`, `keygen`, `migrate` on testnet | `packages/cli`, `npm run bulwark -- --help` |
-
-"""
-deployed = f"""## Deployed on testnet
-
-| Item | ID / hash |
-|---|---|
-| Guard Vault contract | [`{dep['contractId']}`]({lab}) |
-| Wasm sha256 | `{dep['wasmSha256']}` |
-| Canary tx (ML-DSA alone) | {tx(rows[2]['txHash'])} |
-| Finalize to Hybrid tx | {tx(rows[4]['txHash'])} |
-| Hybrid-signed tx (both signatures) | {tx(rows[7]['txHash'])} |
-
-"""
-def swap(text, start, end, new):
-    i, j = text.index(start), text.index(end)
-    return text[:i] + new + text[j:]
-s = swap(s, "## Honest status", "## Limits", status)
-s = swap(s, "## Deployed on testnet", "## Repository map", deployed)
+section = s[s.index("## Deployed on testnet"):]
+section = section[:section.index("\n## ", 5)]
+old_id = re.search(r"C[A-Z2-7]{55}", section).group(0)
+old_wasm = re.search(r"Wasm sha256 \| `([0-9a-f]{64})`", section).group(1)
+old_tx = [re.search(label + r"[^\n]*?/tx/([0-9a-f]{64})", section).group(1) for label in ("Canary tx", "Finalize to Hybrid tx", "Hybrid-signed tx")]
+for old, n in zip(old_tx, (2, 4, 7)):
+    s = s.replace(old, rows[n]["txHash"]).replace(old[:10] + "…", rows[n]["txHash"][:10] + "…")
+s = s.replace(old_id, dep["contractId"]).replace(old_id[:8] + "…", dep["contractId"][:8] + "…").replace(old_wasm, dep["wasmSha256"])
+s = re.sub(r"> \*\*Security fix, Dec 25:\*\*[^\n]*", "> **Security fix, Dec 25:** a `record_canary` call could cover other calls with the ML-DSA signature alone. The contract and runs below use the fixed code.", s)
 r.write_text(s)
 print("wrote docs/EVIDENCE.md and updated README.md")
