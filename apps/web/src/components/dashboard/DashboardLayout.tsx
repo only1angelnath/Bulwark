@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import {
   AnimatePresence,
@@ -9,6 +9,7 @@ import {
 import DashboardSidebar from './DashboardSidebar'
 import DashboardNavbar from './DashboardNavbar'
 import TabGuide from './TabGuide'
+import Loader from '../Loader'
 
 function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -125,7 +126,9 @@ function DashboardLayout() {
                 ease: [0.2, 0.7, 0.2, 1],
               }}
             >
-              <Outlet />
+              <Suspense fallback={<Loader variant="splash-inline" />}>
+                <Outlet />
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>

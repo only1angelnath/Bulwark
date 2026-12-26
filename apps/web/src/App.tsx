@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 
+import Loader from './components/Loader'
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 import DashboardLayout from './components/dashboard/DashboardLayout'
 const Overview = lazy(() => import('./pages/dashboard/Overview'))
@@ -21,10 +22,14 @@ function Scanner() {
   return <ReadinessScanner key={search} />
 }
 
+function PageLoader() {
+  return <Loader variant={useLocation().pathname === '/' ? 'splash-dark' : ''} />
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}>
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* Landing page */}
         <Route path="/" element={<LandingPage />} />

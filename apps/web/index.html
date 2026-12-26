@@ -12,13 +12,25 @@
     <meta name="theme-color" content="#F4F2EA" />
 
     <!-- FAVICON: Add your favicon here -->
-    <link rel="icon" type="image/svg+xml" href="../web/src/components/imges/blulogo.png" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
 
     <title>Bulwark — Quantum-readiness for Stellar</title>
+    <style>
+      body { margin: 0; background: #F6F4EF; }
+      .splash { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #F6F4EF; }
+      .splash-dark { background: #0E1116; }
+      .splash-inline { min-height: 50vh; background: transparent; }
+      .splash img { width: 72px; height: 72px; animation: splash-pulse 1.2s ease-in-out infinite alternate; }
+      @keyframes splash-pulse { from { opacity: .45; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .splash img { animation: none; } }
+    </style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="splash" role="status" aria-label="Loading Bulwark"><img src="/brand/favicon.svg" alt="" /></div>
+    </div>
+    <script src="/splash.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
