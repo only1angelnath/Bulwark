@@ -142,4 +142,4 @@ Backend and contracts: Angelnath ([@only1angelnath](https://github.com/only1ange
 
 ## License
 
-License: TBD.
+Apache-2.0, see `LICENSE`.
