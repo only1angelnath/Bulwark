@@ -56,7 +56,7 @@ export default function WalletButton() {
     if (address) return navigate(`/dashboard/scanner?address=${address}`)
 
     const installed = await isConnected()
-    if (!installed.isConnected) return setNote('Freighter not found. Install it from freighter.app, then reload.')
+    if (!installed.isConnected) return setNote(/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Wallet features need a desktop browser for now.' : 'Freighter not found. Install it from freighter.app, then reload.')
 
     const access = await requestAccess()
     if (access.error || !access.address) return setNote('Wallet connection was not approved.')
