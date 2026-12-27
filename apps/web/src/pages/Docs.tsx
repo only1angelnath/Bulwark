@@ -197,7 +197,7 @@ cargo test -p guard-vault     # contract tests`}</Code>
         </S>
         <S id="limits" title="Security and limits">
           <ul className="list-disc space-y-2 pl-5 text-sm">
-            <li>Testnet only and not independently audited. Nothing here is quantum-proof.</li>
+            <li>Testnet only and not independently audited. The transaction fee payer still signs with Ed25519.</li>
             <li>Transaction source accounts and fee payers still sign with Ed25519.</li>
             <li>The lockout guard counts signers. It cannot tell whether you still hold a key or can sign with it.</li>
             <li>In Hybrid, transfers still need only the wallet key.</li>

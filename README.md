@@ -17,7 +17,7 @@
 
 Built for **Stellar Hacks: Full Orbit** (Dec 14-29, 2026). All code was written during the submission period.
 
-> Unaudited, testnet only. Bulwark never claims an account is quantum-proof.
+> Testnet only, not yet audited. Bulwark shows exactly what your post-quantum key protects, and what it does not yet.
 
 **Demo video:** https://youtu.be/jem8CuFikAA
 
@@ -148,7 +148,7 @@ npm run build -w @bulwark/core && npm test   # TypeScript
 - The Auditor's fix transaction is unsigned. Bulwark never signs or sends it, and signing and submitting the one built in the web app has not been tested.
 - `npm audit` reports 4 moderate advisories, from `axios` (via `@stellar/stellar-sdk`) and `semver` (via `@stellar/freighter-api`).
 - Testnet only. Unaudited. Community ML-DSA verifiers and smart-account kits are unaudited too.
-- Scores are risk indicators, not predictions of when quantum attacks arrive. We never claim "quantum-proof".
+- Scores are risk indicators, not predictions of when quantum attacks arrive.
 - The vault's lockout guard counts signers; it cannot tell whether you still hold a key or whether it can sign. Prove a new key with a canary before removing an old one.
 - Vault storage lifetime is extended for about 60 days by signer changes and similar admin calls. A vault left idle longer may need its entries restored before use.
 
