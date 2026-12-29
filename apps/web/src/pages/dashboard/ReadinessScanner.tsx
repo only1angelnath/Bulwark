@@ -31,6 +31,7 @@ import {
 
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getScanResult } from '../../lib/api'
+import { nextExample } from '../../lib/examples'
 
 // ==========================================
 // TYPES
@@ -44,8 +45,14 @@ type Severity = ScanResult['band']
 // CONSTANTS
 // ==========================================
 
-const EXAMPLE_ADDRESS =
-  'GBQ3ED7R4HHUEE6KSSDUKPJSGWA6P52OYFXJOL2OJEA7PEXDIEZ3JPRK'
+/** Testnet fixtures from deployments/testnet-scanner.json, each with a different score. */
+const EXAMPLES = [
+  ['GBQ3ED7R4HHUEE6KSSDUKPJSGWA6P52OYFXJOL2OJEA7PEXDIEZ3JPRK'],
+  ['GAGOH4R5A5A6JR355WWQ6ID6DFHQFVLEXMFEYH4UDARQYNMR2ZZEJHSJ'],
+  ['GDY672YETESMITLP2YEDBSOQ43OC2J7L7HEQQBDJGLZIAOQIIISHO55T'],
+  ['GAWZMIZ3D4DCDJEMR3TR2SZTFVAUQSZUDVPAXGCK63DQVD2B7JZAU65J'],
+  ['GBQEDJI6C7DGDGDYWUWGUY7TRDX55CJB2XSCBVXG2KAZOWAX2C7H5K7I'],
+]
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -570,7 +577,7 @@ function ReadinessScanner() {
                 type="button"
                 disabled={loading}
                 onClick={() => {
-                  setAddress(EXAMPLE_ADDRESS)
+                  setAddress(nextExample(EXAMPLES, address.trim()))
                   setError('')
                   setResult(null)
                 }}

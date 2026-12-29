@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 
@@ -90,22 +89,10 @@ const steps = [
       </div>
     ),
   },
-  {
-    title: 'See it work, live',
-    description: 'Create a vulnerable account on testnet, watch the audit turn red, send the fix and watch it turn green. It takes about a minute.',
-    visual: (
-      <div className="flex items-center gap-3">
-        <Chip color={RED}>✕ Not protected</Chip>
-        <ArrowRight size={16} className="text-[var(--ink-3)]" />
-        <Chip color={GREEN} delay={0.5}>✓ Protected</Chip>
-      </div>
-    ),
-  },
 ]
 
 function HowItWorksPopup({ isOpen, onClose }: HowItWorksPopupProps) {
   const [current, setCurrent] = useState(0)
-  const navigate = useNavigate()
   const step = steps[current]
   const last = current === steps.length - 1
 
@@ -128,7 +115,6 @@ function HowItWorksPopup({ isOpen, onClose }: HowItWorksPopupProps) {
   function next() {
     if (!last) return setCurrent(current + 1)
     onClose()
-    navigate('/dashboard/auditor')
   }
 
   return (
@@ -181,7 +167,7 @@ function HowItWorksPopup({ isOpen, onClose }: HowItWorksPopupProps) {
                 <ArrowLeft size={16} /> Back
               </button>
               <button type="button" onClick={next} className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] hover:brightness-110">
-                {last ? 'Try the live demo' : 'Next'} <ArrowRight size={16} />
+                {last ? 'Get started' : 'Next'} <ArrowRight size={16} />
               </button>
             </div>
 

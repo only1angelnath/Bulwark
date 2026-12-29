@@ -24,14 +24,31 @@ import { getAudit } from '../../lib/api'
 
 import './BypassAuditor.css'
 
+/** Testnet fixtures from deployments/testnet-audit.json: first protected, then three kinds of bypass. */
+const EXAMPLES = [
+  ['CDIEW6C4LOYAQ3HCVO2RVNE4J5NQZDR67GU7ZGQ5FXG4MZUXEA6EUIOO'],
+  [
+    'CBYW572RD2FKDPBV5I24IT25X4JOS6TDLRUN5NCYVCYQFFZ4XMXLCH6W',
+    'CBTATIF44HUFOE7K76BIJQLJXYDYIDXRFH7DQX5WA2RBCL55PGORII4N',
+    'CDOXPRNUXKL76PRTS5OEVNUQZLU5TD6D6N7KNW7UIAXNEPSLGCROQZYQ',
+  ],
+]
+
 function BypassAuditor() {
+  const [demo, setDemo] = useState(false)
+
   return (
     <ContractLookup
-      before={<LiveDemo />}
       title="Bypass Auditor"
       intro="Checks whether any authorization path on a smart account avoids ML-DSA."
       action="Audit account"
-      example="CDIEW6C4LOYAQ3HCVO2RVNE4J5NQZDR67GU7ZGQ5FXG4MZUXEA6EUIOO"
+      examples={EXAMPLES}
+      actions={
+        <button type="button" disabled={demo} onClick={() => setDemo(true)} className="rounded-xl border border-[var(--pq)] px-4 py-3 text-sm font-semibold text-[var(--pq)] disabled:opacity-50">
+          Run live demo
+        </button>
+      }
+      panel={demo && <LiveDemo />}
       load={getAudit}
     >
       {(audit) => (

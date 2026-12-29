@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { nextExample } from '../../lib/examples'
 
 export const card = 'rounded-2xl border border-[var(--ink-3)]/15 bg-[var(--surface)] p-5 sm:p-6'
 
@@ -7,13 +8,14 @@ type Props<T> = {
   title: string
   intro: string
   action: string
-  example: string
-  before?: ReactNode
+  examples: string[][]
+  actions?: ReactNode
+  panel?: ReactNode
   load: (id: string) => Promise<T>
   children: (result: T) => ReactNode
 }
 
-export default function ContractLookup<T>({ title, intro, action, example, before, load, children }: Props<T>) {
+export default function ContractLookup<T>({ title, intro, action, examples, actions, panel, load, children }: Props<T>) {
   const [params] = useSearchParams()
   const linked = params.get('id')?.trim() ?? ''
   const [id, setId] = useState(linked)
@@ -53,8 +55,6 @@ export default function ContractLookup<T>({ title, intro, action, example, befor
         <p className="mt-2 text-sm text-[var(--ink-2)]">{intro}</p>
       </header>
 
-      {before}
-
       <form onSubmit={run} className={card}>
         <label htmlFor="contract-id" className="text-sm font-medium">Testnet contract address (C…)</label>
         <input
@@ -71,12 +71,15 @@ export default function ContractLookup<T>({ title, intro, action, example, befor
           <button type="submit" disabled={loading || !id.trim()} className="rounded-xl bg-[var(--pq)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
             {loading ? 'Reading testnet…' : action}
           </button>
-          <button type="button" disabled={loading} onClick={() => setId(example)} className="rounded-xl bg-[var(--surface-2)] px-4 py-3 text-sm font-medium text-[var(--ink-2)]">
+          <button type="button" disabled={loading} onClick={() => { setId(nextExample(examples, id.trim())); setResult(null); setError('') }} className="rounded-xl bg-[var(--surface-2)] px-4 py-3 text-sm font-medium text-[var(--ink-2)]">
             Use example
           </button>
+          {actions}
         </div>
         {error && <p role="alert" className="mt-4 text-sm text-red-500">{error}</p>}
       </form>
+
+      {panel}
 
       {result && children(result)}
       {result && (

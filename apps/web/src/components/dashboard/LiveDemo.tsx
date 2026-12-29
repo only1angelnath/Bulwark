@@ -1,5 +1,5 @@
 import '../../lib/polyfill'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { auditDemoAccount, createVulnerableAccount, fixDemoAccount, type DemoAccount } from '@bulwark/core'
 import { rpc } from '@stellar/stellar-sdk'
 import RuleMap from './RuleMap'
@@ -41,6 +41,14 @@ export default function LiveDemo() {
     setFixTx(await fixDemoAccount(server, account!))
     setStep('Auditing again')
     setAudit(await auditDemoAccount(server, account!))
+  })
+
+  // Opening the panel starts the demo. The ref stops a second account being made if the effect runs twice.
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    void create()
   })
 
   return (

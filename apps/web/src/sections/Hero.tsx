@@ -1,7 +1,6 @@
 
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { Link } from 'react-router-dom'
 import { ArrowRight, Play, ScanSearch, FlaskConical } from 'lucide-react'
 
 type HeroProps = {
@@ -180,9 +179,6 @@ function Hero({
             <Play size={15} />
             How it works
           </motion.button>
-          <Link to="/dashboard/auditor" className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-[var(--pq)] hover:underline">
-            Try the live demo <ArrowRight size={15} />
-          </Link>
         </motion.div>
       </div>
 
