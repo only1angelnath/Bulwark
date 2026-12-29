@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 
 import FixTx from '../../components/dashboard/FixTx'
+import LiveDemo from '../../components/dashboard/LiveDemo'
 import RuleMap from '../../components/dashboard/RuleMap'
 import ContractLookup from '../../components/dashboard/ContractLookup'
 import { getAudit } from '../../lib/api'
@@ -25,6 +26,8 @@ import './BypassAuditor.css'
 
 function BypassAuditor() {
   return (
+    <>
+    <LiveDemo />
     <ContractLookup
       title="Bypass Auditor"
       intro="Checks whether any authorization path on a smart account avoids ML-DSA."
@@ -36,6 +39,7 @@ function BypassAuditor() {
         <AuditResults audit={audit} />
       )}
     </ContractLookup>
+    </>
   )
 }
 
