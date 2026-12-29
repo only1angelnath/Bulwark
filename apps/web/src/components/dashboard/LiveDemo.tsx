@@ -44,7 +44,7 @@ export default function LiveDemo() {
   })
 
   return (
-    <section className="mb-6 space-y-3 rounded-2xl border border-[var(--ink-3)]/20 bg-[var(--surface-2)] p-5 text-sm">
+    <section className="space-y-3 rounded-2xl border border-[var(--ink-3)]/20 bg-[var(--surface-2)] p-5 text-sm">
       <h2 className="text-base font-semibold">Live demo: find a bypass, then close it</h2>
       <p>Creates a new account on testnet with a throwaway key held only in this page. No wallet needed. It takes about a minute.</p>
       <div className="flex flex-wrap gap-3">

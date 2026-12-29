@@ -102,6 +102,11 @@ function Overview() {
           </p>
         </div>
 
+        <Link to="/dashboard/auditor" className="bw-primary-button">
+          Try the live demo
+          <ArrowUpRight size={16} />
+        </Link>
+
         <Link
           to="/dashboard/scanner"
           className="bw-primary-button"

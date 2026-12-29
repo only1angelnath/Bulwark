@@ -8,11 +8,12 @@ type Props<T> = {
   intro: string
   action: string
   example: string
+  before?: ReactNode
   load: (id: string) => Promise<T>
   children: (result: T) => ReactNode
 }
 
-export default function ContractLookup<T>({ title, intro, action, example, load, children }: Props<T>) {
+export default function ContractLookup<T>({ title, intro, action, example, before, load, children }: Props<T>) {
   const [params] = useSearchParams()
   const linked = params.get('id')?.trim() ?? ''
   const [id, setId] = useState(linked)
@@ -51,6 +52,8 @@ export default function ContractLookup<T>({ title, intro, action, example, load,
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-[var(--ink-2)]">{intro}</p>
       </header>
+
+      {before}
 
       <form onSubmit={run} className={card}>
         <label htmlFor="contract-id" className="text-sm font-medium">Testnet contract address (C…)</label>

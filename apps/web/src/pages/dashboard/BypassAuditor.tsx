@@ -26,9 +26,8 @@ import './BypassAuditor.css'
 
 function BypassAuditor() {
   return (
-    <>
-    <LiveDemo />
     <ContractLookup
+      before={<LiveDemo />}
       title="Bypass Auditor"
       intro="Checks whether any authorization path on a smart account avoids ML-DSA."
       action="Audit account"
@@ -39,7 +38,6 @@ function BypassAuditor() {
         <AuditResults audit={audit} />
       )}
     </ContractLookup>
-    </>
   )
 }
 
