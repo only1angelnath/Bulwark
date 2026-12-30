@@ -15,11 +15,21 @@
 
 **Adding a post-quantum key does not protect an account if another path still works without it.** Bulwark finds those paths and helps you close them, on Stellar testnet.
 
-Built for **Stellar Hacks: Full Orbit** (Dec 14-29, 2026). All code was written during the submission period.
+Built for **Stellar Hacks: Full Orbit** (Dec 14, 2026 to Jan 1, 2027). All code was written during the submission period.
 
 > Testnet only, not yet audited. Bulwark shows exactly what your post-quantum key protects, and what it does not yet.
 
 **Demo video:** https://youtu.be/jem8CuFikAA
+
+## Who it's for
+
+- **Smart account holders** who added a post-quantum key and need to know whether an old key can still get around it.
+- **Wallet and account-kit teams** who want to check their authorization rules before shipping ML-DSA support.
+- **Classic (G) account holders** who want to see their exposure and move funds somewhere that can require ML-DSA.
+
+## Try it, no wallet needed
+
+Open the [Bypass Auditor](https://bulwark-pq.vercel.app/dashboard/auditor) and press **Run live demo**. It creates a vulnerable account on testnet with a throwaway key, shows the bypass, then sends the fix on chain when you press **Sign and send the fix**.
 
 ## Screenshots
 
@@ -95,6 +105,7 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Hybrid verify (Ed25519 + ML-DSA-65)        | Working on testnet                                                                                                                             | [`3f1cc9f9e2…`](https://stellar.expert/explorer/testnet/tx/3f1cc9f9e23ee8a71592ff9d77bd494d069f9aafd9f29b9ad606c96ad0d77c17)                                                                                                                                                 |
 | Canary + timelock flow                     | Working on testnet                                                                                                                             | canary [`7b6066181e…`](https://stellar.expert/explorer/testnet/tx/7b6066181e013a6287df8286b9f46df2e5c16ef0cbfaa0cf683856280d514461), finalize [`9db034800e…`](https://stellar.expert/explorer/testnet/tx/9db034800efaec617ab3235fcc15e55cad9b7a6be22694adff5e416afd5c2a03) |
 | Classical-only and forged-PQ calls refused | Verified in enforcing simulation (not on-chain txs)                                                                                            | `docs/EVIDENCE.md`, unit tests                                                                                                                                                                                                                                               |
+| Bypass fix sent on chain                   | Working on testnet: live demo (throwaway key) and wallet-signer path | [demo key](https://stellar.expert/explorer/testnet/tx/4e3b82fb31165a629f4ea320d77825c89cfde7e85f63015aa31983a3bdc76abb), [wallet-signer path, test key](https://stellar.expert/explorer/testnet/tx/ceecdebffec650f6b6364d3979da01d8f146cc94ae586dcbf6ab845309dbdef5) |
 | Lockout guard                              | Unit tests only                                                                                                                                | `cargo test -p guard-vault`                                                                                                                                                                                                                                                  |
 | Scanner                                    | Working for classic (G) accounts on testnet (unit-tested; 7 testnet fixture accounts)                                                          | `scripts/scanner-fixtures.ts`, `deployments/testnet-scanner.json`                                                                                                                                                                                                          |
 | HTTP API                                   | `/audit`, `/scan` and `/vault/:id/status` live on testnet                                                                                | `packages/api`                                                                                                                                                                                                                                                               |
@@ -115,23 +126,30 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 | Finalize to Hybrid tx              | [`9db034800e…`](https://stellar.expert/explorer/testnet/tx/9db034800efaec617ab3235fcc15e55cad9b7a6be22694adff5e416afd5c2a03)                                     |
 | Hybrid-signed tx (both signatures) | [`3f1cc9f9e2…`](https://stellar.expert/explorer/testnet/tx/3f1cc9f9e23ee8a71592ff9d77bd494d069f9aafd9f29b9ad606c96ad0d77c17)                                     |
 
-## Quick start
+## How to run
 
-Prerequisites: Node >= 22.12, Rust with the `wasm32v1-none` target, Stellar CLI 30.x.
+**Fastest:** use the live app at https://bulwark-pq.vercel.app. Wallet features use Freighter on Testnet.
+
+**Locally.** Prerequisites: Node >= 22.12. Rust with the `wasm32v1-none` target and Stellar CLI 30.x are needed only for the contracts.
 
 ```bash
+git clone https://github.com/only1angelnath/Bulwark && cd Bulwark
 cp .env.example .env
 npm install
-npm run bulwark -- --help   # CLI: scan, audit, status, plan, keygen, migrate (testnet; only `migrate --yes` signs)
-npm run bulwark -- audit CBYW572RD2FKDPBV5I24IT25X4JOS6TDLRUN5NCYVCYQFFZ4XMXLCH6W   # a bypass, found (exit code 1)
-npm run bulwark -- keygen ~/bulwark-demo     # funded testnet account and keys
-npm run bulwark -- migrate ~/bulwark-demo    # show the plan; add --yes to run it
-npm run dev:api        # API on :8787 (live testnet reads)
-npm run dev:web        # web app
-cargo test -p guard-vault
+npm run demo          # starts the API (:8787) and the web app together; Ctrl+C stops both
 ```
 
-> `npm run demo` starts the API and web app together; Ctrl+C stops both.
+**Environment variables.** The defaults in `.env.example` point at public testnet endpoints and need no secrets. `API_PORT` changes the API port. The two `GUARD_VAULT_*` values are filled in only if you deploy your own contract.
+
+**Command line:**
+
+```bash
+npm run bulwark -- --help   # scan, audit, status, plan, keygen, migrate (only `migrate --yes` signs)
+npm run bulwark -- audit CBYW572RD2FKDPBV5I24IT25X4JOS6TDLRUN5NCYVCYQFFZ4XMXLCH6W   # a bypass, found (exit code 1)
+npm run fix-demo            # deploy a vulnerable account, fix it on chain, audit again
+npm run bulwark -- keygen ~/bulwark-demo     # funded testnet account and keys
+npm run bulwark -- migrate ~/bulwark-demo    # show the plan; add --yes to run it
+```
 
 ## Tests
 
@@ -145,7 +163,7 @@ npm run build -w @bulwark/core && npm test   # TypeScript
 - Only the account's own authorization becomes post-quantum. A transaction's source account and fee payer still sign with Ed25519 until SDF ships post-quantum signers for classic accounts (Stage 2, target Q1 2027). For classic accounts, the vault is an interim bridge; the Auditor and canary approach stay useful afterwards.
 - In the `Hybrid` phase, signer changes and upgrades need both signatures, but a token transfer still needs only Ed25519. Funds are protected from `Strict` on, so the migration plan ends there by default.
 - Bulwark cannot help if an account key is already compromised.
-- The Auditor's fix transaction is unsigned. Bulwark never signs or sends it, and signing and submitting the one built in the web app has not been tested. The Auditor's live demo signs the same fix with a throwaway key. It also offers to send the fix with your own Freighter wallet, only when that wallet is the rule's single signer.
+- The Auditor can send a fix with your Freighter wallet only when that wallet is the flagged rule's single signer. For other setups it prepares an unsigned transaction, and signing that one elsewhere has not been tested. The live demo signs with a throwaway key.
 - `npm audit` reports 4 moderate advisories, from `axios` (via `@stellar/stellar-sdk`) and `semver` (via `@stellar/freighter-api`).
 - Testnet only. Unaudited. Community ML-DSA verifiers and smart-account kits are unaudited too.
 - Scores are risk indicators, not predictions of when quantum attacks arrive.
