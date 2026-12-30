@@ -9,7 +9,8 @@ type Props<T> = {
   intro: string
   action: string
   examples: string[][]
-  actions?: ReactNode
+  /** Extra buttons beside "Use example". clear() removes the result on screen. */
+  actions?: (clear: () => void) => ReactNode
   panel?: ReactNode
   load: (id: string) => Promise<T>
   children: (result: T) => ReactNode
@@ -74,7 +75,7 @@ export default function ContractLookup<T>({ title, intro, action, examples, acti
           <button type="button" disabled={loading} onClick={() => { setId(nextExample(examples, id.trim())); setResult(null); setError('') }} className="rounded-xl bg-[var(--surface-2)] px-4 py-3 text-sm font-medium text-[var(--ink-2)]">
             Use example
           </button>
-          {actions}
+          {actions?.(() => { setResult(null); setError('') })}
         </div>
         {error && <p role="alert" className="mt-4 text-sm text-red-500">{error}</p>}
       </form>

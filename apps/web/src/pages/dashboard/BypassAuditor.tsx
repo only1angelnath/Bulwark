@@ -43,11 +43,11 @@ function BypassAuditor() {
       intro="Checks whether any authorization path on a smart account avoids ML-DSA."
       action="Audit account"
       examples={EXAMPLES}
-      actions={
-        <button type="button" disabled={demo} onClick={() => setDemo(true)} className="rounded-xl border border-[var(--pq)] px-4 py-3 text-sm font-semibold text-[var(--pq)] disabled:opacity-50">
+      actions={(clear) => (
+        <button type="button" disabled={demo} onClick={() => { clear(); setDemo(true) }} className="rounded-xl border border-[var(--pq)] px-4 py-3 text-sm font-semibold text-[var(--pq)] disabled:opacity-50">
           Run live demo
         </button>
-      }
+      )}
       panel={demo && <LiveDemo />}
       load={getAudit}
     >
