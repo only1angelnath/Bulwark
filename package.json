@@ -33,6 +33,7 @@
   },
   "overrides": {
     "axios": "1.21.0",
-    "vite": "8.4.4"
+    "vite": "8.4.4",
+    "es-toolkit": "1.53.2"
   }
 }

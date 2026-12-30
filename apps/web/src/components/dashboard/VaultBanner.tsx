@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getAddress } from '@stellar/freighter-api'
+import { getAddress } from '../../lib/wallet'
 import { Link } from 'react-router-dom'
 import { show, useVault } from '../../lib/vault'
 import { card } from './ContractLookup'
