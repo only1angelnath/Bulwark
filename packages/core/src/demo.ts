@@ -69,15 +69,17 @@ async function callAsAccount(
   if (!rpc.Api.isSimulationSuccess(recorded) || !recorded.result) throw new Error("recording simulation failed");
   const ruleIds = xdr.ScVal.scvVec([xdr.ScVal.scvU32(ruleId)]);
   const validUntil = recorded.latestLedger + 200;
-  const digests: Uint8Array[] = [];
+  const requests: xdr.ScVal[] = [];
   const auth = await Promise.all(recorded.result.auth.map((entry) =>
     authorizeEntry(entry, async (_preimage, payload) => {
-      const digest = hash(Buffer.from(xdr.ScVal.scvMap([
+      // OpenZeppelin's AuthDigestPreimage. An External key signs its hash; a Delegated G account authorizes the struct itself.
+      const request = xdr.ScVal.scvMap([
         sym("account", new Address(id).toScVal()),
         sym("context_rule_ids", ruleIds),
         sym("signature_payload", xdr.ScVal.scvBytes(Buffer.from(payload))),
-      ]).toXDR()));
-      digests.push(digest);
+      ]);
+      requests.push(request);
+      const digest = hash(Buffer.from(request.toXDR()));
       // A delegated signer proves itself with its own entry below, so its slot here is empty.
       const proof = "signPayload" in who ? new Uint8Array() : who.sign(digest);
       return { signatureScVal: xdr.ScVal.scvMap([
@@ -88,8 +90,8 @@ async function callAsAccount(
 
   if ("signPayload" in who) {
     const address = who.publicKey();
-    for (const digest of digests) {
-      // The account asks this G address to authorize __check_auth for exactly this digest.
+    for (const request of requests) {
+      // The account asks this G address to authorize __check_auth for exactly this request.
       const delegated = new xdr.SorobanAuthorizationEntry({
         credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(new xdr.SorobanAddressCredentials({
           address: new Address(address).toScAddress(),
@@ -99,7 +101,7 @@ async function callAsAccount(
         })),
         rootInvocation: new xdr.SorobanAuthorizedInvocation({
           function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(new xdr.InvokeContractArgs({
-            contractAddress: new Address(id).toScAddress(), functionName: "__check_auth", args: [xdr.ScVal.scvBytes(Buffer.from(digest))],
+            contractAddress: new Address(id).toScAddress(), functionName: "__check_auth", args: [request],
           })),
           subInvocations: [],
         }),
