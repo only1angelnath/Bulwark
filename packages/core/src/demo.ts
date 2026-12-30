@@ -66,6 +66,24 @@ async function callAsAccount(server: rpc.Server, { id, owner }: DemoAccount, fn:
 export const auditDemoAccount = (server: rpc.Server, { id, owner }: DemoAccount) =>
   auditSmartAccount(server, owner.publicKey(), id, TESTNET_AUDIT_CONFIG);
 
+/** Asks friendbot for test XLM, retrying because the request can drop on a slow or busy network. */
+async function fund(address: string) {
+  for (let attempt = 1; ; attempt++) {
+    let problem: string;
+    try {
+      const res = await fetch(`https://friendbot.stellar.org?addr=${address}`);
+      // 400 also means "already funded", which happens if an earlier answer was lost. The account check decides.
+      if (res.ok || (res.status === 400 && attempt > 1)) return;
+      problem = `it answered ${res.status}`;
+    } catch (e) {
+      const cause = (e as { cause?: { code?: string; message?: string } }).cause;
+      problem = cause?.code ?? cause?.message ?? (e as Error).message;
+    }
+    if (attempt === 5) throw new Error(`could not fund the key with friendbot: ${problem}. Try again.`);
+    await new Promise((done) => setTimeout(done, 2000 * attempt));
+  }
+}
+
 /** Funds a throwaway key, deploys an account with a classical rule, then adds an ML-DSA rule beside it. */
 export async function createVulnerableAccount(server: rpc.Server, step: (text: string) => void): Promise<DemoAccount> {
   const owner = Keypair.random();
@@ -73,7 +91,7 @@ export async function createVulnerableAccount(server: rpc.Server, step: (text: s
   const pqSigner = external(MLDSA_VERIFIER, hash(Buffer.from(ml_dsa65.keygen(random32()).publicKey)));
 
   step("Funding a throwaway testnet key");
-  if (!(await fetch(`https://friendbot.stellar.org?addr=${owner.publicKey()}`)).ok) throw new Error("friendbot is busy, try again");
+  await fund(owner.publicKey());
   // Friendbot can answer before the RPC server has the new account.
   for (let i = 0; ; i++) {
     try {
