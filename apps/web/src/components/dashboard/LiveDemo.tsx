@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { auditDemoAccount, createVulnerableAccount, fixDemoAccount, type DemoAccount } from '@bulwark/core'
 import { rpc } from '@stellar/stellar-sdk'
 import RuleMap from './RuleMap'
+import { connectFreighter } from '../../lib/freighter'
 
 const server = new rpc.Server('https://soroban-testnet.stellar.org')
 const button = 'rounded-xl bg-[var(--pq)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50'
@@ -15,6 +16,7 @@ export default function LiveDemo() {
   const [fixTx, setFixTx] = useState('')
   const [step, setStep] = useState('')
   const [error, setError] = useState('')
+  const [mine, setMine] = useState('')
 
   async function run(work: () => Promise<void>) {
     setError('')
@@ -25,6 +27,14 @@ export default function LiveDemo() {
     }
     setStep('')
   }
+
+  const createForWallet = () => run(async () => {
+    setMine('')
+    setStep('Connecting your wallet')
+    const wallet = await connectFreighter()
+    const made = await createVulnerableAccount(server, setStep, wallet)
+    setMine(made.id)
+  })
 
   const create = () => run(async () => {
     setAccount(undefined)
@@ -60,7 +70,11 @@ export default function LiveDemo() {
         {account && audit && !audit.protected && (
           <button type="button" className={button} disabled={!!step} onClick={() => void fix()}>Sign and send the fix</button>
         )}
+        <button type="button" className="rounded-xl border border-[var(--pq)] px-5 py-3 text-sm font-semibold text-[var(--pq)] disabled:opacity-50" disabled={!!step} onClick={() => void createForWallet()}>
+          Make a test account for my wallet
+        </button>
       </div>
+      {mine && <p>Your test account is ready. <a className="font-semibold underline" href={`/dashboard/auditor?id=${mine}`}>Audit it, then sign the fix with your wallet</a>.</p>}
       {step && <p role="status">{step}…</p>}
       {error && <p role="alert">{error}</p>}
       {account && audit && (

@@ -1,10 +1,11 @@
 /**
  * The "bypass, then fixed" demo, shared by `npm run fix-demo` and the web app. Testnet only.
- * It only ever signs with a throwaway key it creates itself, never with a user's wallet.
+ * The demo signs with a throwaway key. A user's wallet signs only after they ask and approve it.
  */
 import { Address, Keypair, Networks, Operation, TransactionBuilder, authorizeEntry, hash, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
-import { auditSmartAccount } from "./oz-reader.js";
+import { auditSmartAccount, readRules } from "./oz-reader.js";
+import type { ExternalWallet } from "./signing.js";
 import { TESTNET_AUDIT_CONFIG } from "./testnet.js";
 
 /** From deployments/testnet-oz.json and testnet-verifier.json. */
@@ -23,30 +24,52 @@ export interface DemoAccount {
   owner: Keypair;
 }
 
-async function build(server: rpc.Server, owner: Keypair, op: xdr.Operation) {
-  const source = await server.getAccount(owner.publicKey());
-  return new TransactionBuilder(source, { fee: "1000000", networkPassphrase: PASS }).addOperation(op).setTimeout(120).build();
+/** Who pays for a transaction and signs it. */
+type Payer = Keypair | ExternalWallet;
+
+async function build(server: rpc.Server, payer: Payer, op: xdr.Operation) {
+  const source = await server.getAccount(payer.publicKey());
+  return new TransactionBuilder(source, { fee: "1000000", networkPassphrase: PASS }).addOperation(op).setTimeout(300).build();
 }
 
-async function send(server: rpc.Server, owner: Keypair, tx: Awaited<ReturnType<typeof build>>, sim: rpc.Api.SimulateTransactionResponse) {
+async function send(server: rpc.Server, payer: Payer, tx: Awaited<ReturnType<typeof build>>, sim: rpc.Api.SimulateTransactionResponse) {
   if (!rpc.Api.isSimulationSuccess(sim)) throw new Error(`simulation failed: ${"error" in sim ? sim.error.slice(0, 400) : "?"}`);
-  const prepared = rpc.assembleTransaction(tx, sim).build();
-  prepared.sign(owner);
-  const sent = await server.sendTransaction(prepared);
+  let ready = rpc.assembleTransaction(tx, sim).build();
+  if ("signTransaction" in payer) {
+    const back = TransactionBuilder.fromXDR(await payer.signTransaction(ready.toXDR()), PASS) as typeof ready;
+    // Send only the exact transaction that was built here.
+    if (!back.signatures.length || Buffer.compare(Buffer.from(back.hash()), Buffer.from(ready.hash())) !== 0) {
+      throw new Error("the wallet returned a different or unsigned transaction");
+    }
+    ready = back;
+  } else {
+    ready.sign(payer);
+  }
+  const sent = await server.sendTransaction(ready);
   if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") throw new Error("the network did not accept the transaction, try again");
   const done = await server.pollTransaction(sent.hash, { attempts: 40 });
   if (done.status !== "SUCCESS") throw new Error(`transaction ${done.status}`);
   return { hash: sent.hash, value: done.returnValue };
 }
 
-/** Calls a function on the account, authorized by the owner's Ed25519 key through rule #0. */
-async function callAsAccount(server: rpc.Server, { id, owner }: DemoAccount, fn: string, args: xdr.ScVal[]) {
-  const signer = external(ED25519_VERIFIER, owner.rawPublicKey());
+/** The classical signer of a rule: a raw Ed25519 key, or a G account (Delegated) that a wallet controls. */
+type RuleSigner = Keypair | ExternalWallet;
+const signerScVal = (who: RuleSigner) =>
+  "signPayload" in who
+    ? xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Delegated"), new Address(who.publicKey()).toScVal()])
+    : external(ED25519_VERIFIER, who.rawPublicKey());
+
+/** Calls a function on the account, authorized through one of its rules. */
+async function callAsAccount(
+  server: rpc.Server, id: string, payer: Payer, who: RuleSigner, ruleId: number, fn: string, args: xdr.ScVal[],
+) {
   const op = (auth?: xdr.SorobanAuthorizationEntry[]) =>
     Operation.invokeContractFunction({ contract: id, function: fn, args, ...(auth ? { auth } : {}) });
-  const recorded = await server.simulateTransaction(await build(server, owner, op()));
+  const recorded = await server.simulateTransaction(await build(server, payer, op()));
   if (!rpc.Api.isSimulationSuccess(recorded) || !recorded.result) throw new Error("recording simulation failed");
-  const ruleIds = xdr.ScVal.scvVec([xdr.ScVal.scvU32(0)]);
+  const ruleIds = xdr.ScVal.scvVec([xdr.ScVal.scvU32(ruleId)]);
+  const validUntil = recorded.latestLedger + 200;
+  const digests: Uint8Array[] = [];
   const auth = await Promise.all(recorded.result.auth.map((entry) =>
     authorizeEntry(entry, async (_preimage, payload) => {
       const digest = hash(Buffer.from(xdr.ScVal.scvMap([
@@ -54,20 +77,49 @@ async function callAsAccount(server: rpc.Server, { id, owner }: DemoAccount, fn:
         sym("context_rule_ids", ruleIds),
         sym("signature_payload", xdr.ScVal.scvBytes(Buffer.from(payload))),
       ]).toXDR()));
+      digests.push(digest);
+      // A delegated signer proves itself with its own entry below, so its slot here is empty.
+      const proof = "signPayload" in who ? new Uint8Array() : who.sign(digest);
       return { signatureScVal: xdr.ScVal.scvMap([
         sym("context_rule_ids", ruleIds),
-        sym("signers", xdr.ScVal.scvMap([new xdr.ScMapEntry({ key: signer, val: xdr.ScVal.scvBytes(Buffer.from(owner.sign(digest))) })])),
+        sym("signers", xdr.ScVal.scvMap([new xdr.ScMapEntry({ key: signerScVal(who), val: xdr.ScVal.scvBytes(Buffer.from(proof)) })])),
       ]) };
-    }, recorded.latestLedger + 100, PASS)));
-  const tx = await build(server, owner, op(auth));
-  return (await send(server, owner, tx, await server.simulateTransaction(tx, undefined, "enforce"))).hash;
+    }, validUntil, PASS)));
+
+  if ("signPayload" in who) {
+    const address = who.publicKey();
+    for (const digest of digests) {
+      // The account asks this G address to authorize __check_auth for exactly this digest.
+      const delegated = new xdr.SorobanAuthorizationEntry({
+        credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(new xdr.SorobanAddressCredentials({
+          address: new Address(address).toScAddress(),
+          nonce: BigInt.asIntN(64, BigInt(`0x${Buffer.from(random32().slice(0, 8)).toString("hex")}`)),
+          signatureExpirationLedger: 0,
+          signature: xdr.ScVal.scvVoid(),
+        })),
+        rootInvocation: new xdr.SorobanAuthorizedInvocation({
+          function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(new xdr.InvokeContractArgs({
+            contractAddress: new Address(id).toScAddress(), functionName: "__check_auth", args: [xdr.ScVal.scvBytes(Buffer.from(digest))],
+          })),
+          subInvocations: [],
+        }),
+      });
+      auth.push(await authorizeEntry(delegated, async (preimage, payload) => ({
+        signature: Buffer.from(await who.signPayload(preimage.toXdr("base64"), payload)),
+        publicKey: address,
+      }), validUntil, PASS));
+    }
+  }
+
+  const tx = await build(server, payer, op(auth));
+  return (await send(server, payer, tx, await server.simulateTransaction(tx, undefined, "enforce"))).hash;
 }
 
 export const auditDemoAccount = (server: rpc.Server, { id, owner }: DemoAccount) =>
   auditSmartAccount(server, owner.publicKey(), id, TESTNET_AUDIT_CONFIG);
 
 /** Asks friendbot for test XLM, retrying because the request can drop on a slow or busy network. */
-async function fund(address: string) {
+export async function fund(address: string) {
   for (let attempt = 1; ; attempt++) {
     let problem: string;
     try {
@@ -85,9 +137,9 @@ async function fund(address: string) {
 }
 
 /** Funds a throwaway key, deploys an account with a classical rule, then adds an ML-DSA rule beside it. */
-export async function createVulnerableAccount(server: rpc.Server, step: (text: string) => void): Promise<DemoAccount> {
+export async function createVulnerableAccount(server: rpc.Server, step: (text: string) => void, wallet?: ExternalWallet): Promise<DemoAccount> {
   const owner = Keypair.random();
-  const signer = external(ED25519_VERIFIER, owner.rawPublicKey());
+  const signer = signerScVal(wallet ?? owner);
   const pqSigner = external(MLDSA_VERIFIER, hash(Buffer.from(ml_dsa65.keygen(random32()).publicKey)));
 
   step("Funding a throwaway testnet key");
@@ -111,7 +163,7 @@ export async function createVulnerableAccount(server: rpc.Server, step: (text: s
   const id = String(scValToNative((await send(server, owner, tx, await server.simulateTransaction(tx))).value!));
 
   step("Adding an ML-DSA rule and leaving the old one, the common mistake");
-  await callAsAccount(server, { id, owner }, "add_context_rule", [
+  await callAsAccount(server, id, owner, wallet ?? owner, 0, "add_context_rule", [
     xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Default")]), xdr.ScVal.scvString("pq-hybrid"), xdr.ScVal.scvVoid(),
     xdr.ScVal.scvVec([signer, pqSigner]), xdr.ScVal.scvMap([]),
   ]);
@@ -123,5 +175,26 @@ export async function fixDemoAccount(server: rpc.Server, account: DemoAccount) {
   const before = await auditDemoAccount(server, account);
   const serious = before.findings.filter((f) => f.severity === "critical" || f.severity === "high");
   if (serious.length !== 1 || serious[0]!.id !== "BYP-001" || serious[0]!.ruleId !== 0) throw new Error("unexpected findings, not removing anything");
-  return callAsAccount(server, account, "remove_context_rule", [xdr.ScVal.scvU32(0)]);
+  return callAsAccount(server, account.id, account.owner, account.owner, 0, "remove_context_rule", [xdr.ScVal.scvU32(0)]);
+}
+
+/**
+ * True only when this wallet can safely sign the removal by itself: the audit still offers it,
+ * and the rule covers any action, has no policy and has this G address as its only signer.
+ */
+export async function canWalletFix(server: rpc.Server, address: string, account: string, ruleId: number) {
+  const audit = await auditSmartAccount(server, address, account, TESTNET_AUDIT_CONFIG);
+  if (!audit.findings.some((f) => f.fix?.removeRuleId === ruleId)) return false;
+  const { rules } = await readRules(server, address, account, TESTNET_AUDIT_CONFIG.verifiers);
+  const rule = rules.find((r) => r.id === ruleId);
+  return !!rule && rule.type.kind === "Default" && rule.policies.length === 0 &&
+    rule.signers.length === 1 && rule.signers[0]!.delegate === address;
+}
+
+/** Removes a bypass rule with the user's wallet, which signs the authorization and pays the fee. */
+export async function fixWithWallet(server: rpc.Server, wallet: ExternalWallet, account: string, ruleId: number) {
+  if (!(await canWalletFix(server, wallet.publicKey(), account, ruleId))) {
+    throw new Error("this wallet cannot sign that change on its own");
+  }
+  return callAsAccount(server, account, wallet, wallet, ruleId, "remove_context_rule", [xdr.ScVal.scvU32(ruleId)]);
 }

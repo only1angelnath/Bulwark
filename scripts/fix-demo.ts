@@ -5,8 +5,8 @@
  * The ML-DSA rule is never signed with here: on a real account, prove that key can sign before removing anything.
  */
 import { createInterface } from "node:readline/promises";
-import { rpc } from "@stellar/stellar-sdk";
-import { auditDemoAccount, createVulnerableAccount, fixDemoAccount, type DemoAccount } from "@bulwark/core";
+import { Keypair, Networks, TransactionBuilder, rpc } from "@stellar/stellar-sdk";
+import { auditDemoAccount, createVulnerableAccount, fixDemoAccount, fixWithWallet, fund, type DemoAccount, type ExternalWallet } from "@bulwark/core";
 
 const server = new rpc.Server("https://soroban-testnet.stellar.org");
 
@@ -16,8 +16,25 @@ async function audit(account: DemoAccount) {
   return result;
 }
 
+/** A throwaway key behaving like a browser wallet, to test the path the web app uses with Freighter. */
+function testWallet(): ExternalWallet {
+  const key = Keypair.random();
+  return {
+    publicKey: () => key.publicKey(),
+    rawPublicKey: () => key.rawPublicKey(),
+    signPayload: async (_preimage, payload) => key.sign(Buffer.from(payload)),
+    signTransaction: async (x) => {
+      const tx = TransactionBuilder.fromXDR(x, Networks.TESTNET);
+      tx.sign(key);
+      return tx.toXDR();
+    },
+  };
+}
+
 async function main() {
-  const account = await createVulnerableAccount(server, (text) => console.log(text));
+  const wallet = process.argv.includes("--wallet") ? testWallet() : undefined;
+  if (wallet) await fund(wallet.publicKey());
+  const account = await createVulnerableAccount(server, (text) => console.log(text), wallet);
   console.log(`Audit before the fix: ${account.id}`);
   await audit(account);
   if (process.argv.includes("--pause")) {
@@ -26,7 +43,7 @@ async function main() {
     rl.close();
   }
   console.log("Removing rule #0");
-  console.log(`  https://stellar.expert/explorer/testnet/tx/${await fixDemoAccount(server, account)}`);
+  console.log(`  https://stellar.expert/explorer/testnet/tx/${await (wallet ? fixWithWallet(server, wallet, account.id, 0) : fixDemoAccount(server, account))}`);
   console.log("Audit after the fix");
   if (!(await audit(account)).protected) throw new Error("still not protected");
   console.log(`\nFIXED: ${account.id}`);

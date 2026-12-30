@@ -32,6 +32,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getScanResult } from '../../lib/api'
 import { nextExample } from '../../lib/examples'
+import FixLabel, { type FixKind } from '../../components/dashboard/FixLabel'
 
 // ==========================================
 // TYPES
@@ -44,6 +45,14 @@ type Severity = ScanResult['band']
 // ==========================================
 // CONSTANTS
 // ==========================================
+
+/** Funds can move to a Guard Vault from here. Issuer flags are the issuer's to change. */
+const FIX_KIND: Record<string, FixKind> = {
+  'single-ed25519-signer': 'here',
+  'weak-multisig': 'here',
+  'clawback-asset-held': 'issuer',
+  'auth-required-asset-held': 'issuer',
+}
 
 /** Testnet fixtures from deployments/testnet-scanner.json, each with a different score. */
 const EXAMPLES = [
@@ -810,6 +819,7 @@ function ReadinessScanner() {
                       </p>
                     </div>
 
+                    <FixLabel kind={FIX_KIND[factor.id] ?? 'manual'} />
                     <SeverityBadge severity={factor.severity} />
 
                     <ChevronDown

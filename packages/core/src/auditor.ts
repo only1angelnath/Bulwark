@@ -118,7 +118,7 @@ export function auditAccount(input: AuditInput): Omit<AuditResult, "scannedAtLed
       id: r.id, name: r.name,
       contextType: r.type.kind === "CallContract" ? "CallContract" : r.type.kind === "Default" ? "Default" : "CreateContract",
       signers: r.signers.map((s) => ({
-        kind: s.kind === "pq" ? "pq" : s.kind === "classical" ? "classical" : "other",
+        kind: s.kind === "pq" ? "pq" : s.kind === "classical" || s.delegate?.startsWith("G") ? "classical" : "other",
         label: s.delegate ? `delegated ${short(s.delegate)}` : `${s.kind === "pq" ? "ML-DSA" : s.kind === "classical" ? "classical" : "unknown"} ${s.keyDataHex.slice(0, 8)}`,
       })),
       policies: r.policies.map((p) => (p.threshold === null ? short(p.address) : `threshold ${p.threshold}`)),

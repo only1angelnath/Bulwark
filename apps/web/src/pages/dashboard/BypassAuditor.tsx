@@ -18,6 +18,7 @@ import {
 
 import FixTx from '../../components/dashboard/FixTx'
 import LiveDemo from '../../components/dashboard/LiveDemo'
+import FixLabel from '../../components/dashboard/FixLabel'
 import RuleMap from '../../components/dashboard/RuleMap'
 import ContractLookup from '../../components/dashboard/ContractLookup'
 import { getAudit } from '../../lib/api'
@@ -258,6 +259,8 @@ function AuditResults({ audit }: { audit: AuditResult }) {
                     <AlertTriangle size={13} />
                     {finding.severity}
                   </span>
+
+                  {finding.fix && <FixLabel kind={finding.fix.removeRuleId !== undefined ? 'here' : 'manual'} />}
                 </div>
 
                 <h4 className="ba-finding-title">
