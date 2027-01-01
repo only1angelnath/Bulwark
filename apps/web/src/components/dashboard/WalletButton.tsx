@@ -77,7 +77,6 @@ export default function WalletButton() {
         className="flex h-11 items-center justify-center gap-2.5 rounded-xl bg-[var(--pq)] px-3.5 text-sm font-semibold text-white shadow-sm sm:px-5"
       >
         <Wallet size={18} strokeWidth={1.8} />
-        {!address && <span className="sm:hidden">Connect</span>}
         <span className="hidden sm:inline">
           {address ? `Scan ${address.slice(0, 4)}…${address.slice(-4)}` : 'Connect wallet'}
         </span>
