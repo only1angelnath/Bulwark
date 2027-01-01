@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 
 import Loader from './components/Loader'
+const NotFound = lazy(() => import('./pages/NotFound'))
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 import DashboardLayout from './components/dashboard/DashboardLayout'
 const Overview = lazy(() => import('./pages/dashboard/Overview'))
@@ -35,6 +36,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
 
         <Route path="/docs" element={<Docs />} />
+        <Route path="*" element={<NotFound />} />
 
         {/* Dashboard layout */}
         <Route path="/dashboard" element={<DashboardLayout />}>
@@ -44,6 +46,7 @@ function App() {
           <Route path="vault" element={<GuardVault />} />
           <Route path="protect" element={<Protect />} />
           <Route path="activity" element={<Activity />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
       </Suspense>
