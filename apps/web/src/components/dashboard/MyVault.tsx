@@ -1,6 +1,6 @@
 import '../../lib/polyfill'
 import { useEffect, useState } from 'react'
-import { getAddress, requestAccess } from '../../lib/wallet'
+import { getAddress, requestAccess } from '@stellar/freighter-api'
 import { vaultAddress } from '@bulwark/core'
 import { Asset, Networks, rpc } from '@stellar/stellar-sdk'
 import { Link, useSearchParams } from 'react-router-dom'

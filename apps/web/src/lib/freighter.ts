@@ -1,4 +1,4 @@
-import { getNetworkDetails, requestAccess, signAuthEntry, signTransaction } from './wallet'
+import { getNetworkDetails, requestAccess, signAuthEntry, signTransaction } from '@stellar/freighter-api'
 import { Keypair, Networks } from '@stellar/stellar-sdk'
 import type { ExternalWallet } from '@bulwark/core'
 

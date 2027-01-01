@@ -2,7 +2,7 @@ import '../../lib/polyfill'
 import { useEffect, useState } from 'react'
 import { buildRemoveRuleTx, canWalletFix, fixWithWallet } from '@bulwark/core'
 import { connectFreighter } from '../../lib/freighter'
-import { getAddress } from '../../lib/wallet'
+import { getAddress } from '@stellar/freighter-api'
 import { rpc } from '@stellar/stellar-sdk'
 
 const server = new rpc.Server('https://soroban-testnet.stellar.org')

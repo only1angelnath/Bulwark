@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getAddress, getNetworkDetails, isConnected, requestAccess } from '../../lib/wallet'
+import { getAddress, getNetworkDetails, isConnected, requestAccess } from '@stellar/freighter-api'
 import { LogOut, Wallet } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -56,7 +56,7 @@ export default function WalletButton() {
     if (address) return navigate(`/dashboard/scanner?address=${address}`)
 
     const installed = await isConnected()
-    if (!installed.isConnected) return setNote('Freighter not found. Install it from freighter.app, then reload.')
+    if (!installed.isConnected) return setNote(/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Wallet features need a desktop browser for now.' : 'Freighter not found. Install it from freighter.app, then reload.')
 
     const access = await requestAccess()
     if (access.error || !access.address) return setNote('Wallet connection was not approved.')
@@ -87,7 +87,7 @@ export default function WalletButton() {
           aria-label="Sign out"
           title="Sign out"
           // A full reload also wipes any unlocked keys from memory.
-          onClick={() => { localStorage.setItem('bulwark-signed-out', '1'); localStorage.removeItem('bulwark-mobile-wallet'); Object.keys(localStorage).filter((k) => k.startsWith('bulwark-recovery:')).forEach((k) => localStorage.removeItem(k)); window.location.assign('/dashboard') }}
+          onClick={() => { localStorage.setItem('bulwark-signed-out', '1'); Object.keys(localStorage).filter((k) => k.startsWith('bulwark-recovery:')).forEach((k) => localStorage.removeItem(k)); window.location.assign('/dashboard') }}
           className="flex h-11 items-center gap-2 rounded-xl border border-[var(--ink-3)]/20 px-3 text-sm font-medium text-[var(--ink-2)]"
         >
           <LogOut size={18} />
