@@ -128,7 +128,7 @@ Updated only with what is verified. Anything not "Working on testnet" is not cla
 
 ## How to run
 
-**Fastest:** use the live app at https://bulwark-pq.vercel.app. Wallet features use Freighter on Testnet: the extension on desktop, or the Freighter (Varial) app on phones.
+**Fastest:** use the live app at https://bulwark-pq.vercel.app. Wallet features use Freighter on Testnet.
 
 **Locally.** Prerequisites: Node >= 22.12. Rust with the `wasm32v1-none` target and Stellar CLI 30.x are needed only for the contracts.
 
